@@ -136,20 +136,20 @@ const RetrainEngine = () => {
             ...prev,
             fitness_weights: {
               ...prev.fitness_weights,
-              efficiency: fitnessWeights.efficiency !== undefined ? fitnessWeights.efficiency : prev.fitness_weights.efficiency,
-              economy: fitnessWeights.economy !== undefined ? fitnessWeights.economy : prev.fitness_weights.economy,
-              equity: fitnessWeights.equity !== undefined ? fitnessWeights.equity : prev.fitness_weights.equity,
-              coverage: fitnessWeights.coverage !== undefined ? fitnessWeights.coverage : prev.fitness_weights.coverage,
-              transfers: fitnessWeights.transfers !== undefined ? fitnessWeights.transfers : prev.fitness_weights.transfers,
-              speed: fitnessWeights.speed !== undefined ? fitnessWeights.speed : prev.fitness_weights.speed,
-              speed_max: fitnessWeights.speed_max !== undefined ? fitnessWeights.speed_max : defaultValue,
-              route_directness: fitnessWeights.route_directness !== undefined ? fitnessWeights.route_directness : defaultValue,
-              travel_time_real: fitnessWeights.travel_time_real !== undefined ? fitnessWeights.travel_time_real : defaultValue,
-              operating_cost: fitnessWeights.operating_cost !== undefined ? fitnessWeights.operating_cost : defaultValue,
-              accessibility: fitnessWeights.accessibility !== undefined ? fitnessWeights.accessibility : defaultValue,
-              population_density: fitnessWeights.population_density !== undefined ? fitnessWeights.population_density : defaultValue,
-              redundancy: fitnessWeights.redundancy !== undefined ? fitnessWeights.redundancy : defaultValue,
-              emissions_estimate: fitnessWeights.emissions_estimate !== undefined ? fitnessWeights.emissions_estimate : defaultValue
+              efficiency: fitnessWeights.efficiency != null ? fitnessWeights.efficiency : prev.fitness_weights.efficiency,
+              economy: fitnessWeights.economy != null ? fitnessWeights.economy : prev.fitness_weights.economy,
+              equity: fitnessWeights.equity != null ? fitnessWeights.equity : prev.fitness_weights.equity,
+              coverage: fitnessWeights.coverage != null ? fitnessWeights.coverage : prev.fitness_weights.coverage,
+              transfers: fitnessWeights.transfers != null ? fitnessWeights.transfers : prev.fitness_weights.transfers,
+              speed: fitnessWeights.speed != null ? fitnessWeights.speed : prev.fitness_weights.speed,
+              speed_max: fitnessWeights.speed_max != null ? fitnessWeights.speed_max : defaultValue,
+              route_directness: fitnessWeights.route_directness != null ? fitnessWeights.route_directness : defaultValue,
+              travel_time_real: fitnessWeights.travel_time_real != null ? fitnessWeights.travel_time_real : defaultValue,
+              operating_cost: fitnessWeights.operating_cost != null ? fitnessWeights.operating_cost : defaultValue,
+              accessibility: fitnessWeights.accessibility != null ? fitnessWeights.accessibility : defaultValue,
+              population_density: fitnessWeights.population_density != null ? fitnessWeights.population_density : defaultValue,
+              redundancy: fitnessWeights.redundancy != null ? fitnessWeights.redundancy : defaultValue,
+              emissions_estimate: fitnessWeights.emissions_estimate != null ? fitnessWeights.emissions_estimate : defaultValue
             }
           };
         });
