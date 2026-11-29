@@ -152,7 +152,7 @@ export const AuthLayout = ({ title, subtitle, children, footer }: AuthLayoutProp
               </Text>
             </Stack>
             {children}
-            <Text size="sm" ta="center" c="dimmed">
+            <Text component="div" size="sm" ta="center" c="dimmed">
               {footer}
             </Text>
           </Stack>

@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import type { OptimizationParams, OptimizationResults, OptimizationStatus } from '../services/types/optimization.types';
 import { optimizationApi } from '../services/api/optimizationApi';
+import { authenticatedWsUrl } from '../services/api/authenticatedWsUrl';
 import { defaultOptimizationParams } from '../config/defaultOptimizationParams';
 
 interface WebSocketLog {
@@ -82,7 +83,7 @@ export const useOptimization = () => {
 
   const connectWebSocket = useCallback((websocketUrl: string) => {
     try {
-      const ws = new WebSocket(websocketUrl);
+      const ws = new WebSocket(authenticatedWsUrl(websocketUrl));
       wsRef.current = ws;
 
       ws.onopen = () => {

@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import type { OptimizationParams } from '../services/types/optimization.types';
+import { authenticatedWsUrl } from '../services/api/authenticatedWsUrl';
 
 interface WebSocketLog {
   timestamp: string;
@@ -51,7 +52,7 @@ export const useRetrain = () => {
   
   const connectWebSocket = useCallback((websocketUrl: string) => {
     try {
-      const ws = new WebSocket(websocketUrl);
+      const ws = new WebSocket(authenticatedWsUrl(websocketUrl));
       wsRef.current = ws;
 
       ws.onopen = () => {

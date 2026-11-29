@@ -119,3 +119,60 @@ body::after {
 [data-mantine-color-scheme='light'] ::selection {
   background: rgba(0, 0, 0, 0.14);
 }
+
+/* ------------------------------------------------------------------ */
+/* Overrides de componentes vía clases estáticas de Mantine           */
+/* (el API `styles` de Mantine v9 no admite selectores anidados)       */
+/* ------------------------------------------------------------------ */
+.mantine-Card-root {
+  transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.mantine-Card-root:hover {
+  border-color: color-mix(in srgb, var(--mantine-color-dimmed) 30%, transparent);
+}
+
+.mantine-Button-root {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.mantine-Button-root:active {
+  transform: translateY(0.5px);
+}
+
+.mantine-Table-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.mantine-Table-th {
+  text-transform: uppercase;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: var(--mantine-color-dimmed);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.mantine-Table-td {
+  border-bottom: 1px solid color-mix(in srgb, var(--mantine-color-default-border) 55%, transparent);
+}
+
+.mantine-NavLink-root {
+  border-radius: var(--mantine-radius-md);
+  font-weight: 500;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.mantine-NavLink-root[data-active] {
+  background-color: var(--mantine-color-default-hover);
+  color: var(--mantine-color-text);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--mantine-color-text);
+}
+
+.mantine-Progress-root {
+  background-color: var(--mantine-color-default-hover);
+}
