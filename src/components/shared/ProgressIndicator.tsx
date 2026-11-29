@@ -26,11 +26,7 @@ const ProgressIndicator = ({ progress, isRunning, isCompleted }: ProgressIndicat
 
         <Group justify="space-between" align="baseline">
           <Text size="sm" c="dimmed">Avance general</Text>
-          <Text
-            ff="Space Grotesk, Inter, sans-serif"
-            fw={700}
-            style={{ fontSize: '1.75rem', lineHeight: 1, letterSpacing: '-0.02em' }}
-          >
+          <Text className="stat-value" style={{ fontSize: '1.75rem', lineHeight: 1 }}>
             {Math.round(progress)}%
           </Text>
         </Group>

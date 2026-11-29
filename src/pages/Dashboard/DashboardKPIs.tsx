@@ -46,17 +46,13 @@ const KPICard = ({ title, value, trend, trendLabel, icon }: KPICardProps) => {
             variant="default"
             radius="md"
             size="md"
-            style={{ border: '1px solid var(--mantine-color-default-border)' }}
+            className="icon-tile-accent"
           >
             {icon}
           </ThemeIcon>
         )}
       </Group>
-      <Text
-        fw={700}
-        ff="Space Grotesk, Inter, sans-serif"
-        style={{ fontSize: '2rem', lineHeight: 1, letterSpacing: '-0.03em' }}
-      >
+      <Text className="stat-value" style={{ fontSize: '2rem', lineHeight: 1 }}>
         {value}
       </Text>
       {trend !== undefined && (

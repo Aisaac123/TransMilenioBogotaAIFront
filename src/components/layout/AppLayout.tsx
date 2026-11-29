@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { AppShell, Avatar, Box, Burger, Group, Menu, NavLink, ScrollArea, Text, ThemeIcon, UnstyledButton, useMantineColorScheme, useComputedColorScheme } from '@mantine/core';
+import { AppShell, Avatar, Box, Burger, Group, Menu, NavLink, ScrollArea, Text, ThemeIcon, Tooltip, UnstyledButton, useMantineColorScheme, useComputedColorScheme } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   LayoutDashboard,
@@ -16,8 +16,8 @@ import {
   Sun,
   SunMoon,
   User,
-  ChevronsLeft,
-  ChevronsRight,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { NavLink as RouterNavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../auth/context/useAuth';
@@ -197,18 +197,53 @@ const navIcon = (Icon: typeof Database) => (
   </span>
 );
 
+const NAV_COLLAPSED_KEY = 'dss-nav-collapsed';
+
 const AppLayout = () => {
   const [opened, { toggle, close }] = useDisclosure();
-  const [navCollapsed, setNavCollapsed] = useState(false);
+  const { logout } = useAuth();
+  const [navCollapsed, setNavCollapsed] = useState(
+    () => localStorage.getItem(NAV_COLLAPSED_KEY) === '1'
+  );
   const location = useLocation();
   const pageTitle = pageTitles[location.pathname] ?? 'TransMind DSS';
   usePageBackdrop(location.pathname);
+
+  useEffect(() => {
+    localStorage.setItem(NAV_COLLAPSED_KEY, navCollapsed ? '1' : '0');
+  }, [navCollapsed]);
+
+  const railItems = [
+    { to: '/dashboard', label: 'Vista general', icon: LayoutDashboard },
+    ...navItems,
+  ];
+
+  const collapseButton = (
+    <UnstyledButton
+      className="collapse-toggle"
+      aria-label={navCollapsed ? 'Expandir menú' : 'Colapsar menú'}
+      onClick={() => setNavCollapsed((c) => !c)}
+      visibleFrom="sm"
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: 32,
+        height: 32,
+        borderRadius: 'var(--mantine-radius-md)',
+        color: 'var(--mantine-color-dimmed)',
+        border: '1px solid var(--mantine-color-default-border)',
+      }}
+    >
+      {navCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+    </UnstyledButton>
+  );
 
   return (
     <AppShell
       header={{ height: 60 }}
       navbar={{
-        width: navCollapsed ? 76 : 264,
+        width: navCollapsed ? 72 : 264,
         breakpoint: 'sm',
         collapsed: { mobile: !opened },
       }}
@@ -225,6 +260,7 @@ const AppLayout = () => {
         <Group h="100%" px="lg" justify="space-between">
           <Group gap="sm">
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
+            {collapseButton}
             <Text
               size="sm"
               c="dimmed"
@@ -245,8 +281,7 @@ const AppLayout = () => {
       </AppShell.Header>
 
       <AppShell.Navbar
-        p="sm"
-        className={navCollapsed ? 'navbar-collapsed' : undefined}
+        p={navCollapsed ? 'sm' : 'md'}
         style={{
           backgroundColor: 'var(--mantine-color-default)',
           borderRight: '1px solid var(--mantine-color-default-border)',
@@ -254,77 +289,118 @@ const AppLayout = () => {
           flexDirection: 'column',
         }}
       >
-        <Group justify={navCollapsed ? 'center' : 'space-between'} wrap="nowrap" px={navCollapsed ? 0 : 'sm'}>
-          {!navCollapsed && <NavbarBrand />}
-          <UnstyledButton
-            className="collapse-toggle"
-            aria-label={navCollapsed ? 'Expandir menú' : 'Colapsar menú'}
-            onClick={() => setNavCollapsed((c) => !c)}
-            visibleFrom="sm"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 30,
-              height: 30,
-              borderRadius: 'var(--mantine-radius-md)',
-              color: 'var(--mantine-color-dimmed)',
-              border: '1px solid var(--mantine-color-default-border)',
-            }}
-          >
-            {navCollapsed ? <ChevronsRight size={15} /> : <ChevronsLeft size={15} />}
-          </UnstyledButton>
-        </Group>
-        <ScrollArea style={{ flex: 1 }} offsetScrollbars>
-          <NavLink
-            component={RouterNavLink}
-            to="/dashboard"
-            label="Vista general"
-            leftSection={navIcon(LayoutDashboard)}
-            active={location.pathname === '/dashboard'}
-            onClick={close}
-            mb={4}
-          />
-          <Text
-            size="xs"
-            c="dimmed"
-            tt="uppercase"
-            fw={700}
-            px="sm"
-            pt="lg"
-            pb={6}
-            className="nav-section-label"
-            style={{ letterSpacing: '0.1em' }}
-          >
-            Navegación
-          </Text>
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              component={RouterNavLink}
-              to={item.to}
-              label={item.label}
-              leftSection={navIcon(item.icon)}
-              active={location.pathname === item.to}
-              onClick={close}
-              variant="subtle"
-              mod={{ active: location.pathname === item.to }}
-              mb={2}
-            />
-          ))}
-        </ScrollArea>
-        <div className="navbar-footer-text" style={{ paddingTop: 'var(--mantine-spacing-sm)' }}>
-          <Group gap="xs" wrap="nowrap" align="center" justify={navCollapsed ? 'center' : 'flex-start'}>
-            <Box hiddenFrom="sm">
-              <ThemeToggle />
-            </Box>
-            {!navCollapsed && (
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <UserMenu />
-              </div>
-            )}
-          </Group>
-        </div>
+        {navCollapsed ? (
+          <div className="nav-rail">
+            <Tooltip label="TransMind DSS" position="right">
+              <UnstyledButton
+                component={RouterNavLink}
+                to="/dashboard"
+                aria-label="Ir al dashboard"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 44,
+                  height: 44,
+                  borderRadius: 12,
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--brand)',
+                  marginBottom: 8,
+                }}
+              >
+                <Route size={20} />
+              </UnstyledButton>
+            </Tooltip>
+            <div className="nav-rail-divider" />
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, overflowY: 'auto', width: '100%' }}>
+              {railItems.map((item) => {
+                const Icon = item.icon;
+                const active = location.pathname === item.to;
+                return (
+                  <Tooltip key={item.to} label={item.label} position="right" withArrow>
+                    <UnstyledButton
+                      component={RouterNavLink}
+                      to={item.to}
+                      className="nav-rail-item"
+                      data-active={active}
+                      aria-label={item.label}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={close}
+                    >
+                      <span className="navlink-icon">
+                        <Icon size={18} />
+                      </span>
+                    </UnstyledButton>
+                  </Tooltip>
+                );
+              })}
+            </div>
+            <Tooltip label="Cerrar sesión" position="right">
+              <UnstyledButton
+                className="nav-rail-item"
+                aria-label="Cerrar sesión"
+                onClick={logout}
+                style={{ color: 'var(--mantine-color-dimmed)' }}
+              >
+                <span className="navlink-icon">
+                  <LogOut size={18} />
+                </span>
+              </UnstyledButton>
+            </Tooltip>
+          </div>
+        ) : (
+          <>
+            <NavbarBrand />
+            <ScrollArea style={{ flex: 1 }} offsetScrollbars>
+              <NavLink
+                component={RouterNavLink}
+                to="/dashboard"
+                label="Vista general"
+                leftSection={navIcon(LayoutDashboard)}
+                active={location.pathname === '/dashboard'}
+                onClick={close}
+                mb={4}
+              />
+              <Text
+                size="xs"
+                c="dimmed"
+                tt="uppercase"
+                fw={700}
+                px="sm"
+                pt="lg"
+                pb={6}
+                className="nav-section-label"
+                style={{ letterSpacing: '0.1em' }}
+              >
+                Navegación
+              </Text>
+              {navItems.map((item) => (
+                <NavLink
+                  key={item.to}
+                  component={RouterNavLink}
+                  to={item.to}
+                  label={item.label}
+                  leftSection={navIcon(item.icon)}
+                  active={location.pathname === item.to}
+                  onClick={close}
+                  variant="subtle"
+                  mod={{ active: location.pathname === item.to }}
+                  mb={2}
+                />
+              ))}
+            </ScrollArea>
+            <div style={{ paddingTop: 'var(--mantine-spacing-sm)' }}>
+              <Group gap="xs" wrap="nowrap" align="center">
+                <Box hiddenFrom="sm">
+                  <ThemeToggle />
+                </Box>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <UserMenu />
+                </div>
+              </Group>
+            </div>
+          </>
+        )}
       </AppShell.Navbar>
 
       <AppShell.Main>

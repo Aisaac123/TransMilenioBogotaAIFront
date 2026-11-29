@@ -47,7 +47,7 @@ const QuickActions = ({ actions }: QuickActionsProps) => {
             >
               <Group justify="space-between" wrap="nowrap">
                 <Group gap="sm" wrap="nowrap">
-                  <ThemeIcon variant="default" radius="md" size="md">
+                  <ThemeIcon variant="default" radius="md" size="md" className="icon-tile-accent">
                     {action.icon}
                   </ThemeIcon>
                   <Text size="sm" fw={600}>{action.label}</Text>

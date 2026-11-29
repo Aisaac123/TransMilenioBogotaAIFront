@@ -16,7 +16,7 @@ const SectionHeader = ({ title, description, icon, action }: SectionHeaderProps)
           variant="default"
           radius="md"
           size="lg"
-          style={{ border: '1px solid var(--mantine-color-default-border)' }}
+          className="icon-tile-accent"
         >
           {icon}
         </ThemeIcon>

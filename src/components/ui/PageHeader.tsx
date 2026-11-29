@@ -16,20 +16,18 @@ const PageHeader = ({ title, description, actions }: PageHeaderProps) => (
     pb="lg"
     style={{ borderBottom: '1px solid var(--mantine-color-default-border)' }}
   >
-    <Stack gap={6}>
-      <Text
-        size="xs"
-        fw={700}
-        tt="uppercase"
-        c="dimmed"
-        style={{ letterSpacing: '0.14em' }}
-      >
+    <Stack gap={8}>
+      <Text className="eyebrow">
         TransMind DSS
       </Text>
       <Title
         order={2}
         ff="Space Grotesk, Inter, sans-serif"
-        style={{ letterSpacing: '-0.025em', lineHeight: 1.1 }}
+        style={{
+          letterSpacing: '-0.03em',
+          lineHeight: 1.05,
+          fontSize: 'clamp(1.6rem, 2.4vw, 2.1rem)',
+        }}
       >
         {title}
       </Title>

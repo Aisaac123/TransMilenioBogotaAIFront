@@ -17,17 +17,19 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Paleta "ink & bone" — monocromo cálido, acento TransMilenio          */
+/* Paleta "ink & bone" — monocromo cálido, acento esmeralda            */
+/* Tokens inspirados en Linear/Vercel/Raycast: lienzo casi negro,       */
+/* panel un paso arriba, hairlines de 1px, un solo acento contenido.    */
 /* ------------------------------------------------------------------ */
 [data-mantine-color-scheme='dark'] {
-  --mantine-color-body: #0b0a08;
-  --mantine-color-default: #15130f;
-  --mantine-color-default-hover: #1e1b16;
-  --mantine-color-default-color: #f5f2ec;
-  --mantine-color-default-border: rgba(245, 242, 236, 0.075);
-  --mantine-color-text: #f5f2ec;
-  --mantine-color-dimmed: #a39d92;
-  --mantine-color-placeholder: #6b655b;
+  --mantine-color-body: #0a0908;
+  --mantine-color-default: #14120e;
+  --mantine-color-default-hover: #1d1a15;
+  --mantine-color-default-color: #f2efe8;
+  --mantine-color-default-border: rgba(242, 239, 232, 0.08);
+  --mantine-color-text: #f2efe8;
+  --mantine-color-dimmed: #9d968a;
+  --mantine-color-placeholder: #655f55;
   --mantine-color-anchor: #ffffff;
   --mantine-color-anchor-hover: #ffffff;
   --mantine-color-error: #f87171;
@@ -41,21 +43,23 @@
   --brand: #34d399;
   --brand-soft: rgba(52, 211, 153, 0.13);
   --brand-border: rgba(52, 211, 153, 0.4);
+  --brand-glow: rgba(52, 211, 153, 0.16);
 }
 
-/* Tema claro: papel cálido */
+/* Tema claro: papel cálido, bordes ultra sutiles */
 [data-mantine-color-scheme='light'] {
-  --mantine-color-body: #f6f4ef;
+  --mantine-color-body: #f4f3f0;
   --mantine-color-default: #ffffff;
-  --mantine-color-default-hover: #f1efe9;
-  --mantine-color-default-border: #e8e5dc;
-  --mantine-color-text: #1c1917;
-  --mantine-color-dimmed: #716c62;
-  --mantine-color-placeholder: #a39d92;
+  --mantine-color-default-hover: #f0eee9;
+  --mantine-color-default-border: #eae8e2;
+  --mantine-color-text: #1b1917;
+  --mantine-color-dimmed: #6f6a61;
+  --mantine-color-placeholder: #a8a294;
 
   --brand: #059669;
-  --brand-soft: rgba(5, 150, 105, 0.09);
-  --brand-border: rgba(5, 150, 105, 0.35);
+  --brand-soft: rgba(5, 150, 105, 0.08);
+  --brand-border: rgba(5, 150, 105, 0.32);
+  --brand-glow: rgba(5, 150, 105, 0.1);
 }
 
 /* ------------------------------------------------------------------ */
@@ -70,55 +74,55 @@ body::before {
   pointer-events: none;
   z-index: -2;
   background:
-    radial-gradient(62rem 34rem at 50% -20%, rgba(255, 214, 180, 0.06), transparent 60%),
-    radial-gradient(48rem 30rem at 94% 6%, rgba(255, 255, 255, 0.05), transparent 62%),
-    radial-gradient(44rem 30rem at -16% 106%, rgba(255, 220, 190, 0.045), transparent 60%),
-    radial-gradient(36rem 22rem at 55% 45%, rgba(255, 255, 255, 0.014), transparent 65%);
+    radial-gradient(64rem 36rem at 50% -22%, rgba(52, 211, 153, 0.07), transparent 62%),
+    radial-gradient(50rem 32rem at 96% 4%, rgba(255, 255, 255, 0.045), transparent 62%),
+    radial-gradient(46rem 32rem at -18% 108%, rgba(52, 211, 153, 0.05), transparent 60%),
+    radial-gradient(38rem 24rem at 55% 45%, rgba(255, 255, 255, 0.012), transparent 65%);
 }
 
 [data-mantine-color-scheme='light'] body::before {
   background:
-    radial-gradient(62rem 34rem at 50% -20%, rgba(213, 0, 50, 0.035), transparent 60%),
-    radial-gradient(48rem 30rem at 94% 6%, rgba(0, 0, 0, 0.03), transparent 62%),
-    radial-gradient(44rem 30rem at -16% 106%, rgba(0, 0, 0, 0.025), transparent 60%),
-    radial-gradient(36rem 22rem at 55% 45%, rgba(0, 0, 0, 0.012), transparent 65%);
+    radial-gradient(64rem 36rem at 50% -22%, rgba(5, 150, 105, 0.05), transparent 62%),
+    radial-gradient(50rem 32rem at 96% 4%, rgba(0, 0, 0, 0.028), transparent 62%),
+    radial-gradient(46rem 32rem at -18% 108%, rgba(5, 150, 105, 0.04), transparent 60%),
+    radial-gradient(38rem 24rem at 55% 45%, rgba(0, 0, 0, 0.01), transparent 65%);
 }
 
 /* Variantes de glow por página (el atributo data-page lo fija el layout) */
 body[data-page='dashboard']::before {
   background:
-    radial-gradient(56rem 32rem at 78% -18%, rgba(255, 214, 180, 0.075), transparent 60%),
-    radial-gradient(46rem 30rem at -10% 100%, rgba(255, 255, 255, 0.05), transparent 62%),
-    radial-gradient(36rem 22rem at 55% 45%, rgba(255, 255, 255, 0.014), transparent 65%);
+    radial-gradient(58rem 34rem at 80% -18%, rgba(52, 211, 153, 0.09), transparent 60%),
+    radial-gradient(48rem 32rem at -12% 100%, rgba(255, 255, 255, 0.045), transparent 62%),
+    radial-gradient(38rem 24rem at 55% 45%, rgba(255, 255, 255, 0.012), transparent 65%);
 }
 
 body[data-page='optimization']::before,
 body[data-page='retrain']::before {
   background:
-    radial-gradient(56rem 32rem at 18% -18%, rgba(255, 214, 180, 0.07), transparent 60%),
-    radial-gradient(48rem 30rem at 105% 20%, rgba(255, 255, 255, 0.045), transparent 62%),
-    radial-gradient(36rem 22rem at 55% 45%, rgba(255, 255, 255, 0.014), transparent 65%);
+    radial-gradient(58rem 34rem at 16% -18%, rgba(52, 211, 153, 0.085), transparent 60%),
+    radial-gradient(50rem 32rem at 106% 20%, rgba(255, 255, 255, 0.04), transparent 62%),
+    radial-gradient(38rem 24rem at 55% 45%, rgba(255, 255, 255, 0.012), transparent 65%);
 }
 
 body[data-page='results']::before {
   background:
-    radial-gradient(60rem 34rem at 50% -22%, rgba(255, 220, 190, 0.08), transparent 60%),
-    radial-gradient(44rem 28rem at -12% 100%, rgba(255, 255, 255, 0.05), transparent 62%),
-    radial-gradient(36rem 22rem at 55% 45%, rgba(255, 255, 255, 0.014), transparent 65%);
+    radial-gradient(62rem 36rem at 50% -22%, rgba(52, 211, 153, 0.1), transparent 60%),
+    radial-gradient(46rem 30rem at -14% 100%, rgba(255, 255, 255, 0.045), transparent 62%),
+    radial-gradient(38rem 24rem at 55% 45%, rgba(255, 255, 255, 0.012), transparent 65%);
 }
 
 body[data-page='data-management']::before {
   background:
-    radial-gradient(52rem 30rem at 85% -15%, rgba(255, 214, 180, 0.06), transparent 60%),
-    radial-gradient(50rem 30rem at 10% 105%, rgba(255, 255, 255, 0.04), transparent 60%),
-    radial-gradient(36rem 22rem at 55% 45%, rgba(255, 255, 255, 0.014), transparent 65%);
+    radial-gradient(54rem 32rem at 86% -15%, rgba(52, 211, 153, 0.08), transparent 60%),
+    radial-gradient(52rem 32rem at 8% 106%, rgba(255, 255, 255, 0.04), transparent 60%),
+    radial-gradient(38rem 24rem at 55% 45%, rgba(255, 255, 255, 0.012), transparent 65%);
 }
 
 [data-mantine-color-scheme='light'] body[data-page]::before {
   background:
-    radial-gradient(56rem 32rem at 60% -20%, rgba(213, 0, 50, 0.03), transparent 60%),
-    radial-gradient(46rem 30rem at 10% 100%, rgba(0, 0, 0, 0.025), transparent 62%),
-    radial-gradient(36rem 22rem at 55% 45%, rgba(0, 0, 0, 0.012), transparent 65%);
+    radial-gradient(58rem 34rem at 60% -20%, rgba(5, 150, 105, 0.055), transparent 60%),
+    radial-gradient(48rem 32rem at 10% 100%, rgba(0, 0, 0, 0.022), transparent 62%),
+    radial-gradient(38rem 24rem at 55% 45%, rgba(0, 0, 0, 0.01), transparent 65%);
 }
 
 /* Capa 2: grilla técnica fina, enmascarada hacia arriba */
@@ -183,37 +187,91 @@ body::after {
 
 /* Superficie de card explícita por esquema: blanco puro en light,
    tinta elevada en dark */
+/* Superficie de card: degradado vertical sutil en dark (sheen),
+   blanco puro en light */
 .mantine-Card-root {
   background-color: var(--mantine-color-default);
 }
 
-.mantine-Card-root:hover {
-  border-color: color-mix(in srgb, var(--mantine-color-dimmed) 28%, transparent);
+[data-mantine-color-scheme='dark'] .mantine-Card-root {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.018), transparent 42%);
 }
 
-/* Profundidad por esquema */
+.mantine-Card-root:hover {
+  border-color: color-mix(in srgb, var(--mantine-color-dimmed) 30%, transparent);
+}
+
+/* Profundidad: en dark solo hairline + sheen (estilo Linear, sin sombras
+   pesadas); en light sombra ambiental suave */
 [data-mantine-color-scheme='dark'] .mantine-Card-root {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 16px 40px -20px rgba(0, 0, 0, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
 }
 
 [data-mantine-color-scheme='light'] .mantine-Card-root {
   box-shadow:
-    0 1px 2px rgba(28, 25, 23, 0.05),
-    0 16px 40px -20px rgba(28, 25, 23, 0.14);
+    0 1px 2px rgba(24, 22, 18, 0.04),
+    0 14px 34px -20px rgba(24, 22, 18, 0.13);
 }
 
 [data-mantine-color-scheme='dark'] .mantine-Paper-root {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.035),
-    0 16px 40px -22px rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 [data-mantine-color-scheme='light'] .mantine-Paper-root {
   box-shadow:
-    0 1px 2px rgba(28, 25, 23, 0.05),
-    0 16px 40px -22px rgba(28, 25, 23, 0.12);
+    0 1px 2px rgba(24, 22, 18, 0.04),
+    0 14px 34px -20px rgba(24, 22, 18, 0.12);
+}
+
+/* Modal y Drawer: superficie elevada con borde y sombra por esquema */
+.mantine-Modal-content,
+.mantine-Drawer-content {
+  border: 1px solid var(--mantine-color-default-border);
+}
+
+[data-mantine-color-scheme='dark'] .mantine-Modal-content,
+[data-mantine-color-scheme='dark'] .mantine-Drawer-content {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 32px 80px -24px rgba(0, 0, 0, 0.8);
+}
+
+[data-mantine-color-scheme='light'] .mantine-Modal-content,
+[data-mantine-color-scheme='light'] .mantine-Drawer-content {
+  box-shadow:
+    0 2px 6px rgba(24, 22, 18, 0.05),
+    0 32px 80px -28px rgba(24, 22, 18, 0.28);
+}
+
+/* Notificaciones: píldora con acento sutil */
+.mantine-Notification-root {
+  border: 1px solid var(--mantine-color-default-border);
+}
+
+[data-mantine-color-scheme='dark'] .mantine-Notification-root {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 16px 48px -16px rgba(0, 0, 0, 0.7);
+}
+
+/* Alerts: hairline izquierdo de acento semántico */
+.mantine-Alert-root {
+  border: 1px solid var(--mantine-color-default-border);
+}
+
+/* Badges: micro-label con tracking */
+.mantine-Badge-root {
+  letter-spacing: 0.02em;
+  font-weight: 600;
+}
+
+/* Tabs por si se usan en el futuro */
+.mantine-Tabs-tab {
+  font-weight: 600;
+}
+
+.mantine-Tabs-tab[data-active] {
+  box-shadow: inset 0 -2px 0 var(--brand);
 }
 
 .mantine-Button-root {
@@ -250,13 +308,86 @@ body::after {
   border-bottom: 1px solid color-mix(in srgb, var(--mantine-color-default-border) 55%, transparent);
 }
 
+/* Filas interactivas de tabla */
+.mantine-Table-tr:hover .mantine-Table-td {
+  background-color: color-mix(in srgb, var(--mantine-color-default-hover) 45%, transparent);
+}
+
+/* Encabezado de tabla con superficie sutil */
+.mantine-Table-thead .mantine-Table-tr .mantine-Table-th {
+  background-color: color-mix(in srgb, var(--mantine-color-default-hover) 40%, transparent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Utilidades de marca                                                  */
+/* ------------------------------------------------------------------ */
+/* Número/valor grande con degradado sutil (KPI, progreso) */
+.stat-value {
+  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  background: linear-gradient(
+    180deg,
+    var(--mantine-color-text) 30%,
+    color-mix(in srgb, var(--mantine-color-dimmed) 65%, var(--mantine-color-text)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Eyebrow mono/micro-label (estilo Linear) */
+.eyebrow {
+  font-family: ui-monospace, 'JetBrains Mono', 'Cascadia Code', monospace;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mantine-color-dimmed);
+}
+
+/* Tile de icono con tinte de acento (headers de sección, KPIs) */
+.icon-tile-accent {
+  background-color: var(--brand-soft);
+  color: var(--brand);
+  border: 1px solid color-mix(in srgb, var(--brand-border) 45%, transparent);
+}
+
+/* Hairline divisoria horizontal elegante */
+.hairline {
+  border: none;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--mantine-color-default-border) 18%,
+    var(--mantine-color-default-border) 82%,
+    transparent
+  );
+}
+
+/* Chip/píldora de estado */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid var(--mantine-color-default-border);
+}
+
 /* ------------------------------------------------------------------ */
 /* Navegación lateral                                                  */
 /* ------------------------------------------------------------------ */
 .mantine-NavLink-root {
-  border-radius: var(--mantine-radius-md);
+  border-radius: 10px;
   font-weight: 500;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: background-color 140ms ease, color 140ms ease;
+  margin-bottom: 2px;
 }
 
 .mantine-NavLink-root[data-active] {
@@ -268,25 +399,27 @@ body::after {
 
 .mantine-NavLink-root[data-active] .navlink-icon {
   color: var(--brand);
+  background-color: color-mix(in srgb, var(--brand) 14%, transparent);
 }
 
 .mantine-NavLink-root:hover {
-  background-color: color-mix(in srgb, var(--mantine-color-default-hover) 55%, transparent);
+  background-color: color-mix(in srgb, var(--mantine-color-default-hover) 60%, transparent);
 }
 
 .navlink-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--mantine-radius-sm);
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   color: var(--mantine-color-dimmed);
-  transition: color 120ms ease, background-color 120ms ease;
+  transition: color 140ms ease, background-color 140ms ease;
 }
 
 .mantine-NavLink-root:hover .navlink-icon {
   color: var(--mantine-color-text);
+  background-color: var(--mantine-color-default-hover);
 }
 
 /* Inputs: borde hairline consistente con las cards en ambos modos */
@@ -394,42 +527,79 @@ body::after {
 }
 
 /* ------------------------------------------------------------------ */
-/* Sidebar colapsable animada                                           */
+/* Sidebar: transición de ancho + rail de iconos colapsado              */
 /* ------------------------------------------------------------------ */
 .mantine-AppShell-navbar {
-  transition: width 280ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: width 300ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.navbar-collapsed .mantine-NavLink-body,
-.navbar-collapsed .nav-section-label,
-.navbar-collapsed .navbar-brand-text,
-.navbar-collapsed .navbar-footer-text {
-  display: none;
+/* Rail colapsado: columna de iconos de 72px con tooltips */
+.nav-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
 }
 
-.navbar-collapsed .mantine-NavLink-root {
+.nav-rail-item {
+  position: relative;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  padding-left: 0;
-  padding-right: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--mantine-color-dimmed);
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
 }
 
-.navbar-collapsed .navlink-icon {
-  width: 38px;
-  height: 38px;
+.nav-rail-item:hover {
+  background-color: var(--mantine-color-default-hover);
+  color: var(--mantine-color-text);
 }
 
-.navbar-collapsed .mantine-NavLink-section {
-  margin: 0 auto;
+.nav-rail-item[data-active='true'] {
+  background-color: var(--brand-soft);
+  color: var(--brand);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-border) 40%, transparent);
+}
+
+.nav-rail-item:active {
+  transform: scale(0.94);
+}
+
+.nav-rail-item .navlink-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background-color: transparent;
+}
+
+.nav-rail-item[data-active='true'] .navlink-icon {
+  background-color: color-mix(in srgb, var(--brand) 14%, transparent);
+}
+
+.nav-rail-divider {
+  width: 28px;
+  height: 1px;
+  margin: 8px 0;
+  background: var(--mantine-color-default-border);
 }
 
 .collapse-toggle {
-  transition: transform 280ms cubic-bezier(0.4, 0, 0.2, 1), background-color 120ms ease, color 120ms ease;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.collapse-toggle:hover {
+  background-color: var(--mantine-color-default-hover);
+  color: var(--mantine-color-text);
+}
+
+.activity-row {
+  transition: background-color 120ms ease;
 }
 
 .activity-row:hover {
   background-color: var(--mantine-color-default-hover);
-}
-
-.navbar-collapsed .collapse-toggle {
-  transform: rotate(180deg);
 }
