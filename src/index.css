@@ -50,9 +50,9 @@
 [data-mantine-color-scheme='light'] {
   --mantine-color-body: #f3f2ee;
   --mantine-color-default: #ffffff;
-  --mantine-color-default-hover: #efede7;
-  /* Gris clarito tipo Tailwind stone-200: definido pero suave */
-  --mantine-color-default-border: #e3e1da;
+  --mantine-color-default-hover: #e6e3da;
+  /* Gris clarísimo: bordes apenas definidos, la profundidad la dan las sombras */
+  --mantine-color-default-border: #eeece5;
   --mantine-color-text: #1b1917;
   --mantine-color-dimmed: #6f6a61;
   --mantine-color-placeholder: #a8a294;
@@ -499,6 +499,16 @@ body::after {
   }
 }
 
+/* Separadores del AppShell (navbar/header/main) — Mantine usa
+   --app-shell-border-color con gray-3/gray-4 que se ve oscuro en light */
+[data-mantine-color-scheme='light'] .mantine-AppShell-root {
+  --app-shell-border-color: #eeece5;
+}
+
+[data-mantine-color-scheme='dark'] .mantine-AppShell-root {
+  --app-shell-border-color: rgba(242, 239, 232, 0.065);
+}
+
 /* ------------------------------------------------------------------ */
 /* Navegación lateral                                                  */
 /* ------------------------------------------------------------------ */
@@ -541,12 +551,14 @@ body::after {
   background-color: var(--mantine-color-default-hover);
 }
 
-/* Inputs: borde hairline consistente con las cards en ambos modos */
+/* Inputs: superficie elevada, hairline, foco con anillo de acento */
 .mantine-Input-input,
 .mantine-Select-input,
 .mantine-NumberInput-input,
 .mantine-Textarea-input {
+  border-radius: 10px;
   border-color: var(--mantine-color-default-border) !important;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
 }
 
 [data-mantine-color-scheme='dark'] .mantine-Input-input,
@@ -563,9 +575,67 @@ body::after {
   background-color: #ffffff;
 }
 
+.mantine-Input-input::placeholder,
+.mantine-Textarea-input::placeholder {
+  color: var(--mantine-color-placeholder);
+  opacity: 1;
+}
+
 .mantine-Input-input:focus,
-.mantine-Select-input:focus {
+.mantine-Select-input:focus,
+.mantine-NumberInput-input:focus,
+.mantine-Textarea-input:focus {
   border-color: var(--brand-border) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-glow) 70%, transparent);
+}
+
+/* NumberInput: chevrons discretos con hover */
+.mantine-NumberInput-control {
+  color: var(--mantine-color-dimmed);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.mantine-NumberInput-control:hover {
+  background-color: var(--mantine-color-default-hover);
+  color: var(--mantine-color-text);
+}
+
+/* Select/Combobox: chevron atenuado, dropdown con superficie y opciones */
+.mantine-ComboboxChevron-chevron {
+  color: var(--mantine-color-dimmed);
+}
+
+.mantine-Combobox-dropdown {
+  border: 1px solid var(--mantine-color-default-border) !important;
+  border-radius: 12px;
+  padding: 4px;
+}
+
+[data-mantine-color-scheme='dark'] .mantine-Combobox-dropdown {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 20px 50px -16px rgba(0, 0, 0, 0.75);
+}
+
+[data-mantine-color-scheme='light'] .mantine-Combobox-dropdown {
+  box-shadow:
+    0 2px 6px rgba(24, 22, 18, 0.05),
+    0 20px 50px -18px rgba(24, 22, 18, 0.3);
+}
+
+.mantine-Combobox-option {
+  border-radius: 8px;
+  transition: background-color 110ms ease, color 110ms ease;
+}
+
+.mantine-Combobox-option:hover {
+  background-color: var(--mantine-color-default-hover);
+}
+
+.mantine-Combobox-option[data-combobox-selected] {
+  background-color: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 600;
 }
 
 .mantine-Progress-root {
@@ -711,6 +781,12 @@ body::after {
   color: var(--mantine-color-text);
 }
 
+.theme-toggle:hover {
+  background-color: var(--mantine-color-default-hover);
+  color: var(--mantine-color-text);
+  border-color: color-mix(in srgb, var(--mantine-color-dimmed) 35%, transparent);
+}
+
 .activity-row {
   transition: background-color 120ms ease;
 }
@@ -838,9 +914,18 @@ body::after {
   color: var(--mantine-color-body);
 }
 
+.pill-toggle-option:hover {
+  color: var(--mantine-color-text);
+}
+
+.pill-toggle-option[data-active='true']:hover {
+  color: var(--mantine-color-body);
+}
+
 .pill-toggle-indicator {
   position: absolute;
   inset: 0;
+  z-index: 0;
   border-radius: 10px;
   background: var(--mantine-color-text);
   box-shadow:
@@ -854,7 +939,7 @@ body::after {
     inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
-.pill-toggle-option > * {
+.pill-toggle-option > *:not(.pill-toggle-indicator) {
   position: relative;
   z-index: 1;
 }

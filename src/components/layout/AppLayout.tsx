@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { AppShell, Avatar, Box, Burger, Group, Menu, NavLink, ScrollArea, Text, ThemeIcon, Tooltip, UnstyledButton, useMantineColorScheme, useComputedColorScheme } from '@mantine/core';
+import { AppShell, Avatar, Burger, Group, Menu, NavLink, ScrollArea, Text, ThemeIcon, Tooltip, UnstyledButton, useMantineColorScheme, useComputedColorScheme } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   LayoutDashboard,
@@ -10,11 +10,10 @@ import {
   FileText,
   RefreshCw,
   LogOut,
-  Moon,
   Pencil,
   Route,
   Sun,
-  SunMoon,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   ChevronsUpDown,
@@ -22,6 +21,7 @@ import {
 import { NavLink as RouterNavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../auth/context/useAuth';
 import EditProfile from '../../auth/components/EditProfile';
+import ThemeToggle from '../ui/ThemeToggle';
 import { useState } from 'react';
 
 const navItems = [
@@ -52,54 +52,6 @@ const usePageBackdrop = (pathname: string) => {
       delete document.body.dataset.page;
     };
   }, [pathname]);
-};
-
-const ThemeToggle = () => {
-  const { setColorScheme } = useMantineColorScheme();
-  const computed = useComputedColorScheme('light');
-  const isDark = computed === 'dark';
-
-  return (
-    <Menu shadow="md" width={180} position="right-start">
-      <Menu.Target>
-        <UnstyledButton
-          aria-label="Cambiar tema"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: 34,
-            height: 34,
-            borderRadius: 'var(--mantine-radius-md)',
-            color: 'var(--mantine-color-dimmed)',
-            border: '1px solid var(--mantine-color-default-border)',
-            transition: 'background-color 120ms ease, color 120ms ease, border-color 120ms ease',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = 'var(--mantine-color-default-hover)';
-            e.currentTarget.style.color = 'var(--mantine-color-text)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = 'transparent';
-            e.currentTarget.style.color = 'var(--mantine-color-dimmed)';
-          }}
-        >
-          {isDark ? <Moon size={16} /> : <Sun size={16} />}
-        </UnstyledButton>
-      </Menu.Target>
-      <Menu.Dropdown>
-        <Menu.Item leftSection={<Sun size={16} />} onClick={() => setColorScheme('light')}>
-          Claro
-        </Menu.Item>
-        <Menu.Item leftSection={<Moon size={16} />} onClick={() => setColorScheme('dark')}>
-          Oscuro
-        </Menu.Item>
-        <Menu.Item leftSection={<SunMoon size={16} />} onClick={() => setColorScheme('auto')}>
-          Automático
-        </Menu.Item>
-      </Menu.Dropdown>
-    </Menu>
-  );
 };
 
 const UserMenu = () => {
@@ -195,6 +147,9 @@ const AppLayout = () => {
   const [navCollapsed, setNavCollapsed] = useState(
     () => localStorage.getItem(NAV_COLLAPSED_KEY) === '1'
   );
+  const { setColorScheme } = useMantineColorScheme();
+  const computedScheme = useComputedColorScheme('light');
+  const isDark = computedScheme === 'dark';
   const location = useLocation();
   const pageTitle = pageTitles[location.pathname] ?? 'TransMind DSS';
   usePageBackdrop(location.pathname);
@@ -261,11 +216,6 @@ const AppLayout = () => {
             >
               {pageTitle}
             </Text>
-          </Group>
-          <Group gap="sm">
-            <Box visibleFrom="sm">
-              <ThemeToggle />
-            </Box>
           </Group>
         </Group>
       </AppShell.Header>
@@ -342,6 +292,17 @@ const AppLayout = () => {
                 </Avatar>
               </Tooltip>
             )}
+            <Tooltip label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} position="right">
+              <UnstyledButton
+                className="nav-rail-item"
+                aria-label="Cambiar tema"
+                onClick={() => setColorScheme(isDark ? 'light' : 'dark')}
+              >
+                <span className="navlink-icon">
+                  {isDark ? <Sun size={18} /> : <Moon size={18} />}
+                </span>
+              </UnstyledButton>
+            </Tooltip>
             <Tooltip label="Cerrar sesión" position="right">
               <UnstyledButton
                 className="nav-rail-item"
@@ -398,9 +359,7 @@ const AppLayout = () => {
             </ScrollArea>
             <div style={{ paddingTop: 'var(--mantine-spacing-sm)' }}>
               <Group gap="xs" wrap="nowrap" align="center">
-                <Box hiddenFrom="sm">
-                  <ThemeToggle />
-                </Box>
+                <ThemeToggle />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <UserMenu />
                 </div>

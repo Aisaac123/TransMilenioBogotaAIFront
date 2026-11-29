@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 export interface PillToggleOption<T extends string> {
   value: T;
@@ -27,42 +27,46 @@ const PillToggle = <T extends string>({
   options,
   disabled,
   fullWidth,
-}: PillToggleProps<T>) => (
-  <div
-    className="pill-toggle-track"
-    style={{
-      width: fullWidth ? '100%' : undefined,
-      opacity: disabled ? 0.55 : 1,
-      pointerEvents: disabled ? 'none' : undefined,
-    }}
-  >
-    {options.map((opt) => {
-      const active = opt.value === value;
-      return (
-        <motion.button
-          key={opt.value}
-          type="button"
-          className="pill-toggle-option"
-          data-active={active}
-          onClick={() => onChange(opt.value)}
-          disabled={disabled}
-          whileTap={{ scale: 0.97 }}
-          transition={SPRING}
-          style={{ flex: fullWidth ? 1 : undefined }}
-        >
-          {active && (
-            <motion.span
-              layoutId="pill-toggle-indicator"
-              className="pill-toggle-indicator"
-              transition={SPRING}
-            />
-          )}
-          {opt.icon}
-          {opt.label}
-        </motion.button>
-      );
-    })}
-  </div>
-);
+}: PillToggleProps<T>) => {
+  const indicatorId = useId();
+
+  return (
+    <div
+      className="pill-toggle-track"
+      style={{
+        width: fullWidth ? '100%' : undefined,
+        opacity: disabled ? 0.55 : 1,
+        pointerEvents: disabled ? 'none' : undefined,
+      }}
+    >
+      {options.map((opt) => {
+        const active = opt.value === value;
+        return (
+          <motion.button
+            key={opt.value}
+            type="button"
+            className="pill-toggle-option"
+            data-active={active}
+            onClick={() => onChange(opt.value)}
+            disabled={disabled}
+            whileTap={{ scale: 0.97 }}
+            transition={SPRING}
+            style={{ flex: fullWidth ? 1 : undefined }}
+          >
+            {active && (
+              <motion.span
+                layoutId={`${indicatorId}-pill`}
+                className="pill-toggle-indicator"
+                transition={SPRING}
+              />
+            )}
+            {opt.icon}
+            <span>{opt.label}</span>
+          </motion.button>
+        );
+      })}
+    </div>
+  );
+};
 
 export default PillToggle;

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Anchor, Box, Card, Center, Group, SimpleGrid, Stack, Text, ThemeIcon, Title } from '@mantine/core';
 import { Link } from 'react-router-dom';
 import { BarChart3, Database, Route, TrendingUp } from 'lucide-react';
+import ThemeToggle from '../../components/ui/ThemeToggle';
 
 interface AuthLayoutProps {
   title: string;
@@ -208,6 +209,10 @@ export const AuthLayout = ({ title, subtitle, children, footer }: AuthLayoutProp
   return (
     <Group align="stretch" gap={0} mih="100vh" wrap="nowrap">
       <BrandPanel />
+      {/* Toggle de tema accesible desde el inicio de sesión */}
+      <Box style={{ position: 'fixed', top: 16, right: 16, zIndex: 10 }}>
+        <ThemeToggle />
+      </Box>
       <Center style={{ flex: 1, position: 'relative' }} p="md">
         {/* Brillo ambiental detrás de la tarjeta */}
         <div
