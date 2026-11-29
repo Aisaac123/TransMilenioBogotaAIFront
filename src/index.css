@@ -208,12 +208,6 @@ body::after {
   transform: translateY(0.5px);
 }
 
-/* Botón primario filled: sombra sutil de elevación */
-[data-mantine-color-scheme='dark'] .mantine-Button-root[data-variant='filled'],
-.mantine-Button-root {
-  /* filled invertido lo resuelve variantColorResolver */
-}
-
 /* Anillo de foco con acento de marca */
 .mantine-focus-auto:focus-visible {
   outline: 2px solid var(--brand-border);
