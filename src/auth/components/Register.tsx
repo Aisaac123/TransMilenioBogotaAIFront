@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, Group, PasswordInput, Stack, Text, TextInput } from '@mantine/core';
+import { Alert, Button, Group, PasswordInput, SegmentedControl, Stack, TextInput } from '@mantine/core';
 import { useMantineColorScheme, useComputedColorScheme } from '@mantine/core';
-import { Sun, Moon } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import { AuthLayout, AuthFooterLink } from './AuthLayout';
 
@@ -16,7 +16,6 @@ const Register = () => {
   const navigate = useNavigate();
   const { setColorScheme } = useMantineColorScheme();
   const computed = useComputedColorScheme('light');
-  const isDark = computed === 'dark';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,28 +50,18 @@ const Register = () => {
         </Group>
       }
     >
-      <Stack gap="xs">
-        <Text size="sm" ta="center" c="dimmed">
-          Tema actual: {isDark ? 'oscuro' : 'claro'}
-        </Text>
-        <Group justify="center" gap="xs">
-          <Button
-            size="compact-sm"
-            variant={isDark ? 'default' : 'filled'}
-            leftSection={<Sun size={14} />}
-            onClick={() => setColorScheme('light')}
-          >
-            Claro
-          </Button>
-          <Button
-            size="compact-sm"
-            variant={isDark ? 'filled' : 'default'}
-            leftSection={<Moon size={14} />}
-            onClick={() => setColorScheme('dark')}
-          >
-            Oscuro
-          </Button>
-        </Group>
+      <Stack gap="xs" ta="center">
+        <SegmentedControl
+          value={computed}
+          onChange={(v) => setColorScheme(v as 'light' | 'dark')}
+          data={[
+            { value: 'light', label: <Group gap={6} justify="center"><Sun size={14} /> Claro</Group> },
+            { value: 'dark', label: <Group gap={6} justify="center"><Moon size={14} /> Oscuro</Group> },
+          ]}
+          size="xs"
+          w={220}
+          mx="auto"
+        />
       </Stack>
       <form onSubmit={handleSubmit}>
         <Stack gap="md">

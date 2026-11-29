@@ -4,6 +4,8 @@ import { Badge, Button, Card, Center, Group, Loader, Stack, Table, Text } from '
 import { CheckCircle2, CircleDashed, Clock, Eye, FileText, RefreshCw, XCircle } from 'lucide-react';
 import type { Execution } from '../../services/types/optimization.types';
 import PageHeader from '../../components/ui/PageHeader';
+import SectionHeader from '../../components/ui/SectionHeader';
+import { History as HistoryIcon } from 'lucide-react';
 
 const STATUS_META: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
   completed: { label: 'Completado', color: 'green', icon: <CheckCircle2 size={14} /> },
@@ -41,13 +43,19 @@ const History = () => {
         description="Registro de todas las optimizaciones realizadas"
       />
 
-      <Card withBorder padding="lg" radius="md">
-        {history.length === 0 ? (
-          <Center py="xl">
-            <Text c="dimmed" size="sm">No hay ejecuciones registradas</Text>
-          </Center>
-        ) : (
-          <Table striped highlightOnHover>
+      <Card withBorder padding="lg" radius="lg">
+        <Stack gap="lg">
+          <SectionHeader
+            title="Ejecuciones"
+            description={`${history.length} registro${history.length === 1 ? '' : 's'} en total`}
+            icon={<HistoryIcon size={18} />}
+          />
+          {history.length === 0 ? (
+            <Center py="xl">
+              <Text c="dimmed" size="sm">No hay ejecuciones registradas</Text>
+            </Center>
+          ) : (
+            <Table striped highlightOnHover>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>ID</Table.Th>
@@ -64,7 +72,7 @@ const History = () => {
                 const status = getStatusMeta(execution.status);
                 return (
                   <Table.Tr key={execution.execution_id}>
-                    <Table.Td fw={600}>{execution.execution_id}</Table.Td>
+                    <Table.Td fw={600} ff="monospace">{execution.execution_id}</Table.Td>
                     <Table.Td>{new Date(execution.timestamp).toLocaleString('es-CO')}</Table.Td>
                     <Table.Td>
                       <Badge variant="light" color="gray">{execution.mode}</Badge>
@@ -114,7 +122,8 @@ const History = () => {
               })}
             </Table.Tbody>
           </Table>
-        )}
+          )}
+        </Stack>
       </Card>
     </Stack>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Card, ScrollArea, Stack, Text, ThemeIcon } from '@mantine/core';
+import { Card, ScrollArea, Stack, Text } from '@mantine/core';
 import { Terminal } from 'lucide-react';
+import SectionHeader from '../ui/SectionHeader';
 
 interface ExecutionLogsProps {
   logs: string[];
@@ -16,53 +17,74 @@ const ExecutionLogs = ({ logs }: ExecutionLogsProps) => {
   }, [logs]);
 
   return (
-    <Card withBorder padding="lg" radius="md">
-      <Stack gap="md">
-        <Stack gap={4}>
-          <ThemeIcon variant="light" size="lg" radius="md">
-            <Terminal size={18} />
-          </ThemeIcon>
-          <Text fw={700} size="lg">Logs de Ejecución</Text>
-        </Stack>
-        <ScrollArea
-          ref={logsContainerRef}
-          h={512}
-          styles={{
-            viewport: {
-              '& > div': { display: 'block !important' },
-            },
+    <Card withBorder padding="lg" radius="lg">
+      <Stack gap="lg">
+        <SectionHeader
+          title="Logs de Ejecución"
+          description="Salida en tiempo real del algoritmo"
+          icon={<Terminal size={18} />}
+        />
+
+        <div
+          style={{
+            backgroundColor: '#0a0a0c',
+            border: '1px solid var(--mantine-color-default-border)',
+            borderRadius: 'var(--mantine-radius-lg)',
+            overflow: 'hidden',
           }}
         >
+          {/* Barra de ventana estilo terminal */}
           <div
             style={{
-              backgroundColor: 'var(--mantine-color-dark-9)',
-              borderRadius: 'var(--mantine-radius-md)',
-              padding: 'var(--mantine-spacing-md)',
-              minHeight: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '10px 14px',
+              borderBottom: '1px solid var(--mantine-color-default-border)',
+              backgroundColor: 'rgba(255,255,255,0.02)',
             }}
           >
-            {logs.length === 0 ? (
-              <Text ta="center" c="dimmed" py="xl" size="sm">
-                Esperando ejecución...
-              </Text>
-            ) : (
-              <pre
-                style={{
-                  color: 'var(--mantine-color-green-4)',
-                  fontSize: 'var(--mantine-font-size-sm)',
-                  fontFamily: 'monospace',
-                  whiteSpace: 'pre-wrap',
-                  wordBreak: 'break-word',
-                  margin: 0,
-                }}
-              >
-                {logs.map((log, index) => (
-                  <div key={index}>{log}</div>
-                ))}
-              </pre>
-            )}
+            <span style={{ width: 10, height: 10, borderRadius: '50%', background: '#ff5f57' }} />
+            <span style={{ width: 10, height: 10, borderRadius: '50%', background: '#febc2e' }} />
+            <span style={{ width: 10, height: 10, borderRadius: '50%', background: '#28c840' }} />
+            <Text size="xs" c="dimmed" ff="monospace" ml={8}>
+              execution.log — {logs.length} líneas
+            </Text>
           </div>
-        </ScrollArea>
+          <ScrollArea
+            ref={logsContainerRef}
+            h={480}
+            styles={{
+              viewport: {
+                '& > div': { display: 'block !important' },
+              },
+            }}
+          >
+            <div style={{ padding: 'var(--mantine-spacing-md)', minHeight: '100%' }}>
+              {logs.length === 0 ? (
+                <Text ta="center" c="dimmed" py="xl" size="sm" ff="monospace">
+                  $ esperando ejecución...
+                </Text>
+              ) : (
+                <pre
+                  style={{
+                    color: '#7ee787',
+                    fontSize: 'var(--mantine-font-size-sm)',
+                    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-word',
+                    margin: 0,
+                    lineHeight: 1.7,
+                  }}
+                >
+                  {logs.map((log, index) => (
+                    <div key={index}>{log}</div>
+                  ))}
+                </pre>
+              )}
+            </div>
+          </ScrollArea>
+        </div>
       </Stack>
     </Card>
   );

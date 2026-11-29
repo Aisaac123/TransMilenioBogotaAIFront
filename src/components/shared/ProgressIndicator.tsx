@@ -1,5 +1,6 @@
 import { Alert, Badge, Card, Group, Progress, Stack, Text } from '@mantine/core';
-import { CheckCircle2, CircleDashed, Loader2 } from 'lucide-react';
+import { Activity, CheckCircle2, CircleDashed, Loader2 } from 'lucide-react';
+import SectionHeader from '../ui/SectionHeader';
 
 interface ProgressIndicatorProps {
   progress: number;
@@ -14,20 +15,24 @@ const ProgressIndicator = ({ progress, isRunning, isCompleted }: ProgressIndicat
   const StatusIcon = { running: Loader2, completed: CheckCircle2, pending: CircleDashed }[status];
 
   return (
-    <Card withBorder padding="lg" radius="md">
-      <Stack gap="md">
-        <Group justify="space-between">
-          <Group gap="sm">
-            <Text fw={700} size="lg">Progreso de Ejecución</Text>
-          </Group>
+    <Card withBorder padding="lg" radius="lg">
+      <Stack gap="lg">
+        <Group justify="space-between" wrap="nowrap">
+          <SectionHeader title="Progreso de Ejecución" icon={<Activity size={18} />} />
           <Badge color={statusColor} variant="light" size="lg" leftSection={<StatusIcon size={14} />}>
             {statusLabel}
           </Badge>
         </Group>
 
-        <Group justify="space-between">
+        <Group justify="space-between" align="baseline">
           <Text size="sm" c="dimmed">Avance general</Text>
-          <Text size="xl" fw={700}>{Math.round(progress)}%</Text>
+          <Text
+            ff="Space Grotesk, Inter, sans-serif"
+            fw={700}
+            style={{ fontSize: '1.75rem', lineHeight: 1, letterSpacing: '-0.02em' }}
+          >
+            {Math.round(progress)}%
+          </Text>
         </Group>
 
         <Progress

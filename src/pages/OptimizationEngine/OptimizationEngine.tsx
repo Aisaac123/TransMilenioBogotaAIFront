@@ -1,7 +1,8 @@
 import { useOptimization } from '../../hooks/useOptimization';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, Card, Group, SegmentedControl, Stack, Text } from '@mantine/core';
-import { ArrowRight, Play, Square } from 'lucide-react';
+import { Alert, Button, Card, Group, SegmentedControl, Stack } from '@mantine/core';
+import { ArrowRight, Map as MapIcon, Play, Route as RouteIcon, Settings2, Square } from 'lucide-react';
+import SectionHeader from '../../components/ui/SectionHeader';
 import OperationalParams from './OperationalParams';
 import GAParams from './GAParams';
 import FitnessSliders from './FitnessSliders';
@@ -34,16 +35,35 @@ const OptimizationEngine = () => {
         description="Configura y ejecuta el algoritmo genético para optimizar rutas"
       />
 
-      <Card withBorder padding="lg" radius="md">
-        <Stack gap="sm">
-          <Text fw={700} size="lg">Modo de Optimización</Text>
+      <Card withBorder padding="lg" radius="lg">
+        <Stack gap="lg">
+          <SectionHeader
+            title="Modo de Optimización"
+            description="Define cómo se agrupan las rutas a generar"
+            icon={<Settings2 size={18} />}
+          />
           <SegmentedControl
             value={params.mode}
             onChange={(mode) => updateParams({ ...params, mode })}
             disabled={isRunning}
+            fullWidth
             data={[
-              { label: 'Individual', value: 'individual' },
-              { label: 'Mapa', value: 'map' },
+              {
+                value: 'individual',
+                label: (
+                  <Group gap={8} justify="center" wrap="nowrap">
+                    <RouteIcon size={15} /> Ruta individual
+                  </Group>
+                ),
+              },
+              {
+                value: 'map',
+                label: (
+                  <Group gap={8} justify="center" wrap="nowrap">
+                    <MapIcon size={15} /> Por mapa
+                  </Group>
+                ),
+              },
             ]}
           />
         </Stack>

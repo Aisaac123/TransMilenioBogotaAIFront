@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Collapse, Group, Stack, Text, ThemeIcon, UnstyledButton } from '@mantine/core';
+import { Card, Collapse, Group, Stack, Text, UnstyledButton } from '@mantine/core';
 import { ChevronDown, ChevronUp, SlidersHorizontal } from 'lucide-react';
 import type { BusinessConfig } from '../../services/types/optimization.types';
 import { FieldGrid, NumField } from '../../components/ui/ParamField';
+import SectionHeader from '../../components/ui/SectionHeader';
 
 interface BusinessParamsProps {
   params: BusinessConfig;
@@ -63,49 +64,51 @@ const BusinessParams = ({ params, onChange, disabled }: BusinessParamsProps) => 
   };
 
   return (
-    <div
-      style={{
-        border: '1px solid var(--mantine-color-default-border)',
-        borderRadius: 'var(--mantine-radius-md)',
-        padding: 'var(--mantine-spacing-lg)',
-      }}
-    >
-      <UnstyledButton onClick={() => setIsExpanded(!isExpanded)} w="100%">
-        <Group justify="space-between">
-          <Group gap="sm">
-            <ThemeIcon variant="light" size="lg" radius="md">
-              <SlidersHorizontal size={18} />
-            </ThemeIcon>
-            <Text fw={700} size="lg">Configuraciones Adicionales</Text>
+    <Card withBorder padding="lg" radius="lg">
+      <Stack gap="lg">
+        <UnstyledButton onClick={() => setIsExpanded(!isExpanded)} w="100%">
+          <Group justify="space-between">
+            <SectionHeader
+              title="Configuraciones Adicionales"
+              description="Horarios pico, velocidades, límites y cobertura"
+              icon={<SlidersHorizontal size={18} />}
+            />
+            {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
           </Group>
-          {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-        </Group>
-      </UnstyledButton>
+        </UnstyledButton>
 
-      <Collapse expanded={isExpanded}>
-        <Stack gap="lg" mt="md">
-          {SECTIONS.map((section) => (
-            <div key={section.title}>
-              <Text size="sm" fw={600} c="dimmed" mb="xs" tt="uppercase" style={{ letterSpacing: '0.04em' }}>
-                {section.title}
-              </Text>
-              <FieldGrid>
-                {section.fields.map(({ key, label, tooltip, fallback }) => (
-                  <NumField
-                    key={key}
-                    label={label}
-                    tooltip={tooltip}
-                    value={(params[key] as number | undefined) ?? fallback}
-                    onChange={(v) => handleChange(key, v)}
-                    disabled={disabled}
-                  />
-                ))}
-              </FieldGrid>
-            </div>
-          ))}
-        </Stack>
-      </Collapse>
-    </div>
+        <Collapse expanded={isExpanded}>
+          <Stack gap="lg">
+            {SECTIONS.map((section) => (
+              <div key={section.title}>
+                <Text
+                  size="xs"
+                  fw={700}
+                  c="dimmed"
+                  mb="sm"
+                  tt="uppercase"
+                  style={{ letterSpacing: '0.08em' }}
+                >
+                  {section.title}
+                </Text>
+                <FieldGrid>
+                  {section.fields.map(({ key, label, tooltip, fallback }) => (
+                    <NumField
+                      key={key}
+                      label={label}
+                      tooltip={tooltip}
+                      value={(params[key] as number | undefined) ?? fallback}
+                      onChange={(v) => handleChange(key, v)}
+                      disabled={disabled}
+                    />
+                  ))}
+                </FieldGrid>
+              </div>
+            ))}
+          </Stack>
+        </Collapse>
+      </Stack>
+    </Card>
   );
 };
 

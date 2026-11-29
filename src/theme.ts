@@ -1,65 +1,48 @@
-import { createTheme } from '@mantine/core';
+import { createTheme, defaultVariantColorsResolver } from '@mantine/core';
 
-// NOTA: en Mantine v9 el API `styles` solo admite propiedades planas (van a
-// `style` inline); los selectores anidados (&:hover, [data-active], th, td)
-// viven en index.css usando las clases globales de Mantine.
+/**
+ * Dark-first theme, neutral grayscale (Monochrome / "Paper & Ink").
+ * Near-black surfaces, hairline borders, inverted filled buttons for
+ * maximum contrast (autoContrast-friendly). Flat, restrained, editorial.
+ */
 export const theme = createTheme({
   primaryColor: 'gray',
-  primaryShade: { light: 8, dark: 0 },
-  // Texto automático negro/blanco según luminancia: evita botones filled
-  // con texto blanco sobre fondo blanco en modo oscuro.
+  primaryShade: { light: 9, dark: 0 },
   autoContrast: true,
-  fontFamily: 'Inter, system-ui, sans-serif',
-  headings: {
-    fontFamily: 'Space Grotesk, Inter, system-ui, sans-serif',
-    fontWeight: '600',
+  variantColorResolver: (input) => {
+    const { color, variant } = input;
+    const isPrimary = color === 'gray' || color === 'primary' || !color;
+    if (isPrimary && variant === 'filled') {
+      return {
+        background: 'var(--mantine-color-text)',
+        hover: 'var(--mantine-color-dimmed)',
+        color: 'var(--mantine-color-body)',
+        border: '1px solid transparent',
+      };
+    }
+    return defaultVariantColorsResolver(input);
   },
   defaultRadius: 'md',
-  cursorType: 'pointer',
-  components: {
-    Card: {
-      defaultProps: { withBorder: true, radius: 'lg', padding: 'lg' },
-    },
-    Paper: {
-      defaultProps: { radius: 'lg' },
-    },
-    Button: {
-      defaultProps: { radius: 'md' },
-    },
-    Badge: {
-      defaultProps: { radius: 'sm', variant: 'light' },
-    },
-    SegmentedControl: {
-      styles: {
-        root: {
-          backgroundColor: 'var(--mantine-color-default-hover)',
-          border: '1px solid var(--mantine-color-default-border)',
-        },
-      },
-    },
-    Table: {
-      defaultProps: { striped: true, highlightOnHover: true },
-    },
-    Modal: {
-      defaultProps: { radius: 'lg' },
-    },
-    AppShell: {
-      styles: {
-        navbar: {
-          backgroundColor:
-            'color-mix(in srgb, var(--mantine-color-body) 55%, var(--mantine-color-default))',
-          borderRight: '1px solid var(--mantine-color-default-border)',
-        },
-      },
-    },
-    TextInput: {
-      styles: { input: { fontWeight: 500 } },
-    },
-    NumberInput: {
-      styles: { input: { fontWeight: 500 } },
-    },
-    Select: {
-      styles: { input: { fontWeight: 500 } },
-    },
+  fontFamily:
+    "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  headings: {
+    fontFamily: "'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    fontWeight: '600',
   },
+  colors: {
+    gray: [
+      '#f4f4f5',
+      '#e4e4e7',
+      '#d4d4d8',
+      '#a1a1aa',
+      '#71717a',
+      '#52525b',
+      '#3f3f46',
+      '#27272a',
+      '#18181b',
+      '#0c0c0e',
+    ],
+  },
+  black: '#0a0a0b',
+  white: '#fafafa',
 });

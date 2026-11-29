@@ -85,7 +85,7 @@ const EditProfile = ({ onClose }: EditProfileProps) => {
   };
 
   return (
-    <Modal opened onClose={onClose} title="Editar Perfil" centered>
+    <Modal opened onClose={onClose} title="Editar Perfil" centered radius="lg">
       <form onSubmit={handleSubmit}>
         <Stack gap="md">
           {error && <Alert color="red" variant="light">{error}</Alert>}

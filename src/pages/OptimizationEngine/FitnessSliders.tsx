@@ -1,4 +1,5 @@
 import { Alert, Stack } from '@mantine/core';
+import { Scale } from 'lucide-react';
 import type { FitnessWeights } from '../../services/types/optimization.types';
 import { SectionCard, SliderField } from '../../components/ui/ParamField';
 
@@ -34,7 +35,11 @@ const FitnessSliders = ({ weights, onChange, disabled }: FitnessSlidersProps) =>
   const isValid = Math.abs(total - 1.0) < 0.01;
 
   return (
-    <SectionCard title="Pesos de Fitness (deben sumar 100%)">
+    <SectionCard
+      title="Pesos de Fitness"
+      description="Criterios de evaluación — deben sumar 100%"
+      icon={<Scale size={18} />}
+    >
       <Stack gap="md">
         {WEIGHT_FIELDS.map(({ key, label, tooltip }) => (
           <SliderField

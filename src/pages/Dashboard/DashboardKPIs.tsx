@@ -22,19 +22,32 @@ const KPICard = ({ title, value, trend, trendLabel, icon }: KPICardProps) => {
   const TrendIcon = isPositive ? ArrowUpRight : isNegative ? ArrowDownRight : Minus;
 
   return (
-    <Card withBorder padding="lg" radius="lg">
-      <Group justify="space-between" align="flex-start" wrap="nowrap" mb="sm">
+    <Card
+      withBorder
+      padding="lg"
+      radius="lg"
+      style={{
+        transition: 'transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease',
+      }}
+      className="kpi-card"
+    >
+      <Group justify="space-between" align="flex-start" wrap="nowrap" mb="lg">
         <Text
           size="xs"
           c="dimmed"
           tt="uppercase"
-          fw={600}
-          style={{ letterSpacing: '0.06em' }}
+          fw={700}
+          style={{ letterSpacing: '0.08em' }}
         >
           {title}
         </Text>
         {icon && (
-          <ThemeIcon variant="light" radius="md" size="md">
+          <ThemeIcon
+            variant="default"
+            radius="md"
+            size="md"
+            style={{ border: '1px solid var(--mantine-color-default-border)' }}
+          >
             {icon}
           </ThemeIcon>
         )}
@@ -42,12 +55,12 @@ const KPICard = ({ title, value, trend, trendLabel, icon }: KPICardProps) => {
       <Text
         fw={700}
         ff="Space Grotesk, Inter, sans-serif"
-        style={{ fontSize: '1.75rem', lineHeight: 1.1, letterSpacing: '-0.02em' }}
+        style={{ fontSize: '2rem', lineHeight: 1, letterSpacing: '-0.03em' }}
       >
         {value}
       </Text>
       {trend !== undefined && (
-        <Group gap={6} mt={6}>
+        <Group gap={6} mt="sm">
           <ThemeIcon
             size="xs"
             radius="xl"

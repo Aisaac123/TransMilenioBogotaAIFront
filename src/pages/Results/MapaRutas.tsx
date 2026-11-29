@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Center, Loader, Stack, Text } from '@mantine/core';
+import { Card, Center, Loader, Stack, Text } from '@mantine/core';
+import { Map as MapIcon } from 'lucide-react';
 import { API_CONFIG } from '../../config/api';
+import SectionHeader from '../../components/ui/SectionHeader';
 
 interface MapaRutasProps {
   executionId: string;
@@ -45,20 +47,28 @@ const MapaRutas = ({ executionId }: MapaRutasProps) => {
   }, [executionId]);
 
   return (
-    <div
-      style={{
-        border: '1px solid var(--mantine-color-default-border)',
-        borderRadius: 'var(--mantine-radius-md)',
-        padding: 'var(--mantine-spacing-lg)',
-        backgroundColor: 'var(--mantine-color-body)',
-      }}
-    >
-      <Stack gap="md">
-        <Text fw={700} size="lg">Mapa de Rutas</Text>
-        <div style={{ height: 576, borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', position: 'relative' }}>
+    <Card withBorder padding="lg" radius="lg">
+      <Stack gap="lg">
+        <SectionHeader
+          title="Mapa de Rutas"
+          description="Recorrido geográfico de las rutas generadas"
+          icon={<MapIcon size={18} />}
+        />
+        <div
+          style={{
+            height: 576,
+            borderRadius: 'var(--mantine-radius-lg)',
+            overflow: 'hidden',
+            position: 'relative',
+            backgroundColor: 'var(--mantine-color-body)',
+          }}
+        >
           {isLoading && (
             <Center h="100%">
-              <Loader />
+              <Stack align="center" gap="sm">
+                <Loader />
+                <Text size="sm" c="dimmed">Cargando mapa...</Text>
+              </Stack>
             </Center>
           )}
           {error && (
@@ -76,7 +86,7 @@ const MapaRutas = ({ executionId }: MapaRutasProps) => {
           )}
         </div>
       </Stack>
-    </div>
+    </Card>
   );
 };
 

@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useReports } from '../../hooks/useReports';
 import { useHistory } from '../../hooks/useHistory';
 import { useLocation } from 'react-router-dom';
-import { Alert, Button, Card, Group, Select, SimpleGrid, Stack, Switch, Text, ThemeIcon } from '@mantine/core';
+import { Alert, Button, Card, Group, Select, SimpleGrid, Stack, Switch, Text } from '@mantine/core';
 import { CheckCircle2, Download, FileSpreadsheet, FileText } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
+import SectionHeader from '../../components/ui/SectionHeader';
+import { ListChecks } from 'lucide-react';
 
 const Reports = () => {
   const { isGenerating, generatePDF, generateExcel, generateHTML } = useReports();
@@ -42,9 +44,16 @@ const Reports = () => {
   }));
 
   const formats = [
-    { key: 'pdf', title: 'Informe PDF', description: 'Reporte completo de optimización', icon: <FileText size={22} />, action: () => run(() => generatePDF(selectedExecutionId, options)) },
-    { key: 'excel', title: 'Hoja de Cálculo Excel', description: 'Datos detallados en formato Excel', icon: <FileSpreadsheet size={22} />, action: () => run(() => generateExcel(selectedExecutionId, options)) },
-    { key: 'html', title: 'Informe HTML', description: 'Reporte interactivo en HTML', icon: <FileText size={22} />, action: () => run(() => generateHTML(selectedExecutionId, options)) },
+    { key: 'pdf', title: 'Informe PDF', description: 'Reporte completo de optimización', icon: <FileText size={20} />, action: () => run(() => generatePDF(selectedExecutionId, options)) },
+    { key: 'excel', title: 'Hoja de Cálculo Excel', description: 'Datos detallados en formato Excel', icon: <FileSpreadsheet size={20} />, action: () => run(() => generateExcel(selectedExecutionId, options)) },
+    { key: 'html', title: 'Informe HTML', description: 'Reporte interactivo en HTML', icon: <FileText size={20} />, action: () => run(() => generateHTML(selectedExecutionId, options)) },
+  ];
+
+  const exportOptions = [
+    { label: 'Incluir KPIs', checked: includeKPIs, set: setIncludeKPIs },
+    { label: 'Incluir rutas detalladas', checked: includeRoutes, set: setIncludeRoutes },
+    { label: 'Incluir comparación antes/después', checked: includeComparison, set: setIncludeComparison },
+    { label: 'Incluir gráficos', checked: includeCharts, set: setIncludeCharts },
   ];
 
   return (
@@ -54,11 +63,10 @@ const Reports = () => {
         description="Genera y descarga reportes de optimización"
       />
 
-      <Card withBorder padding="lg" radius="md">
-        <Stack gap="md">
-          <Text fw={700} size="lg">Seleccionar Ejecución</Text>
+      <Card withBorder padding="lg" radius="lg">
+        <Stack gap="lg">
+          <SectionHeader title="Seleccionar Ejecución" icon={<FileText size={18} />} />
           <Select
-            label="Ejecución"
             placeholder="Seleccionar ejecución..."
             data={executionOptions}
             value={selectedExecutionId || null}
@@ -68,7 +76,8 @@ const Reports = () => {
           />
           {selectedExecutionId && (
             <Alert color="green" variant="light" icon={<CheckCircle2 size={18} />}>
-              Ejecución seleccionada: {selectedExecutionId}
+              Ejecución seleccionada:{' '}
+              <Text span ff="monospace" fw={600}>{selectedExecutionId}</Text>
             </Alert>
           )}
         </Stack>
@@ -76,39 +85,66 @@ const Reports = () => {
 
       <SimpleGrid cols={{ base: 1, sm: 3 }}>
         {formats.map((format) => (
-          <Card key={format.key} withBorder padding="lg" radius="md">
+          <Card
+            key={format.key}
+            className="action-card"
+            withBorder
+            padding="lg"
+            radius="lg"
+            style={{ cursor: 'pointer' }}
+            onClick={selectedExecutionId ? format.action : undefined}
+          >
             <Stack gap="md" h="100%">
               <Group gap="sm">
-                <ThemeIcon variant="light" size="xl" radius="md">
-                  {format.icon}
-                </ThemeIcon>
-                <div>
-                  <Text fw={700}>{format.title}</Text>
-                  <Text size="xs" c="dimmed">{format.description}</Text>
-                </div>
+                <Text
+                  ff="monospace"
+                  fw={800}
+                  size="lg"
+                  c="dimmed"
+                  style={{ letterSpacing: '-0.02em', minWidth: 44 }}
+                >
+                  {format.key.toUpperCase()}
+                </Text>
+                <div style={{ flex: 1 }} />
+                <Download size={18} style={{ color: 'var(--mantine-color-dimmed)' }} />
               </Group>
+              <div>
+                <Text fw={700} size="sm">{format.title}</Text>
+                <Text size="xs" c="dimmed">{format.description}</Text>
+              </div>
               <Button
                 fullWidth
+                variant={format.key === 'pdf' ? 'filled' : 'default'}
                 leftSection={<Download size={16} />}
                 loading={isGenerating}
                 disabled={!selectedExecutionId}
-                onClick={format.action}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  format.action();
+                }}
                 mt="auto"
+                size="sm"
               >
-                Descargar {format.key.toUpperCase()}
+                Descargar
               </Button>
             </Stack>
           </Card>
         ))}
       </SimpleGrid>
 
-      <Card withBorder padding="lg" radius="md">
-        <Stack gap="sm">
-          <Text fw={700} size="lg">Opciones de Exportación</Text>
-          <Switch label="Incluir KPIs" checked={includeKPIs} onChange={(e) => setIncludeKPIs(e.currentTarget.checked)} />
-          <Switch label="Incluir rutas detalladas" checked={includeRoutes} onChange={(e) => setIncludeRoutes(e.currentTarget.checked)} />
-          <Switch label="Incluir comparación antes/después" checked={includeComparison} onChange={(e) => setIncludeComparison(e.currentTarget.checked)} />
-          <Switch label="Incluir gráficos" checked={includeCharts} onChange={(e) => setIncludeCharts(e.currentTarget.checked)} />
+      <Card withBorder padding="lg" radius="lg">
+        <Stack gap="lg">
+          <SectionHeader title="Opciones de Exportación" icon={<ListChecks size={18} />} />
+          <SimpleGrid cols={{ base: 1, sm: 2 }}>
+            {exportOptions.map((opt) => (
+              <Switch
+                key={opt.label}
+                label={opt.label}
+                checked={opt.checked}
+                onChange={(e) => opt.set(e.currentTarget.checked)}
+              />
+            ))}
+          </SimpleGrid>
         </Stack>
       </Card>
 

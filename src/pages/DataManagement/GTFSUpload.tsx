@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
-import { Button, Card, Group, Stack, Text, ThemeIcon } from '@mantine/core';
+import { Button, Card, Stack, Text, ThemeIcon } from '@mantine/core';
 import { Upload } from 'lucide-react';
+import SectionHeader from '../../components/ui/SectionHeader';
 
 interface GTFSUploadProps {
   onUpload: (file: File) => void;
@@ -20,16 +21,12 @@ const GTFSUpload = ({ onUpload, isUploading, accept, title = 'Cargar Archivos', 
   };
 
   return (
-    <Card withBorder padding="lg" radius="md">
-      <Stack gap="md">
-        <Group gap="sm">
-          <ThemeIcon variant="light" size="lg" radius="md">
-            <Upload size={18} />
-          </ThemeIcon>
-          <Text fw={700} size="lg">{title}</Text>
-        </Group>
+    <Card withBorder padding="lg" radius="lg">
+      <Stack gap="lg">
+        <SectionHeader title={title} icon={<Upload size={18} />} />
 
         <div
+          className="dropzone"
           onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={(e) => {
@@ -38,23 +35,28 @@ const GTFSUpload = ({ onUpload, isUploading, accept, title = 'Cargar Archivos', 
             if (!isUploading) handleFiles(e.dataTransfer.files);
           }}
           style={{
-            border: `2px dashed ${isDragging ? 'var(--mantine-primary-color-filled)' : 'var(--mantine-color-default-border)'}`,
-            borderRadius: 'var(--mantine-radius-md)',
+            border: `1.5px dashed ${isDragging ? 'var(--mantine-color-text)' : 'var(--mantine-color-default-border)'}`,
+            borderRadius: 'var(--mantine-radius-lg)',
             padding: 'var(--mantine-spacing-xl)',
             textAlign: 'center',
-            transition: 'border-color 150ms ease',
-            backgroundColor: isDragging ? 'var(--mantine-color-default-hover)' : undefined,
+            backgroundColor: isDragging ? 'var(--mantine-color-default-hover)' : 'transparent',
           }}
         >
           <Stack align="center" gap="sm">
-            <ThemeIcon variant="light" size={56} radius="xl">
-              <Upload size={26} />
+            <ThemeIcon
+              variant="default"
+              size={56}
+              radius="xl"
+              style={{ border: '1px solid var(--mantine-color-default-border)' }}
+            >
+              <Upload size={24} />
             </ThemeIcon>
             <Text fw={600}>Arrastra tu archivo aquí o haz clic para seleccionar</Text>
-            <Text size="sm" c="dimmed">{description}</Text>
+            <Text size="xs" c="dimmed">{description}</Text>
             <Button
               loading={isUploading}
               onClick={() => inputRef.current?.click()}
+              mt="xs"
             >
               {isUploading ? 'Subiendo...' : 'Seleccionar Archivo'}
             </Button>

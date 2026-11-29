@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, Group, PasswordInput, Stack, TextInput } from '@mantine/core';
+import { Alert, Button, Group, PasswordInput, Stack, Text, TextInput } from '@mantine/core';
 import { useAuth } from '../context/useAuth';
 import type { Credentials } from '../types/auth.types';
 import { z } from 'zod';
@@ -76,12 +76,13 @@ const Login = () => {
             required
           />
           {error && <Alert color="red" variant="light">{error}</Alert>}
-          <Button type="submit" loading={isLoading} fullWidth>
+          <Button type="submit" loading={isLoading} fullWidth size="md">
             Iniciar Sesión
           </Button>
-          <Alert color="gray" variant="light" title="Credenciales de prueba">
-            demo / demo123
-          </Alert>
+          <Text size="xs" c="dimmed" ta="center">
+            Demo · usuario <Text span ff="monospace" fw={600}>demo</Text> · contraseña{' '}
+            <Text span ff="monospace" fw={600}>demo123</Text>
+          </Text>
         </Stack>
       </form>
     </AuthLayout>

@@ -187,7 +187,13 @@ const AppLayout = () => {
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar p="xs">
+      <AppShell.Navbar
+        p="xs"
+        style={{
+          backgroundColor: 'var(--mantine-color-default)',
+          borderRight: '1px solid var(--mantine-color-default-border)',
+        }}
+      >
         <NavbarBrand />
         <ScrollArea h="100%" offsetScrollbars>
           <NavLink

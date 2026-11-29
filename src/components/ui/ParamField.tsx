@@ -1,11 +1,19 @@
 import type { ReactNode } from 'react';
 import { Card, Group, NumberInput, Select, SimpleGrid, Slider, Stack, Switch, Text } from '@mantine/core';
 import InfoTooltip from './InfoTooltip';
+import SectionHeader from './SectionHeader';
 
-export const SectionCard = ({ title, children }: { title: string; children: ReactNode }) => (
-  <Card withBorder padding="lg" radius="md">
-    <Stack gap="md">
-      <Text fw={700} size="lg">{title}</Text>
+interface SectionCardProps {
+  title: string;
+  description?: string;
+  icon?: ReactNode;
+  children: ReactNode;
+}
+
+export const SectionCard = ({ title, description, icon, children }: SectionCardProps) => (
+  <Card withBorder padding="lg" radius="lg">
+    <Stack gap="lg">
+      <SectionHeader title={title} description={description} icon={icon} />
       {children}
     </Stack>
   </Card>
@@ -18,7 +26,9 @@ interface LabeledProps {
 
 const FieldLabel = ({ label, tooltip }: LabeledProps) => (
   <Group gap={4} wrap="nowrap">
-    <Text size="sm" fw={500}>{label}</Text>
+    <Text size="xs" fw={600} tt="uppercase" style={{ letterSpacing: '0.05em' }}>
+      {label}
+    </Text>
     {tooltip && <InfoTooltip content={tooltip} />}
   </Group>
 );

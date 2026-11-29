@@ -1,4 +1,6 @@
 import { Card, Stack, Table, Text } from '@mantine/core';
+import { Route as RouteIcon } from 'lucide-react';
+import SectionHeader from '../../components/ui/SectionHeader';
 
 interface RouteDetailsTableProps {
   resultsBySlot: Record<string, unknown>;
@@ -71,9 +73,13 @@ const RouteDetailsTable = ({ resultsBySlot }: RouteDetailsTableProps) => {
   const allRoutes = flattenRoutes(resultsBySlot);
 
   return (
-    <Card withBorder padding="lg" radius="md">
-      <Stack gap="md">
-        <Text fw={700} size="lg">Detalle de Rutas Generadas</Text>
+    <Card withBorder padding="lg" radius="lg">
+      <Stack gap="lg">
+        <SectionHeader
+          title="Detalle de Rutas Generadas"
+          description={`${allRoutes.length} rutas en total`}
+          icon={<RouteIcon size={18} />}
+        />
         {allRoutes.length === 0 ? (
           <Text size="sm" c="dimmed">No hay rutas disponibles</Text>
         ) : (

@@ -1,5 +1,6 @@
-import { Alert, Card, Group, List, Stack, Text, ThemeIcon } from '@mantine/core';
+import { Alert, Card, List, Stack } from '@mantine/core';
 import { CheckCircle2, ShieldCheck, TriangleAlert } from 'lucide-react';
+import SectionHeader from '../../components/ui/SectionHeader';
 
 interface ValidationReportProps {
   isValid: boolean;
@@ -11,14 +12,9 @@ const ValidationReport = ({ isValid, errors = [], warnings = [] }: ValidationRep
   const isClean = isValid && errors.length === 0 && warnings.length === 0;
 
   return (
-    <Card withBorder padding="lg" radius="md">
-      <Stack gap="md">
-        <Group gap="sm">
-          <ThemeIcon variant="light" size="lg" radius="md">
-            <ShieldCheck size={18} />
-          </ThemeIcon>
-          <Text fw={700} size="lg">Reporte de Validación</Text>
-        </Group>
+    <Card withBorder padding="lg" radius="lg">
+      <Stack gap="lg">
+        <SectionHeader title="Reporte de Validación" icon={<ShieldCheck size={18} />} />
 
         {isClean ? (
           <Alert color="green" variant="light" icon={<CheckCircle2 size={18} />} title="Validación exitosa">

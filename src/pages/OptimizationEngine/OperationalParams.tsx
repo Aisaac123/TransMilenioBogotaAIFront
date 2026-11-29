@@ -1,3 +1,4 @@
+import { Clock } from 'lucide-react';
 import type { OperationalParams as OperationalParamsData } from '../../services/types/optimization.types';
 import { BoolField, FieldGrid, NumField, SectionCard } from '../../components/ui/ParamField';
 
@@ -13,7 +14,11 @@ const OperationalParams = ({ params, onChange, disabled }: OperationalParamsProp
   };
 
   return (
-    <SectionCard title="Parámetros Operativos">
+    <SectionCard
+      title="Parámetros Operativos"
+      description="Horarios de servicio y división en franjas horarias"
+      icon={<Clock size={18} />}
+    >
       <FieldGrid>
         <NumField
           label="Hora inicio servicio"

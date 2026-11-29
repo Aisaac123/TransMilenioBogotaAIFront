@@ -1,6 +1,7 @@
-import { Button, Card, Center, Group, Table, Text, ThemeIcon } from '@mantine/core';
+import { Badge, Button, Card, Center, Stack, Table, Text } from '@mantine/core';
 import { FileText } from 'lucide-react';
 import type { UploadedFile } from '../../hooks/useDataManagement';
+import SectionHeader from '../../components/ui/SectionHeader';
 
 interface DataPreviewProps {
   files: UploadedFile[];
@@ -29,56 +30,51 @@ const formatFileSize = (bytes: number) => {
 
 const DataPreview = ({ files, onDelete }: DataPreviewProps) => {
   return (
-    <Card withBorder padding="lg" radius="md">
-      <Group gap="sm" mb="md">
-        <ThemeIcon variant="light" size="lg" radius="md">
-          <FileText size={18} />
-        </ThemeIcon>
-        <Text fw={700} size="lg">Archivos Cargados</Text>
-      </Group>
+    <Card withBorder padding="lg" radius="lg">
+      <Stack gap="lg">
+        <SectionHeader title="Archivos Cargados" icon={<FileText size={18} />} />
 
-      {files.length === 0 ? (
-        <Center py="xl">
-          <Text c="dimmed" size="sm">No hay archivos cargados</Text>
-        </Center>
-      ) : (
-        <Table striped highlightOnHover>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>Nombre</Table.Th>
-              <Table.Th>Tipo</Table.Th>
-              <Table.Th>Tamaño</Table.Th>
-              <Table.Th>Estado</Table.Th>
-              <Table.Th>Acciones</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {files.map((file) => (
-              <Table.Tr key={file.id}>
-                <Table.Td fw={600}>{file.name}</Table.Td>
-                <Table.Td>{file.type === 'gtfs' ? 'GTFS' : 'Demanda'}</Table.Td>
-                <Table.Td>{formatFileSize(file.size)}</Table.Td>
-                <Table.Td>
-                  <Text
-                    component="span"
-                    size="xs"
-                    fw={700}
-                    c={`${STATUS_COLOR[file.status]}.7`}
-                    style={{ textTransform: 'uppercase' }}
-                  >
-                    {STATUS_LABEL[file.status]}
-                  </Text>
-                </Table.Td>
-                <Table.Td>
-                  <Button size="compact-sm" variant="light" color="red" onClick={() => onDelete(file.id)}>
-                    Eliminar
-                  </Button>
-                </Table.Td>
+        {files.length === 0 ? (
+          <Center py="xl">
+            <Text c="dimmed" size="sm">No hay archivos cargados</Text>
+          </Center>
+        ) : (
+          <Table striped highlightOnHover>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>Nombre</Table.Th>
+                <Table.Th>Tipo</Table.Th>
+                <Table.Th>Tamaño</Table.Th>
+                <Table.Th>Estado</Table.Th>
+                <Table.Th>Acciones</Table.Th>
               </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
-      )}
+            </Table.Thead>
+            <Table.Tbody>
+              {files.map((file) => (
+                <Table.Tr key={file.id}>
+                  <Table.Td fw={600} ff="monospace">{file.name}</Table.Td>
+                  <Table.Td>
+                    <Badge variant="light" color="gray">
+                      {file.type === 'gtfs' ? 'GTFS' : 'Demanda'}
+                    </Badge>
+                  </Table.Td>
+                  <Table.Td>{formatFileSize(file.size)}</Table.Td>
+                  <Table.Td>
+                    <Badge color={STATUS_COLOR[file.status]} variant="light">
+                      {STATUS_LABEL[file.status]}
+                    </Badge>
+                  </Table.Td>
+                  <Table.Td>
+                    <Button size="compact-sm" variant="subtle" color="red" onClick={() => onDelete(file.id)}>
+                      Eliminar
+                    </Button>
+                  </Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+        )}
+      </Stack>
     </Card>
   );
 };

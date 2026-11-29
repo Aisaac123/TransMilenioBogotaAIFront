@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Anchor, Box, Card, Center, Group, SimpleGrid, Stack, Text, ThemeIcon, Title } from '@mantine/core';
 import { Link } from 'react-router-dom';
-import { BarChart3, Database, Route, Settings, TrendingUp } from 'lucide-react';
+import { BarChart3, Database, Route, TrendingUp } from 'lucide-react';
 
 interface AuthLayoutProps {
   title: string;
@@ -17,6 +17,39 @@ const features = [
   { icon: <TrendingUp size={16} />, label: 'KPIs en vivo', detail: 'Cobertura y equidad' },
 ];
 
+/** Decoración: trazado de ruta estilo mapa, puramente estética */
+const RouteDecoration = () => (
+  <svg
+    aria-hidden
+    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.5 }}
+    viewBox="0 0 600 800"
+    preserveAspectRatio="xMidYMid slice"
+    fill="none"
+  >
+    <path
+      d="M-40 620 C 120 560, 180 700, 320 640 S 520 480, 660 420"
+      stroke="rgba(255,255,255,0.10)"
+      strokeWidth="1.5"
+      strokeDasharray="4 6"
+    />
+    <path
+      d="M-40 180 C 140 240, 260 120, 420 190 S 580 320, 660 280"
+      stroke="rgba(255,255,255,0.07)"
+      strokeWidth="1.5"
+      strokeDasharray="4 6"
+    />
+    {[
+      [120, 620], [320, 640], [520, 480],
+      [140, 240], [420, 190], [580, 320],
+    ].map(([cx, cy], i) => (
+      <g key={i}>
+        <circle cx={cx} cy={cy} r="5" fill="#0a0a0d" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
+        <circle cx={cx} cy={cy} r="1.5" fill="rgba(255,255,255,0.6)" />
+      </g>
+    ))}
+  </svg>
+);
+
 const BrandPanel = () => (
   <Box
     visibleFrom="md"
@@ -30,7 +63,7 @@ const BrandPanel = () => (
       position: 'relative',
       overflow: 'hidden',
       background:
-        'radial-gradient(38rem 26rem at 15% -5%, rgba(255,255,255,0.09), transparent 60%), radial-gradient(30rem 22rem at 90% 110%, rgba(255,255,255,0.05), transparent 60%), linear-gradient(165deg, #1c1c21 0%, #0a0a0d 65%)',
+        'radial-gradient(42rem 30rem at 18% -8%, rgba(255,255,255,0.10), transparent 62%), radial-gradient(34rem 24rem at 95% 108%, rgba(255,255,255,0.06), transparent 60%), linear-gradient(168deg, #141419 0%, #070709 70%)',
       borderRight: '1px solid var(--mantine-color-default-border)',
     }}
   >
@@ -41,30 +74,31 @@ const BrandPanel = () => (
         position: 'absolute',
         inset: 0,
         backgroundImage:
-          'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
+          'linear-gradient(rgba(255,255,255,0.032) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.032) 1px, transparent 1px)',
         backgroundSize: '44px 44px',
-        maskImage: 'radial-gradient(ellipse 90% 70% at 30% 20%, black 20%, transparent 75%)',
-        WebkitMaskImage: 'radial-gradient(ellipse 90% 70% at 30% 20%, black 20%, transparent 75%)',
+        maskImage: 'radial-gradient(ellipse 95% 75% at 30% 18%, black 18%, transparent 75%)',
+        WebkitMaskImage: 'radial-gradient(ellipse 95% 75% at 30% 18%, black 18%, transparent 75%)',
       }}
     />
+    <RouteDecoration />
 
     <Group gap="sm" style={{ position: 'relative' }}>
       <ThemeIcon variant="light" radius="md" size="lg">
-        <Settings size={18} />
+        <Route size={18} />
       </ThemeIcon>
       <Text fw={800} size="lg" ff="Space Grotesk, Inter, sans-serif" c="white">
         TransMind DSS
       </Text>
     </Group>
 
-    <Stack gap="xl" maw={460} style={{ position: 'relative' }}>
+    <Stack gap="xl" maw={480} style={{ position: 'relative' }}>
       <Stack gap="md">
         <Text
           size="xs"
           c="dimmed"
           fw={700}
           tt="uppercase"
-          style={{ letterSpacing: '0.14em' }}
+          style={{ letterSpacing: '0.16em' }}
         >
           Sistema de Soporte a Decisiones
         </Text>
@@ -76,7 +110,7 @@ const BrandPanel = () => (
         >
           Ingeniería de rutas para el transporte público de Bogotá
         </Title>
-        <Text c="dimmed" size="lg" lh={1.6}>
+        <Text c="dimmed" size="lg" lh={1.65}>
           Optimiza la red de TransMilenio con algoritmos genéticos,
           análisis de demanda real y métricas de equidad y eficiencia.
         </Text>
@@ -90,8 +124,10 @@ const BrandPanel = () => (
             style={{
               borderRadius: 'var(--mantine-radius-md)',
               border: '1px solid rgba(255,255,255,0.08)',
-              background: 'rgba(255,255,255,0.03)',
+              background: 'rgba(255,255,255,0.028)',
+              transition: 'border-color 150ms ease, background 150ms ease',
             }}
+            className="auth-feature-tile"
           >
             <Group gap={8} wrap="nowrap" mb={4}>
               <ThemeIcon variant="default" radius="sm" size="sm" c="gray.3">
@@ -134,7 +170,7 @@ export const AuthLayout = ({ title, subtitle, children, footer }: AuthLayoutProp
           }}
         />
         <Card
-          w={430}
+          w={440}
           maw="100%"
           shadow="xl"
           padding="xl"
@@ -144,7 +180,11 @@ export const AuthLayout = ({ title, subtitle, children, footer }: AuthLayoutProp
         >
           <Stack gap="lg">
             <Stack gap={6} ta="center">
-              <Title order={2} ff="Space Grotesk, Inter, sans-serif">
+              <Title
+                order={2}
+                ff="Space Grotesk, Inter, sans-serif"
+                style={{ letterSpacing: '-0.02em' }}
+              >
                 {title}
               </Title>
               <Text size="sm" c="dimmed">

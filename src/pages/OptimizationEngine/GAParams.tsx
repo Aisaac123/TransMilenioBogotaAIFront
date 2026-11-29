@@ -1,5 +1,5 @@
 import { ActionIcon, Button, Group, NumberInput, Stack, Text } from '@mantine/core';
-import { Plus, Trash2 } from 'lucide-react';
+import { Dna, Plus, Trash2 } from 'lucide-react';
 import type { GAParams as GAParamsData, DistanceBiasRange } from '../../services/types/optimization.types';
 import InfoTooltip from '../../components/ui/InfoTooltip';
 import { BoolField, FieldGrid, NumField, SectionCard } from '../../components/ui/ParamField';
@@ -87,7 +87,11 @@ const GAParamsEditor = ({ params, onChange, disabled }: GAParamsProps) => {
 };
 
 const GAParams = (props: GAParamsProps) => (
-  <SectionCard title="Parámetros del Algoritmo Genético">
+  <SectionCard
+    title="Parámetros del Algoritmo Genético"
+    description="Población, operadores genéticos y decodificación de rutas"
+    icon={<Dna size={18} />}
+  >
     <GAParamsEditor {...props} />
   </SectionCard>
 );

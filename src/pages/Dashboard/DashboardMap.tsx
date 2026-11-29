@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Card, Center, Group, Loader, Select, Stack, Text, ThemeIcon } from '@mantine/core';
+import { Card, Center, Loader, Select, Stack, Text } from '@mantine/core';
 import { Map as MapIcon } from 'lucide-react';
 import type { DashboardExecution } from '../../services/types/dashboard.types';
 import { API_CONFIG } from '../../config/api';
+import SectionHeader from '../../components/ui/SectionHeader';
 
 interface DashboardMapProps {
   executions: DashboardExecution[];
@@ -55,33 +56,31 @@ const DashboardMap = ({ executions }: DashboardMapProps) => {
   }));
 
   return (
-    <Card withBorder padding="lg" radius="md">
+    <Card withBorder padding="lg" radius="lg">
       <Stack gap="md">
-        <Group justify="space-between" wrap="wrap">
-          <Group gap="sm">
-            <ThemeIcon variant="light" size="lg" radius="md">
-              <MapIcon size={18} />
-            </ThemeIcon>
-            <Text fw={700} size="lg">Mapa de Rutas Activas</Text>
-          </Group>
-          <Select
-            placeholder="Seleccionar ejecución"
-            data={executionOptions}
-            value={effectiveExecutionId || null}
-            onChange={(value) => setSelectedExecutionId(value ?? '')}
-            searchable
-            w={320}
-            maw="100%"
-          />
-        </Group>
+        <SectionHeader
+          title="Mapa de Rutas Activas"
+          description="Visualización geográfica de la última optimización"
+          icon={<MapIcon size={18} />}
+          action={
+            <Select
+              placeholder="Seleccionar ejecución"
+              data={executionOptions}
+              value={effectiveExecutionId || null}
+              onChange={(value) => setSelectedExecutionId(value ?? '')}
+              searchable
+              w={320}
+              maw="100%"
+            />
+          }
+        />
 
         <div
           style={{
             height: 500,
-            borderRadius: 'var(--mantine-radius-md)',
-            border: '1px dashed var(--mantine-color-default-border)',
-            position: 'relative',
+            borderRadius: 'var(--mantine-radius-lg)',
             overflow: 'hidden',
+            position: 'relative',
             backgroundColor: 'var(--mantine-color-body)',
           }}
         >

@@ -1,3 +1,4 @@
+import { Eye } from 'lucide-react';
 import type { VisualizationConfig } from '../../services/types/optimization.types';
 import { BoolField, FieldGrid, SectionCard, SelectField } from '../../components/ui/ParamField';
 
@@ -20,7 +21,11 @@ const VisualizationParams = ({ params, onChange, disabled }: VisualizationParams
   };
 
   return (
-    <SectionCard title="Parámetros de Visualización">
+    <SectionCard
+      title="Parámetros de Visualización"
+      description="Generación de mapas y grafos interactivos"
+      icon={<Eye size={18} />}
+    >
       <FieldGrid>
         <SelectField
           label="Tipo de Gráfico"

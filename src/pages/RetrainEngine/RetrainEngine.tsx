@@ -10,9 +10,10 @@ import GAParams from '../OptimizationEngine/GAParams';
 import FitnessSliders from '../OptimizationEngine/FitnessSliders';
 import VisualizationParams from '../OptimizationEngine/VisualizationParams';
 import BusinessParams from '../OptimizationEngine/BusinessParams';
-import { ArrowRight, RefreshCw, Square } from 'lucide-react';
+import { ArrowRight, Database, RefreshCw, Square } from 'lucide-react';
 import { Alert, Badge, Button, Card, Group, NumberInput, Select, SimpleGrid, Stack, Text } from '@mantine/core';
 import PageHeader from '../../components/ui/PageHeader';
+import SectionHeader from '../../components/ui/SectionHeader';
 import type { BusinessConfig } from '../../services/types/optimization.types';
 import { defaultOptimizationParams } from '../../config/defaultOptimizationParams';
 
@@ -209,9 +210,13 @@ const RetrainEngine = () => {
 
       {!isRunning && !isCompleted && (
         <>
-          <Card withBorder padding="lg" radius="md">
-            <Stack gap="md">
-              <Text fw={700} size="lg">Seleccionar Ejecución</Text>
+          <Card withBorder padding="lg" radius="lg">
+            <Stack gap="lg">
+              <SectionHeader
+                title="Seleccionar Ejecución"
+                description="Elige el modelo base y los parámetros de continuación"
+                icon={<Database size={18} />}
+              />
 
               <Select
                 label="Ejecución a Reentrenar"
@@ -223,7 +228,7 @@ const RetrainEngine = () => {
               />
 
               {selectedExecution && (
-                <Card withBorder padding="md" radius="md">
+                <Card withBorder padding="md" radius="lg">
                   <SimpleGrid cols={{ base: 2, sm: 4 }}>
                     <div>
                       <Text size="xs" c="dimmed">ID</Text>

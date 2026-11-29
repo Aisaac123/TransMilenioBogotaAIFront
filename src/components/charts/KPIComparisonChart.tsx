@@ -12,26 +12,39 @@ interface KPIComparisonChartProps {
 const KPIComparisonChart = ({ data }: KPIComparisonChartProps) => {
   const theme = useMantineTheme();
   const isDark = useComputedColorScheme('light') === 'dark';
-  const axisColor = isDark ? theme.colors.gray[4] : theme.colors.gray[6];
-  const gridColor = isDark ? theme.colors.dark[4] : theme.colors.gray[3];
+  const axisColor = isDark ? '#8f8f9a' : '#52525b';
+  const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
 
   return (
     <ResponsiveContainer width="100%" height={400}>
       <BarChart data={data}>
-        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
-        <XAxis dataKey="name" stroke={axisColor} />
-        <YAxis stroke={axisColor} />
+        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+        <XAxis
+          dataKey="name"
+          stroke={axisColor}
+          tickLine={false}
+          axisLine={false}
+          tick={{ fontSize: 12 }}
+        />
+        <YAxis
+          stroke={axisColor}
+          tickLine={false}
+          axisLine={false}
+          tick={{ fontSize: 12 }}
+        />
         <Tooltip
           contentStyle={{
-            backgroundColor: theme.colors.dark[7],
-            border: 'none',
+            backgroundColor: isDark ? '#141419' : '#ffffff',
+            border: '1px solid var(--mantine-color-default-border)',
             borderRadius: theme.radius.md,
-            color: theme.white,
+            color: 'var(--mantine-color-text)',
+            fontSize: 12,
           }}
+          labelStyle={{ color: 'var(--mantine-color-dimmed)' }}
         />
-        <Legend />
-        <Bar dataKey="antes" fill={isDark ? theme.colors.gray[6] : theme.colors.gray[4]} name="Antes" />
-        <Bar dataKey="despues" fill={isDark ? theme.white : theme.black} name="Después" />
+        <Legend wrapperStyle={{ fontSize: 12, color: 'var(--mantine-color-dimmed)' }} />
+        <Bar dataKey="antes" fill={isDark ? '#3f3f46' : '#d4d4d8'} name="Antes" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="despues" fill={isDark ? theme.white : theme.black} name="Después" radius={[4, 4, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );
