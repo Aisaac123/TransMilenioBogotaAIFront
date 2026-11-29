@@ -146,18 +146,22 @@ export const useOptimization = () => {
       addLog(`Parámetros operativos: ${JSON.stringify(params.operational).substring(0, 50)}...`);
       addLog(`Parámetros AG: población=${params.parameters.population_size}, generaciones=${params.parameters.generations}`);
       
-      const response = await optimizationApi.startOptimization({
-        config: params
-      });
-      
-      
+      const response = await optimizationApi.startOptimizationV2(params);
+
+      // Advertencias del backend (correlación, reference points, workers).
+      for (const warning of response.warnings ?? []) {
+        addLog(`Advertencia: ${warning}`);
+      }
+
       setExecutionId(response.execution_id);
       localStorage.setItem('last_execution_id', response.execution_id);
       addLog(`Optimización iniciada con ID: ${response.execution_id}`);
       
-      // Conectar al WebSocket si se proporciona URL
-      if (response.websocket_url) {
-        connectWebSocket(response.websocket_url);
+      // Conectar al WebSocket si se proporciona URL (v2: ws_url; v1: websocket_url)
+      const wsUrl = (response as { ws_url?: string; websocket_url?: string }).ws_url
+        ?? (response as { websocket_url?: string }).websocket_url;
+      if (wsUrl) {
+        connectWebSocket(wsUrl);
       } else {
         // Fallback a polling si no hay WebSocket
         pollStatus(response.execution_id);

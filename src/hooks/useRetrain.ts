@@ -102,10 +102,28 @@ export const useRetrain = () => {
       addLog(`Checkpoint: ${params.checkpoint_path}`);
       addLog(`Generaciones adicionales: ${params.additional_generations}`);
       
+      // El contrato v1 de retrain espera el bloque MO anidado en
+      // `config.multi_objective` (no los campos planos de OptimizationParams).
+      let config: OptimizationParams | undefined;
+      if (params.config) {
+        const { algorithm_mode, objectives, normalization_mode, nsga_params, island_params, ...rest } = params.config;
+        const isNsga = algorithm_mode === 'nsga2' || algorithm_mode === 'nsga3';
+        config = {
+          ...rest,
+          multi_objective: {
+            algorithm_mode: algorithm_mode ?? 'weighted',
+            objectives: objectives ?? null,
+            normalization_mode: normalization_mode ?? 'adaptive',
+            nsga_params: nsga_params ?? null,
+            island_params: isNsga && island_params != null ? island_params : null,
+          },
+        } as OptimizationParams;
+      }
+
       const data = await optimizationApi.retrainOptimization({
         checkpoint_path: params.checkpoint_path,
         additional_generations: params.additional_generations,
-        config: params.config,
+        config,
       });
       
       

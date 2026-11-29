@@ -1,5 +1,5 @@
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
-import type { OptimizationResults } from '../types/optimization.types';
+import type { OptimizationResults, ParetoResponse } from '../types/optimization.types';
 
 export class ResultsApi {
   private baseUrl: string;
@@ -37,6 +37,24 @@ export class ResultsApi {
 
     if (!response.ok) {
       throw new Error('Error fetching visualization');
+    }
+
+    return response.json();
+  }
+
+  /** Frente de Pareto + ranking TOPSIS de la ejecución (plan v2). */
+  async getPareto(executionId: string): Promise<ParetoResponse> {
+    const response = await fetch(
+      `${this.baseUrl}${API_ENDPOINTS.RESULTS_PARETO(executionId)}`,
+      {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('Error fetching pareto solutions');
     }
 
     return response.json();

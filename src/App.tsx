@@ -9,6 +9,7 @@ import DataManagement from './pages/DataManagement/DataManagement';
 import OptimizationEngine from './pages/OptimizationEngine/OptimizationEngine';
 import RetrainEngine from './pages/RetrainEngine/RetrainEngine';
 import Results from './pages/Results/Results';
+import ParetoExplorer from './pages/Results/ParetoExplorer';
 import History from './pages/History/History';
 import Reports from './pages/Reports/Reports';
 import ErrorBoundary from './components/ui/ErrorBoundary';
@@ -33,6 +34,7 @@ const AppRoutes = () => {
         <Route path="optimization" element={<OptimizationEngine />} />
         <Route path="retrain" element={<RetrainEngine />} />
         <Route path="results" element={<Results />} />
+        <Route path="pareto/:executionId" element={<ParetoExplorer />} />
         <Route path="history" element={<History />} />
         <Route path="reports" element={<Reports />} />
       </Route>

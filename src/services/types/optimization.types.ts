@@ -119,6 +119,26 @@ export interface VisualizationConfig {
   enable_visualization: boolean;
 }
 
+// ---------------------------------------------------------------------------
+// Contrato v2 — motor multi-objetivo (weighted | nsga2 | nsga3)
+// ---------------------------------------------------------------------------
+
+export type AlgorithmMode = 'weighted' | 'nsga2' | 'nsga3';
+export type NormalizationMode = 'adaptive' | 'static';
+
+export interface NsgaParams {
+  reference_divisions?: number;
+}
+
+export interface IslandParams {
+  num_islands?: number;
+  topology?: 'ring' | 'fully_connected' | 'random';
+  migration_interval?: number;
+  migrants_count?: number;
+  migrant_policy?: 'random' | 'crowding' | 'fitness';
+  adaptive?: boolean;
+}
+
 export interface OptimizationParams {
   mode: string;
   parameters: GAParams;
@@ -128,6 +148,46 @@ export interface OptimizationParams {
   parallel_config?: ParallelConfig;
   output_config?: OutputConfig;
   visualization_config?: VisualizationConfig;
+  // --- Motor MO (v2) ---
+  algorithm_mode?: AlgorithmMode;
+  objectives?: string[] | null;
+  normalization_mode?: NormalizationMode;
+  nsga_params?: NsgaParams;
+  island_params?: IslandParams | null;
+}
+
+export interface OptimizationStartResponseV2 extends OptimizationStartResponse {
+  config_resolved?: Record<string, unknown>;
+  warnings?: string[];
+}
+
+export interface ParetoSolution {
+  rank: number;
+  is_pareto: boolean;
+  slot: number | null;
+  route_index: number | null;
+  stops: string[];
+  routes: Array<Record<string, unknown>>;
+  fitness: number | null;
+  total_distance: number | null;
+  total_demand: number | null;
+  objective_vector: Record<string, number>;
+  topsis_score: number | null;
+}
+
+export interface ParetoResponse {
+  execution_id: string;
+  count: number;
+  pareto_count: number;
+  solutions: ParetoSolution[];
+}
+
+export interface AhpResponse {
+  weights: Record<string, number>;
+  cr: number;
+  consistent: boolean;
+  lambda_max: number;
+  warnings: string[];
 }
 
 export interface Stop {

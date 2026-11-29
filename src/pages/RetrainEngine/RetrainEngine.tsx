@@ -8,6 +8,7 @@ import ExecutionLogs from '../../components/shared/ExecutionLogs';
 import OperationalParams from '../OptimizationEngine/OperationalParams';
 import GAParams from '../OptimizationEngine/GAParams';
 import FitnessSliders from '../OptimizationEngine/FitnessSliders';
+import AlgorithmConfig from '../OptimizationEngine/AlgorithmConfig';
 import VisualizationParams from '../OptimizationEngine/VisualizationParams';
 import BusinessParams from '../OptimizationEngine/BusinessParams';
 import { ArrowRight, CheckCircle2, Database, RefreshCw, Square, XCircle } from 'lucide-react';
@@ -297,6 +298,11 @@ const RetrainEngine = () => {
               <FitnessSliders
                 weights={params.fitness_weights}
                 onChange={(fitness_weights) => setParams({ ...params, fitness_weights })}
+                disabled={isRunning}
+              />
+              <AlgorithmConfig
+                params={params}
+                onChange={(p) => setParams(p)}
                 disabled={isRunning}
               />
               <VisualizationParams

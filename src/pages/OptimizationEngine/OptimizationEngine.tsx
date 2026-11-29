@@ -7,6 +7,7 @@ import OptionCards from '../../components/ui/OptionCards';
 import OperationalParams from './OperationalParams';
 import GAParams from './GAParams';
 import FitnessSliders from './FitnessSliders';
+import AlgorithmConfig from './AlgorithmConfig';
 import VisualizationParams from './VisualizationParams';
 import BusinessParams from './BusinessParams';
 import ExecutionLogs from '../../components/shared/ExecutionLogs';
@@ -80,6 +81,12 @@ const OptimizationEngine = () => {
             />
           </Stack>
         </Card>
+
+        <AlgorithmConfig
+          params={params}
+          onChange={(p) => updateParams(p)}
+          disabled={isRunning}
+        />
 
         <SimpleGrid cols={{ base: 1, xl: 2 }} spacing="lg">
           <OperationalParams

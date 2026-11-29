@@ -1,7 +1,8 @@
 import { useResults } from '../../hooks/useResults';
 import { useLocation } from 'react-router-dom';
-import { Alert, Center, Loader, Stack, Text } from '@mantine/core';
-import { BarChart3 } from 'lucide-react';
+import { Alert, Button, Center, Loader, Stack, Text } from '@mantine/core';
+import { BarChart3, GitFork } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import MapaRutas from './MapaRutas';
 import InformacionEjecucion from './InformacionEjecucion';
 import RouteDetailsTable from './RouteDetailsTable';
@@ -10,6 +11,7 @@ import EmptyState from '../../components/ui/EmptyState';
 
 const Results = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const executionId = location.state?.selectedExecutionId || localStorage.getItem('last_execution_id');
   const { data, isLoading, error } = useResults(executionId);
 
@@ -67,6 +69,15 @@ const Results = () => {
       <PageHeader
         title="Resultados de Optimización"
         description="Análisis detallado de las mejoras en el sistema de transporte"
+        actions={
+          <Button
+            variant="light"
+            leftSection={<GitFork size={16} />}
+            onClick={() => navigate(`/pareto/${data.execution.execution_id}`)}
+          >
+            Explorar Pareto
+          </Button>
+        }
       />
 
       <MapaRutas executionId={data.execution.execution_id} />

@@ -22,12 +22,15 @@ export const API_ENDPOINTS = {
   
   // Optimization
   OPTIMIZATION_START: '/optimization/start',
+  OPTIMIZATION_V2: '/optimization/v2',
+  OPTIMIZATION_AHP: '/optimization/ahp',
   OPTIMIZATION_STATUS: (id: string) => `/optimization/status/${id}`,
   OPTIMIZATION_CANCEL: (id: string) => `/optimization/cancel/${id}`,
   OPTIMIZATION_RETRAIN: '/optimization/retrain',
   
   // Results
   RESULTS: (id: string) => `/results/${id}`,
+  RESULTS_PARETO: (id: string) => `/results/${id}/pareto`,
   RESULTS_VISUALIZATION: (id: string, type: string) => `/results/${id}/visualization/${type}`,
   
   // Reports
