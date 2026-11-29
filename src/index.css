@@ -461,46 +461,26 @@ body::after {
 /* ------------------------------------------------------------------ */
 /* Layout: separadores con hairline degradado + entrada de página       */
 /* ------------------------------------------------------------------ */
+/* OJO: no poner position aquí — AppShell navbar/header son position:fixed
+   de Mantine y un relative los sacaría del flujo. Las hairlines van como
+   background-image para no necesitar pseudo-elementos posicionados. */
 .app-header {
-  position: relative;
-}
-
-.app-header::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--mantine-color-default-border) 70%, transparent) 14%,
-    color-mix(in srgb, var(--mantine-color-default-border) 70%, transparent) 86%,
-    transparent
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(100% - 1px),
+    color-mix(in srgb, var(--mantine-color-default-border) 70%, transparent) calc(100% - 1px)
   );
-  pointer-events: none;
+  background-repeat: no-repeat;
 }
 
 .app-navbar {
-  position: relative;
-}
-
-.app-navbar::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: 1px;
-  background: linear-gradient(
-    180deg,
-    transparent,
-    color-mix(in srgb, var(--mantine-color-default-border) 70%, transparent) 14%,
-    color-mix(in srgb, var(--mantine-color-default-border) 70%, transparent) 86%,
-    transparent
+  background-image: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--mantine-color-default-border) 70%, transparent) 0,
+    color-mix(in srgb, var(--mantine-color-default-border) 70%, transparent) 1px,
+    transparent 1px
   );
-  pointer-events: none;
+  background-repeat: no-repeat;
 }
 
 /* Entrada suave de cada página */
