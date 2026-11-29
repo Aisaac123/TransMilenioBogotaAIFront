@@ -1,6 +1,7 @@
-import { useMantineTheme, useComputedColorScheme } from '@mantine/core';
+import { useMantineTheme } from '@mantine/core';
 import { Area, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useId } from 'react';
+import { useChartTheme } from '../../hooks/useChartTheme';
 
 interface FitnessEvolutionChartProps {
   data: {
@@ -11,13 +12,9 @@ interface FitnessEvolutionChartProps {
 
 const FitnessEvolutionChart = ({ data }: FitnessEvolutionChartProps) => {
   const theme = useMantineTheme();
-  const isDark = useComputedColorScheme('light') === 'dark';
+  const chart = useChartTheme();
   const gradientId = useId();
-  const axisColor = isDark ? '#8f8f9a' : '#52525b';
-  const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
-  const brand = isDark ? '#34d399' : '#059669';
-  const tooltipBg = isDark ? '#14120e' : '#ffffff';
-  const tooltipBorder = isDark ? 'rgba(242,239,232,0.1)' : 'rgba(28,25,23,0.1)';
+  const { axisColor, gridColor, brand, tooltipBg, tooltipBorder, tooltipShadow } = chart;
 
   return (
     <ResponsiveContainer width="100%" height={400}>
@@ -34,7 +31,7 @@ const FitnessEvolutionChart = ({ data }: FitnessEvolutionChartProps) => {
           stroke={axisColor}
           tickLine={false}
           axisLine={false}
-          tick={{ fontSize: 12 }}
+          tick={{ fontSize: 12, fill: axisColor }}
           tickMargin={8}
           label={{ value: 'Generación', position: 'insideBottom', offset: -2, fill: axisColor, fontSize: 12 }}
         />
@@ -42,7 +39,7 @@ const FitnessEvolutionChart = ({ data }: FitnessEvolutionChartProps) => {
           stroke={axisColor}
           tickLine={false}
           axisLine={false}
-          tick={{ fontSize: 12 }}
+          tick={{ fontSize: 12, fill: axisColor }}
           tickMargin={8}
           width={64}
           label={{ value: 'Fitness', angle: -90, position: 'insideLeft', fill: axisColor, fontSize: 12 }}
@@ -54,12 +51,12 @@ const FitnessEvolutionChart = ({ data }: FitnessEvolutionChartProps) => {
             borderRadius: theme.radius.md,
             color: 'var(--mantine-color-text)',
             fontSize: 12,
-            boxShadow: isDark ? '0 16px 48px -16px rgba(0,0,0,0.7)' : '0 14px 34px -20px rgba(24,22,18,0.2)',
+            boxShadow: tooltipShadow,
           }}
           labelStyle={{ color: 'var(--mantine-color-dimmed)', fontWeight: 600 }}
           itemStyle={{ color: 'var(--mantine-color-text)' }}
         />
-        <Legend wrapperStyle={{ fontSize: 12, color: 'var(--mantine-color-dimmed)', paddingTop: 8 }} />
+        <Legend wrapperStyle={{ fontSize: 12, color: chart.legendColor, paddingTop: 8 }} />
         <Area
           type="monotone"
           dataKey="fitness"

@@ -64,19 +64,23 @@ const Results = () => {
     );
   }
 
+  const isMultiObjective = data.execution.algorithm_mode === 'nsga2' || data.execution.algorithm_mode === 'nsga3';
+
   return (
     <Stack gap="xl">
       <PageHeader
         title="Resultados de Optimización"
         description="Análisis detallado de las mejoras en el sistema de transporte"
         actions={
-          <Button
-            variant="light"
-            leftSection={<GitFork size={16} />}
-            onClick={() => navigate(`/pareto/${data.execution.execution_id}`)}
-          >
-            Explorar Pareto
-          </Button>
+          isMultiObjective ? (
+            <Button
+              variant="light"
+              leftSection={<GitFork size={16} />}
+              onClick={() => navigate(`/pareto/${data.execution.execution_id}`)}
+            >
+              Explorar Pareto
+            </Button>
+          ) : undefined
         }
       />
 

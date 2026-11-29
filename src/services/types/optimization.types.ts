@@ -252,6 +252,8 @@ export interface ExecutionInfo {
   execution_id: string;
   mode: string;
   status: string;
+  /** Algoritmo resuelto: 'weighted' | 'nsga2' | 'nsga3' (null en v1 legacy). */
+  algorithm_mode?: AlgorithmMode | null;
   progress: number;
   current_generation?: number;
   total_generations?: number;

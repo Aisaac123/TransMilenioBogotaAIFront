@@ -297,8 +297,8 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
             rows={3}
             style={{
               fontFamily: 'monospace', fontSize: 12, padding: 8,
-              borderRadius: 8, border: '1px solid var(--mantine-color-gray-4)',
-              background: 'var(--mantine-color-body)', color: 'inherit',
+              borderRadius: 10, border: '1px solid var(--input-border)',
+              background: 'var(--input-bg)', color: 'inherit',
             }}
             disabled={disabled}
           />

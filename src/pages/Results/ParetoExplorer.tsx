@@ -26,6 +26,8 @@ import {
 } from 'recharts';
 import { ArrowLeft, GitFork, Trophy } from 'lucide-react';
 import { usePareto } from '../../hooks/usePareto';
+import { useChartTheme } from '../../hooks/useChartTheme';
+import { useMantineTheme } from '@mantine/core';
 import type { ParetoSolution } from '../../services/types/optimization.types';
 import PageHeader from '../../components/ui/PageHeader';
 import EmptyState from '../../components/ui/EmptyState';
@@ -52,6 +54,8 @@ const objectiveLabel = (name: string) => OBJECTIVE_LABELS[name] ?? name;
 const ParetoExplorer = () => {
   const { executionId } = useParams<{ executionId: string }>();
   const { data, isLoading, error } = usePareto(executionId);
+  const theme = useMantineTheme();
+  const chart = useChartTheme();
 
   const objectiveNames = useMemo(() => {
     if (!data?.solutions?.length) return [];
@@ -72,7 +76,8 @@ const ParetoExplorer = () => {
     return data.solutions.map((s, i) => ({
       x: s.objective_vector?.[xKey] ?? 0,
       y: s.objective_vector?.[yKey] ?? 0,
-      rank: s.topsis_score ?? 0,
+      rank: s.rank,
+      topsis: s.topsis_score ?? 0,
       idx: i,
       isPareto: s.is_pareto,
       stops: s.stops?.length ?? 0,
@@ -150,36 +155,85 @@ const ParetoExplorer = () => {
               Posiciones normalizadas [0,1] — mayor es mejor en ambos ejes.
             </Text>
           </Group>
-          <ResponsiveContainer width="100%" height={380}>
-            <ScatterChart margin={{ top: 10, right: 20, bottom: 10, left: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" />
+          <ResponsiveContainer width="100%" height={400}>
+            <ScatterChart margin={{ top: 12, right: 24, bottom: 8, left: 8 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke={chart.gridColor} vertical={false} />
               <XAxis
                 type="number" dataKey="x" name={objectiveLabel(xKey)}
                 domain={[0, 1]} tickFormatter={(v) => v.toFixed(2)}
+                stroke={chart.axisColor} tickLine={false} axisLine={false}
+                tick={{ fontSize: 11, fill: chart.axisColor }} tickMargin={8}
               />
               <YAxis
                 type="number" dataKey="y" name={objectiveLabel(yKey)}
                 domain={[0, 1]} tickFormatter={(v) => v.toFixed(2)}
+                stroke={chart.axisColor} tickLine={false} axisLine={false}
+                tick={{ fontSize: 11, fill: chart.axisColor }} tickMargin={8}
+                width={56}
+                label={{
+                  value: objectiveLabel(yKey), angle: -90, position: 'insideLeft',
+                  fill: chart.axisColor, fontSize: 11, offset: 18,
+                }}
               />
-              <ZAxis range={[60, 60]} />
+              <ZAxis range={[40, 40]} />
               <Tooltip
-                cursor={{ strokeDasharray: '3 3' }}
-                formatter={(value, name) => [
-                  typeof value === 'number' ? value.toFixed(3) : value,
-                  String(name),
-                ]}
-                labelFormatter={() => ''}
+                cursor={{ stroke: chart.axisColor, strokeDasharray: '3 3', strokeOpacity: 0.4 }}
+                content={({ active, payload }) => {
+                  if (!active || !payload?.length) return null;
+                  const d = payload[0].payload as (typeof scatterData)[number];
+                  return (
+                    <div
+                      style={{
+                        backgroundColor: chart.tooltipBg,
+                        border: `1px solid ${chart.tooltipBorder}`,
+                        borderRadius: theme.radius.md,
+                        padding: '10px 12px',
+                        fontSize: 12,
+                        boxShadow: chart.tooltipShadow,
+                        color: 'var(--mantine-color-text)',
+                        minWidth: 170,
+                      }}
+                    >
+                      <div style={{ fontWeight: 700, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <span
+                          style={{
+                            width: 8, height: 8, borderRadius: '50%',
+                            background: d.isPareto ? chart.brand : chart.dimmed,
+                            display: 'inline-block',
+                          }}
+                        />
+                        {d.isPareto ? 'Frente de Pareto' : 'Dominada'} · rank #{d.rank}
+                      </div>
+                      <div style={{ color: 'var(--mantine-color-dimmed)', display: 'grid', gap: 3 }}>
+                        <span>{objectiveLabel(xKey)}: <b style={{ color: 'var(--mantine-color-text)' }}>{d.x.toFixed(3)}</b></span>
+                        <span>{objectiveLabel(yKey)}: <b style={{ color: 'var(--mantine-color-text)' }}>{d.y.toFixed(3)}</b></span>
+                        <span>TOPSIS: <b style={{ color: 'var(--mantine-color-text)' }}>{d.topsis.toFixed(3)}</b></span>
+                        <span>Paradas: <b style={{ color: 'var(--mantine-color-text)' }}>{d.stops}</b></span>
+                      </div>
+                    </div>
+                  );
+                }}
               />
-              <Legend />
+              <Legend
+                wrapperStyle={{ fontSize: 12, color: chart.legendColor, paddingTop: 10 }}
+                iconType="circle"
+                iconSize={8}
+              />
               <Scatter
                 name="Frente de Pareto"
                 data={scatterData.filter((d) => d.isPareto)}
-                fill="#228be6"
+                fill={chart.brand}
+                fillOpacity={0.9}
+                stroke={chart.isDark ? '#0b0907' : '#ffffff'}
+                strokeWidth={1.5}
               />
               <Scatter
                 name="Dominadas"
                 data={scatterData.filter((d) => !d.isPareto)}
-                fill="#868e96"
+                fill={chart.dimmed}
+                fillOpacity={0.55}
+                stroke={chart.isDark ? '#0b0907' : '#ffffff'}
+                strokeWidth={1}
               />
             </ScatterChart>
           </ResponsiveContainer>
@@ -216,7 +270,7 @@ const ParetoExplorer = () => {
                   </Table.Td>
                   <Table.Td>
                     {s.is_pareto ? (
-                      <Badge size="sm" color="blue" variant="filled">Pareto</Badge>
+                      <Badge size="sm" color="brand" variant="filled" radius="sm">Pareto</Badge>
                     ) : (
                       <Text size="xs" c="dimmed">—</Text>
                     )}
@@ -227,7 +281,16 @@ const ParetoExplorer = () => {
                   <Table.Td>{s.total_distance?.toFixed(1) ?? '—'}</Table.Td>
                   <Table.Td>{s.total_demand?.toFixed(0) ?? '—'}</Table.Td>
                   <Table.Td>
-                    {s.topsis_score != null ? s.topsis_score.toFixed(3) : '—'}
+                    {s.topsis_score != null ? (
+                      <Group gap={8} wrap="nowrap">
+                        <div className="fitness-meter" style={{ width: 64 }}>
+                          <span style={{ width: `${Math.min(100, Math.max(0, s.topsis_score * 100))}%` }} />
+                        </div>
+                        <Text size="xs" ff="monospace" fw={600}>
+                          {s.topsis_score.toFixed(3)}
+                        </Text>
+                      </Group>
+                    ) : '—'}
                   </Table.Td>
                   {objectiveNames.map((n) => (
                     <Table.Td key={n}>

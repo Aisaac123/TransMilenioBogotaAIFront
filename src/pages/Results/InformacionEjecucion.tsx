@@ -29,6 +29,12 @@ const STATUS_META: Record<string, { label: string; color: string; icon: React.Re
   running: { label: 'En curso', color: 'yellow', icon: <Loader2 size={13} /> },
 };
 
+const ALGORITHM_LABELS: Record<string, string> = {
+  weighted: 'Ponderado',
+  nsga2: 'NSGA-II',
+  nsga3: 'NSGA-III',
+};
+
 interface SpecItem {
   label: string;
   value: string | number;
@@ -59,6 +65,20 @@ const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) =>
       items: [
         { label: 'ID de Ejecución', value: execution.execution_id, mono: true },
         { label: 'Modo', value: execution.mode },
+        {
+          label: 'Algoritmo',
+          value: execution.algorithm_mode ?? 'weighted',
+          node: (
+            <Badge
+              color={execution.algorithm_mode === 'weighted' || !execution.algorithm_mode ? 'gray' : 'brand'}
+              variant="light"
+              size="sm"
+              radius="sm"
+            >
+              {ALGORITHM_LABELS[execution.algorithm_mode ?? 'weighted'] ?? execution.algorithm_mode}
+            </Badge>
+          ),
+        },
         {
           label: 'Estado',
           value: statusMeta.label,

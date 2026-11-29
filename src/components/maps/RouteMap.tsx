@@ -24,7 +24,7 @@ const RouteMap = ({ routes, center = [4.71, -74.07], zoom = 12 }: RouteMapProps)
   const attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 
   return (
-    <MapContainer {...({ center, zoom, style: { height: '100%', width: '100%', borderRadius: theme.radius.md, background: '#0b0b0d' } } as MapContainerProps)}>
+    <MapContainer {...({ center, zoom, style: { height: '100%', width: '100%', borderRadius: theme.radius.md, background: 'var(--mantine-color-body)' } } as MapContainerProps)}>
       <TileLayer {...({ attribution, url: tileUrl } as TileLayerProps)} />
       {routes.map((route, index) => {
         const positions = route.stops.map((stop) => [stop.lat, stop.lng] as [number, number]);
