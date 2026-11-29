@@ -285,19 +285,20 @@ const AppLayout = () => {
             </div>
             {user && (
               <Tooltip label={user.name} position="right">
-                <Avatar
-                  radius="xl"
-                  size={34}
-                  style={{
-                    background: 'linear-gradient(135deg, var(--brand) 0%, color-mix(in srgb, var(--brand) 60%, #000) 100%)',
-                    color: '#fff',
-                    fontWeight: 700,
-                    fontSize: 12,
-                    marginBottom: 4,
-                  }}
-                >
-                  {user.name?.charAt(0).toUpperCase()}
-                </Avatar>
+                <span className="nav-rail-avatar">
+                  <Avatar
+                    radius="xl"
+                    size={34}
+                    style={{
+                      background: 'linear-gradient(135deg, var(--brand) 0%, color-mix(in srgb, var(--brand) 60%, #000) 100%)',
+                      color: '#fff',
+                      fontWeight: 700,
+                      fontSize: 12,
+                    }}
+                  >
+                    {user.name?.charAt(0).toUpperCase()}
+                  </Avatar>
+                </span>
               </Tooltip>
             )}
             <Tooltip label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} position="right">
@@ -314,9 +315,9 @@ const AppLayout = () => {
             <Tooltip label="Cerrar sesión" position="right">
               <UnstyledButton
                 className="nav-rail-item"
+                data-danger="true"
                 aria-label="Cerrar sesión"
                 onClick={logout}
-                style={{ color: 'var(--mantine-color-dimmed)' }}
               >
                 <span className="navlink-icon">
                   <LogOut size={18} />

@@ -1,4 +1,4 @@
-import { Alert, Badge, Card, Group, Progress, Stack, Text } from '@mantine/core';
+import { Alert, Badge, Card, Group, Stack, Text } from '@mantine/core';
 import { Activity, CheckCircle2, CircleDashed, Loader2 } from 'lucide-react';
 import SectionHeader from '../ui/SectionHeader';
 
@@ -12,14 +12,26 @@ const ProgressIndicator = ({ progress, isRunning, isCompleted }: ProgressIndicat
   const status = isRunning ? 'running' : isCompleted ? 'completed' : 'pending';
   const statusLabel = { running: 'En Progreso', completed: 'Completado', pending: 'Pendiente' }[status];
   const statusColor = { running: 'brand', completed: 'green', pending: 'gray' }[status];
-  const StatusIcon = { running: Loader2, completed: CheckCircle2, pending: CircleDashed }[status];
 
   return (
-    <Card withBorder padding="lg" radius="lg">
+    <Card withBorder padding="lg" radius="lg" className="section-card">
       <Stack gap="lg">
         <Group justify="space-between" wrap="nowrap">
           <SectionHeader title="Progreso de Ejecución" icon={<Activity size={18} />} />
-          <Badge color={statusColor} variant="light" size="lg" leftSection={<StatusIcon size={14} />}>
+          <Badge
+            color={statusColor}
+            variant="light"
+            size="lg"
+            leftSection={
+              status === 'running' ? (
+                <Loader2 size={14} className="icon-spin" />
+              ) : status === 'completed' ? (
+                <CheckCircle2 size={14} />
+              ) : (
+                <CircleDashed size={14} />
+              )
+            }
+          >
             {statusLabel}
           </Badge>
         </Group>
@@ -31,13 +43,19 @@ const ProgressIndicator = ({ progress, isRunning, isCompleted }: ProgressIndicat
           </Text>
         </Group>
 
-        <Progress
-          value={progress}
-          size="lg"
-          radius="xl"
-          animated={isRunning}
-          color={statusColor}
-        />
+        <div
+          className="progress-track"
+          role="progressbar"
+          aria-valuenow={Math.round(progress)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <div
+            className="progress-fill"
+            data-state={status}
+            style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+          />
+        </div>
 
         {isCompleted && (
           <Alert color="green" variant="light">
