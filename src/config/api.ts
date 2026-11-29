@@ -1,5 +1,5 @@
 export const API_CONFIG = {
-  BASE_URL: import.meta.env.VITE_API_URL || 'http://transmilenio-bogota-ai-alb-1210332294.us-east-1.elb.amazonaws.com/api/v1',
+  BASE_URL: import.meta.env.VITE_API_URL || 'http://transmilenio-bogota-ai-alb-1433427114.us-east-1.elb.amazonaws.com/api/v1',
   TIMEOUT: 30000,
 } as const;
 

@@ -9,7 +9,7 @@ interface HeaderPresenterProps {
   onLogout: () => void;
 }
 
-const HeaderPresenter = ({ userName, userUsername, onLogout }: HeaderPresenterProps) => {
+const HeaderPresenter = ({ userName, onLogout }: HeaderPresenterProps) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
 
