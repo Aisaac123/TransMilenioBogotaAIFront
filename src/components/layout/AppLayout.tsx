@@ -336,6 +336,7 @@ const AppLayout = () => {
                 active={location.pathname === '/dashboard'}
                 onClick={close}
                 mb={4}
+                style={{ animationDelay: '30ms' }}
               />
               <Text
                 size="xs"
@@ -350,7 +351,7 @@ const AppLayout = () => {
               >
                 Navegación
               </Text>
-              {navItems.map((item) => (
+              {navItems.map((item, index) => (
                 <NavLink
                   key={item.to}
                   component={RouterNavLink}
@@ -362,6 +363,7 @@ const AppLayout = () => {
                   variant="subtle"
                   mod={{ active: location.pathname === item.to }}
                   mb={2}
+                  style={{ animationDelay: `${60 + index * 25}ms` }}
                 />
               ))}
             </ScrollArea>

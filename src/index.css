@@ -26,7 +26,7 @@
   --mantine-color-default: #14120e;
   --mantine-color-default-hover: #1d1a15;
   --mantine-color-default-color: #f2efe8;
-  --mantine-color-default-border: rgba(242, 239, 232, 0.05);
+  --mantine-color-default-border: rgba(242, 239, 232, 0.04);
   --mantine-color-text: #f2efe8;
   --mantine-color-dimmed: #9d968a;
   --mantine-color-placeholder: #655f55;
@@ -570,6 +570,44 @@ body::after {
 }
 
 .app-navbar {
+  overflow: hidden;
+}
+
+/* Reveal escalonado al expandir la navbar: los items entran deslizándose
+   en vez de aparecer de golpe mientras el ancho anima */
+@keyframes nav-reveal {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.app-navbar .navbar-brand-text,
+.app-navbar .nav-section-label,
+.app-navbar .profile-card {
+  animation: nav-reveal 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.app-navbar .profile-card {
+  animation-delay: 160ms;
+}
+
+.app-navbar .mantine-NavLink-root {
+  animation: nav-reveal 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--nav-delay, 0ms);
+}
+
+/* Las etiquetas no deben envolver texto durante la transición de ancho */
+.app-navbar .mantine-NavLink-label,
+.app-navbar .navbar-brand-text {
+  white-space: nowrap;
+}
+
+.app-navbar {
   background-image: linear-gradient(
     to left,
     color-mix(in srgb, var(--mantine-color-default-border) 70%, transparent) 0,
@@ -658,9 +696,11 @@ body::after {
   background-color: color-mix(in srgb, var(--mantine-color-text) 22%, transparent);
 }
 
-/* Tooltip: superficie ink cálida en ambos esquemas */
+/* Tooltip: superficie ink cálida en ambos esquemas — en dark Mantine
+   usa texto negro por defecto, hay que fijar --tooltip-color explícito */
 .mantine-Tooltip-tooltip {
   --tooltip-bg: #221f19;
+  --tooltip-color: #f2efe8;
   border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
@@ -1274,6 +1314,33 @@ body::after {
   font-size: var(--mantine-font-size-xs);
   line-height: 1.5;
   color: var(--mantine-color-dimmed);
+}
+
+/* Badge numerado de paso (Configuración / Ejecución) */
+.step-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background-color: var(--brand-soft);
+  color: var(--brand);
+  font-family: 'Space Grotesk', Inter, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* Barra de acción sticky: CTA siempre visible al hacer scroll en
+   formularios largos (motor de optimización) */
+.run-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 30;
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  background-color: color-mix(in srgb, var(--mantine-color-body) 80%, transparent);
 }
 
 .option-card-check {

@@ -1,7 +1,7 @@
 import { useOptimization } from '../../hooks/useOptimization';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, Card, Group, Stack } from '@mantine/core';
-import { ArrowRight, Map as MapIcon, Play, Route as RouteIcon, Settings2, Square } from 'lucide-react';
+import { Button, Card, Group, Loader, Paper, SimpleGrid, Stack, Text } from '@mantine/core';
+import { ArrowRight, CheckCircle2, Circle, Map as MapIcon, Play, Route as RouteIcon, Settings2, Square } from 'lucide-react';
 import SectionHeader from '../../components/ui/SectionHeader';
 import OptionCards from '../../components/ui/OptionCards';
 import OperationalParams from './OperationalParams';
@@ -36,102 +36,150 @@ const OptimizationEngine = () => {
         description="Configura y ejecuta el algoritmo genético para optimizar rutas"
       />
 
-      <Card withBorder padding="lg" radius="lg" className="section-card">
-        <Stack gap="lg">
-          <SectionHeader
-            title="Modo de Optimización"
-            description="Define cómo se agrupan las rutas a generar"
-            icon={<Settings2 size={18} />}
-          />
-          <OptionCards
-            value={params.mode}
-            onChange={(mode) => updateParams({ ...params, mode })}
+      {/* Paso 1 · Configuración */}
+      <Stack gap="lg">
+        <Group gap="sm" align="center">
+          <span className="step-badge">1</span>
+          <div>
+            <Text fw={700} size="sm" style={{ letterSpacing: '-0.01em' }}>
+              Configuración
+            </Text>
+            <Text size="xs" c="dimmed">
+              Modo de generación y parámetros del algoritmo
+            </Text>
+          </div>
+        </Group>
+
+        <Card withBorder padding="lg" radius="lg" className="section-card">
+          <Stack gap="lg">
+            <SectionHeader
+              title="Modo de Optimización"
+              description="Define cómo se agrupan las rutas a generar"
+              icon={<Settings2 size={18} />}
+            />
+            <OptionCards
+              value={params.mode}
+              onChange={(mode) => updateParams({ ...params, mode })}
+              disabled={isRunning}
+              options={[
+                {
+                  value: 'individual',
+                  label: 'Ruta individual',
+                  description:
+                    'Genera rutas independientes por franja horaria, optimizadas de forma aislada.',
+                  icon: <RouteIcon size={17} />,
+                },
+                {
+                  value: 'map',
+                  label: 'Por mapa',
+                  description:
+                    'Optimiza el conjunto completo de rutas como un mapa coordinado, priorizando cobertura y transferencias.',
+                  icon: <MapIcon size={17} />,
+                },
+              ]}
+            />
+          </Stack>
+        </Card>
+
+        <SimpleGrid cols={{ base: 1, xl: 2 }} spacing="lg">
+          <OperationalParams
+            params={params.operational}
+            onChange={(operational) => updateParams({ ...params, operational })}
             disabled={isRunning}
-            options={[
-              {
-                value: 'individual',
-                label: 'Ruta individual',
-                description:
-                  'Genera rutas independientes por franja horaria, optimizadas de forma aislada.',
-                icon: <RouteIcon size={17} />,
-              },
-              {
-                value: 'map',
-                label: 'Por mapa',
-                description:
-                  'Optimiza el conjunto completo de rutas como un mapa coordinado, priorizando cobertura y transferencias.',
-                icon: <MapIcon size={17} />,
-              },
-            ]}
           />
-        </Stack>
-      </Card>
+          <GAParams
+            params={params.parameters}
+            onChange={(parameters) => updateParams({ ...params, parameters })}
+            disabled={isRunning}
+          />
+          <FitnessSliders
+            weights={params.fitness_weights}
+            onChange={(fitness_weights) => updateParams({ ...params, fitness_weights })}
+            disabled={isRunning}
+          />
+          <VisualizationParams
+            params={params.visualization_config || { visualization_graph: 'integrated_osm', enable_visualization: true }}
+            onChange={(visualization_config) => updateParams({ ...params, visualization_config })}
+            disabled={isRunning}
+          />
+          <BusinessParams
+            params={params.business_config || {}}
+            onChange={(business_config) => updateParams({ ...params, business_config })}
+            disabled={isRunning}
+          />
+        </SimpleGrid>
+      </Stack>
 
-      <OperationalParams
-        params={params.operational}
-        onChange={(operational) => updateParams({ ...params, operational })}
-        disabled={isRunning}
-      />
-      <GAParams
-        params={params.parameters}
-        onChange={(parameters) => updateParams({ ...params, parameters })}
-        disabled={isRunning}
-      />
-      <FitnessSliders
-        weights={params.fitness_weights}
-        onChange={(fitness_weights) => updateParams({ ...params, fitness_weights })}
-        disabled={isRunning}
-      />
-      <VisualizationParams
-        params={params.visualization_config || { visualization_graph: 'integrated_osm', enable_visualization: true }}
-        onChange={(visualization_config) => updateParams({ ...params, visualization_config })}
-        disabled={isRunning}
-      />
-      <BusinessParams
-        params={params.business_config || {}}
-        onChange={(business_config) => updateParams({ ...params, business_config })}
-        disabled={isRunning}
-      />
+      {/* Paso 2 · Ejecución */}
+      <Stack gap="lg">
+        <Group gap="sm" align="center">
+          <span className="step-badge">2</span>
+          <div>
+            <Text fw={700} size="sm" style={{ letterSpacing: '-0.01em' }}>
+              Ejecución
+            </Text>
+            <Text size="xs" c="dimmed">
+              Lanza la optimización y supervisa el progreso
+            </Text>
+          </div>
+        </Group>
 
-      <Group gap="sm">
-        <Button
-          size="lg"
-          leftSection={<Play size={18} />}
-          onClick={startOptimization}
-          disabled={isRunning || !hasPositiveWeight}
-          loading={isRunning}
-        >
-          {isRunning ? 'Ejecutando...' : 'Iniciar Optimización'}
-        </Button>
-        <Button
-          size="lg"
-          variant="light"
-          color="red"
-          leftSection={<Square size={18} />}
-          onClick={stopOptimization}
-          disabled={!isRunning}
-        >
-          Detener
-        </Button>
-        <Button
-          size="lg"
-          variant="light"
-          rightSection={<ArrowRight size={18} />}
-          onClick={() => navigate('/results')}
-          disabled={!isCompleted}
-        >
-          Ver Resultados
-        </Button>
-      </Group>
+        <Paper className="run-bar" radius="lg" px="md" py="sm" withBorder>
+          <Group justify="space-between" wrap="nowrap" gap="md">
+            <Group gap="sm" wrap="nowrap" style={{ minWidth: 0, flex: 1 }}>
+              {isRunning ? (
+                <Loader size={14} color="brand" type="dots" />
+              ) : isCompleted ? (
+                <CheckCircle2 size={15} style={{ color: 'var(--brand)', flexShrink: 0 }} />
+              ) : (
+                <Circle size={11} style={{ color: 'var(--mantine-color-dimmed)', flexShrink: 0 }} />
+              )}
+              <Text size="sm" c="dimmed" truncate>
+                {isRunning
+                  ? 'Optimización en ejecución…'
+                  : isCompleted
+                    ? 'Ejecución completada — revisa los resultados'
+                    : hasPositiveWeight
+                      ? 'Todo listo para ejecutar'
+                      : 'Asigna importancia a un criterio de fitness para iniciar'}
+              </Text>
+            </Group>
+            <Group gap="xs" wrap="nowrap">
+              <Button
+                size="md"
+                variant="light"
+                color="red"
+                leftSection={<Square size={15} />}
+                onClick={stopOptimization}
+                disabled={!isRunning}
+              >
+                Detener
+              </Button>
+              <Button
+                size="md"
+                leftSection={<Play size={16} />}
+                onClick={startOptimization}
+                disabled={isRunning || !hasPositiveWeight}
+                loading={isRunning}
+              >
+                {isRunning ? 'Ejecutando…' : 'Iniciar Optimización'}
+              </Button>
+              <Button
+                size="md"
+                variant="light"
+                rightSection={<ArrowRight size={16} />}
+                onClick={() => navigate('/results')}
+                disabled={!isCompleted}
+              >
+                Resultados
+              </Button>
+            </Group>
+          </Group>
+        </Paper>
 
-      {!hasPositiveWeight && (
-        <Alert color="yellow" variant="light">
-          Asigna importancia a al menos un criterio de fitness para iniciar la optimización.
-        </Alert>
-      )}
-
-      <ProgressIndicator progress={progress} isRunning={isRunning} isCompleted={isCompleted} />
-      <ExecutionLogs logs={logs} />
+        <ProgressIndicator progress={progress} isRunning={isRunning} isCompleted={isCompleted} />
+        <ExecutionLogs logs={logs} />
+      </Stack>
     </Stack>
   );
 };
