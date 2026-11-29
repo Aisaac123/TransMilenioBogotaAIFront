@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Alert, Button, Card, Group, Stack, Text } from '@mantine/core';
 import { ArrowRight, Map as MapIcon, Play, Route as RouteIcon, Settings2, Square } from 'lucide-react';
 import SectionHeader from '../../components/ui/SectionHeader';
-import PillToggle from '../../components/ui/PillToggle';
+import UnderlineTabs from '../../components/ui/UnderlineTabs';
 import OperationalParams from './OperationalParams';
 import GAParams from './GAParams';
 import FitnessSliders from './FitnessSliders';
@@ -43,11 +43,11 @@ const OptimizationEngine = () => {
             description="Define cómo se agrupan las rutas a generar"
             icon={<Settings2 size={18} />}
           />
-          <PillToggle
+          <UnderlineTabs
+            bleed
             value={params.mode}
             onChange={(mode) => updateParams({ ...params, mode })}
             disabled={isRunning}
-            fullWidth
             options={[
               {
                 value: 'individual',

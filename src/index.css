@@ -510,6 +510,77 @@ body::after {
 }
 
 /* ------------------------------------------------------------------ */
+/* Bordes internos de componentes Mantine                               */
+/* Varios componentes definen sus propios tokens con gray-3/gray-4/     */
+/* gray-2 (gris medio) sin pasar por --mantine-color-default-border.    */
+/* Se unifican aquí por esquema: TODO borde de la app es el mismo       */
+/* hairline cálido.                                                     */
+/* ------------------------------------------------------------------ */
+[data-mantine-color-scheme='light'] .mantine-Paper-root {
+  --paper-border-color: #eeece5;
+}
+[data-mantine-color-scheme='dark'] .mantine-Paper-root {
+  --paper-border-color: rgba(242, 239, 232, 0.065);
+}
+
+[data-mantine-color-scheme='light'] .mantine-Popover-dropdown {
+  --popover-border-color: #eeece5;
+}
+[data-mantine-color-scheme='dark'] .mantine-Popover-dropdown {
+  --popover-border-color: rgba(242, 239, 232, 0.065);
+}
+
+[data-mantine-color-scheme='light'] .mantine-Divider-root {
+  --divider-color: #eeece5;
+}
+[data-mantine-color-scheme='dark'] .mantine-Divider-root {
+  --divider-color: rgba(242, 239, 232, 0.065);
+}
+
+[data-mantine-color-scheme='light'] .mantine-Table-root {
+  --table-border-color: #eeece5;
+}
+[data-mantine-color-scheme='dark'] .mantine-Table-root {
+  --table-border-color: rgba(242, 239, 232, 0.065);
+}
+
+[data-mantine-color-scheme='light'] .mantine-Tabs-root {
+  --tab-border-color: #eeece5;
+}
+[data-mantine-color-scheme='dark'] .mantine-Tabs-root {
+  --tab-border-color: rgba(242, 239, 232, 0.065);
+}
+
+/* Menús desplegables (perfil, tema): borde y divisores */
+.mantine-Menu-dropdown {
+  border-color: var(--mantine-color-default-border) !important;
+}
+
+.mantine-Menu-divider {
+  border-color: color-mix(in srgb, var(--mantine-color-default-border) 70%, transparent) !important;
+}
+
+/* Badges outline y CardSection si se usan */
+.mantine-Badge-root[data-variant='outline'] {
+  border-color: var(--mantine-color-default-border);
+}
+
+/* Pistas de controles: switch, slider — gris cálido en vez de gray-* */
+[data-mantine-color-scheme='light'] .mantine-Switch-track {
+  --switch-bg: #e5e2d9;
+}
+[data-mantine-color-scheme='dark'] .mantine-Switch-track {
+  --switch-bg: #26231c;
+}
+
+[data-mantine-color-scheme='light'] .mantine-Slider-root {
+  --slider-track-bg: #e8e5dd;
+}
+[data-mantine-color-scheme='dark'] .mantine-Slider-root {
+  --slider-track-bg: #26231c;
+}
+
+/* ------------------------------------------------------------------ */
 /* Navegación lateral                                                  */
 /* ------------------------------------------------------------------ */
 .mantine-NavLink-root {
@@ -558,7 +629,12 @@ body::after {
 .mantine-Textarea-input {
   border-radius: 10px;
   border-color: var(--mantine-color-default-border) !important;
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--mantine-color-text) 7%, transparent);
   transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.mantine-NumberInput-input {
+  font-variant-numeric: tabular-nums;
 }
 
 [data-mantine-color-scheme='dark'] .mantine-Input-input,
@@ -572,7 +648,7 @@ body::after {
 [data-mantine-color-scheme='light'] .mantine-Select-input,
 [data-mantine-color-scheme='light'] .mantine-NumberInput-input,
 [data-mantine-color-scheme='light'] .mantine-Textarea-input {
-  background-color: #ffffff;
+  background-color: #f8f6f1;
 }
 
 .mantine-Input-input::placeholder,
@@ -581,16 +657,25 @@ body::after {
   opacity: 1;
 }
 
+/* Iconos de sección (left/right) atenuados */
+.mantine-Input-section {
+  color: var(--mantine-color-dimmed);
+}
+
 .mantine-Input-input:focus,
 .mantine-Select-input:focus,
 .mantine-NumberInput-input:focus,
 .mantine-Textarea-input:focus {
   border-color: var(--brand-border) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-glow) 70%, transparent);
+  box-shadow:
+    inset 0 1px 2px color-mix(in srgb, var(--mantine-color-text) 7%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--brand-glow) 70%, transparent);
 }
 
-/* NumberInput: chevrons discretos con hover */
+/* NumberInput: la línea divisoria de los chevrons usa --input-bd (gray-4
+   en light = gris oscuro); se unifica con el hairline del tema */
 .mantine-NumberInput-control {
+  --control-border: 1px solid var(--mantine-color-default-border);
   color: var(--mantine-color-dimmed);
   transition: background-color 120ms ease, color 120ms ease;
 }
@@ -946,4 +1031,61 @@ body::after {
 
 .pill-toggle-option:disabled {
   cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------------ */
+/* UnderlineTabs: tabs con subrayado deslizante (motion layoutId)       */
+/* ------------------------------------------------------------------ */
+.underline-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+/* Tabs a sangre completa dentro de una Card (padding vía --card-padding) */
+.underline-tabs[data-bleed] {
+  margin: calc(var(--card-padding, 20px) * -1) calc(var(--card-padding, 20px) * -1) 12px;
+  padding: 0 12px;
+}
+
+.underline-tabs-option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 12px;
+  margin-bottom: -1px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--mantine-color-dimmed);
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+
+.underline-tabs-option:hover {
+  color: var(--mantine-color-text);
+}
+
+.underline-tabs-option[data-active='true'] {
+  color: var(--mantine-color-text);
+}
+
+.underline-tabs-option[data-active='true']:hover {
+  color: var(--mantine-color-text);
+}
+
+.underline-tabs-option > *:not(.underline-tabs-indicator) {
+  position: relative;
+  z-index: 1;
+}
+
+.underline-tabs-indicator {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--brand);
 }
