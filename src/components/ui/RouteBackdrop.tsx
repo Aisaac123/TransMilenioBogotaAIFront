@@ -22,13 +22,36 @@ const RouteBackdrop = () => (
         className="route-path route-path-4"
         d="M 1060 -40 C 1140 170, 980 340, 1200 460"
       />
+      <path
+        className="route-path route-path-5"
+        d="M -140 120 C 200 210, 430 60, 700 150 S 1180 40, 1540 170"
+      />
+      <path
+        className="route-path route-path-6"
+        d="M 40 800 C 300 710, 540 880, 800 770 S 1260 630, 1500 720"
+      />
+      <path
+        className="route-path route-path-7"
+        d="M 880 40 C 960 230, 830 430, 1060 560 S 1330 700, 1420 640"
+      />
+      <path
+        className="route-path route-path-8"
+        d="M -100 430 C 160 470, 330 330, 540 400 S 900 520, 1120 430"
+      />
       <circle className="route-node" cx="580" cy="600" r="4" />
       <circle className="route-node" cx="720" cy="280" r="4" />
       <circle className="route-node" cx="1160" cy="470" r="4" />
       <circle className="route-node" cx="400" cy="540" r="4" />
       <circle className="route-node" cx="980" cy="650" r="4" />
+      <circle className="route-node" cx="700" cy="150" r="4" />
+      <circle className="route-node" cx="800" cy="770" r="4" />
+      <circle className="route-node" cx="1060" cy="560" r="4" />
+      <circle className="route-node" cx="540" cy="400" r="4" />
+      <circle className="route-node" cx="1200" cy="460" r="4" />
       <circle className="route-node route-node-ring" cx="720" cy="280" r="10" />
       <circle className="route-node route-node-ring" cx="1160" cy="470" r="10" />
+      <circle className="route-node route-node-ring" cx="700" cy="150" r="10" />
+      <circle className="route-node route-node-ring" cx="800" cy="770" r="10" />
     </svg>
   </div>
 );
