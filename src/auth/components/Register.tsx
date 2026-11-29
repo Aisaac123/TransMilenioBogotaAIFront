@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Alert, Button, Group, PasswordInput, Stack, TextInput } from '@mantine/core';
 import { useMantineColorScheme, useComputedColorScheme } from '@mantine/core';
-import { Moon, Sun } from 'lucide-react';
+import { AtSign, KeyRound, Moon, Sun, User } from 'lucide-react';
 import PillToggle from '../../components/ui/PillToggle';
 import { useAuth } from '../context/useAuth';
 import { AuthLayout, AuthFooterLink } from './AuthLayout';
@@ -69,6 +69,7 @@ const Register = () => {
             value={name}
             onChange={(e) => setName(e.currentTarget.value)}
             required
+            leftSection={<User size={16} style={{ color: 'var(--mantine-color-dimmed)' }} />}
           />
           <TextInput
             label="Usuario"
@@ -76,6 +77,7 @@ const Register = () => {
             value={username}
             onChange={(e) => setUsername(e.currentTarget.value)}
             required
+            leftSection={<AtSign size={16} style={{ color: 'var(--mantine-color-dimmed)' }} />}
           />
           <PasswordInput
             label="Contraseña"
@@ -83,6 +85,7 @@ const Register = () => {
             value={password}
             onChange={(e) => setPassword(e.currentTarget.value)}
             required
+            leftSection={<KeyRound size={16} style={{ color: 'var(--mantine-color-dimmed)' }} />}
           />
           <PasswordInput
             label="Confirmar Contraseña"
@@ -90,9 +93,10 @@ const Register = () => {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.currentTarget.value)}
             required
+            leftSection={<KeyRound size={16} style={{ color: 'var(--mantine-color-dimmed)' }} />}
           />
           {error && <Alert color="red" variant="light">{error}</Alert>}
-          <Button type="submit" fullWidth>
+          <Button type="submit" fullWidth leftSection={<KeyRound size={16} />}>
             Registrarse
           </Button>
         </Stack>

@@ -63,7 +63,7 @@ const ExecutionLogs = ({ logs }: ExecutionLogsProps) => {
             <div style={{ padding: 'var(--mantine-spacing-md)', minHeight: '100%' }}>
               {logs.length === 0 ? (
                 <Text ta="center" c="dimmed" py="xl" size="sm" ff="monospace">
-                  $ esperando ejecución...
+                  $ esperando ejecución<span className="cursor-blink">▌</span>
                 </Text>
               ) : (
                 <pre

@@ -394,6 +394,70 @@ body::after {
   border: 1px solid var(--mantine-color-default-border);
 }
 
+/* Tile de especificación (label pequeño + valor) — reutilizable en
+   Información de Ejecución, selección de ejecución, etc. */
+.spec-tile {
+  padding: 10px 12px;
+  border-radius: var(--mantine-radius-md);
+  border: 1px solid var(--mantine-color-default-border);
+  background-color: color-mix(in srgb, var(--mantine-color-default-hover) 40%, transparent);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.spec-tile:hover {
+  border-color: color-mix(in srgb, var(--brand-border) 45%, var(--mantine-color-default-border));
+}
+
+/* Medidor de fitness miniatura para tablas */
+.fitness-meter {
+  height: 4px;
+  border-radius: 999px;
+  background-color: var(--mantine-color-default-hover);
+  overflow: hidden;
+  min-width: 56px;
+}
+
+.fitness-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 55%, #fff));
+  transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Dropzone de carga: estado activo con acento */
+.dropzone {
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.dropzone-active {
+  border-color: var(--brand-border) !important;
+  background: var(--brand-soft) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-glow) 55%, transparent);
+}
+
+/* Cursor parpadeante para estado "esperando" de logs */
+.cursor-blink {
+  color: #7ee787;
+  animation: cursor-blink 1.1s steps(2, start) infinite;
+}
+
+@keyframes cursor-blink {
+  to { visibility: hidden; }
+}
+
+/* Fila de archivo con hover */
+.file-row {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+
+.file-row:hover {
+  border-color: color-mix(in srgb, var(--brand-border) 45%, var(--mantine-color-default-border));
+  background-color: color-mix(in srgb, var(--mantine-color-default-hover) 50%, transparent);
+}
+
 /* ------------------------------------------------------------------ */
 /* Layout: separadores con hairline degradado + entrada de página       */
 /* ------------------------------------------------------------------ */
@@ -586,10 +650,6 @@ body::after {
 .action-card:hover {
   transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--mantine-color-dimmed) 40%, transparent);
-}
-
-.dropzone {
-  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 .auth-feature-tile {

@@ -10,7 +10,7 @@ import GAParams from '../OptimizationEngine/GAParams';
 import FitnessSliders from '../OptimizationEngine/FitnessSliders';
 import VisualizationParams from '../OptimizationEngine/VisualizationParams';
 import BusinessParams from '../OptimizationEngine/BusinessParams';
-import { ArrowRight, Database, RefreshCw, Square } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Database, RefreshCw, Square, XCircle } from 'lucide-react';
 import { Alert, Badge, Button, Card, Group, NumberInput, Select, SimpleGrid, Stack, Text } from '@mantine/core';
 import PageHeader from '../../components/ui/PageHeader';
 import SectionHeader from '../../components/ui/SectionHeader';
@@ -210,7 +210,7 @@ const RetrainEngine = () => {
 
       {!isRunning && !isCompleted && (
         <>
-          <Card withBorder padding="lg" radius="lg">
+          <Card withBorder padding="lg" radius="lg" className="section-card">
             <Stack gap="lg">
               <SectionHeader
                 title="Seleccionar Ejecución"
@@ -229,22 +229,30 @@ const RetrainEngine = () => {
 
               {selectedExecution && (
                 <Card withBorder padding="md" radius="lg">
-                  <SimpleGrid cols={{ base: 2, sm: 4 }}>
-                    <div>
-                      <Text size="xs" c="dimmed">ID</Text>
-                      <Text size="sm" fw={600}>{selectedExecution.execution_id}</Text>
+                  <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="sm">
+                    <div className="spec-tile">
+                      <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }} mb={2}>ID</Text>
+                      <Text size="sm" fw={600} ff="monospace">{selectedExecution.execution_id.slice(0, 13)}</Text>
                     </div>
-                    <div>
-                      <Text size="xs" c="dimmed">Estado</Text>
-                      <Badge variant="light" color="gray">{selectedExecution.status}</Badge>
+                    <div className="spec-tile">
+                      <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }} mb={2}>Estado</Text>
+                      <Badge
+                        variant="light"
+                        size="sm"
+                        radius="sm"
+                        color={selectedExecution.status === 'completed' ? 'green' : selectedExecution.status === 'failed' ? 'red' : 'yellow'}
+                        leftSection={selectedExecution.status === 'completed' ? <CheckCircle2 size={12} /> : selectedExecution.status === 'failed' ? <XCircle size={12} /> : undefined}
+                      >
+                        {selectedExecution.status}
+                      </Badge>
                     </div>
-                    <div>
-                      <Text size="xs" c="dimmed">Fecha</Text>
-                      <Text size="sm">{new Date(selectedExecution.timestamp).toLocaleString('es-CO')}</Text>
+                    <div className="spec-tile">
+                      <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }} mb={2}>Fecha</Text>
+                      <Text size="sm">{new Date(selectedExecution.timestamp).toLocaleString('es-CO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</Text>
                     </div>
-                    <div>
-                      <Text size="xs" c="dimmed">Checkpoint</Text>
-                      <Text size="sm" ff="monospace" lineClamp={1}>/data/checkpoints/{selectedExecution.execution_id}.pkl</Text>
+                    <div className="spec-tile">
+                      <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }} mb={2}>Checkpoint</Text>
+                      <Text size="sm" ff="monospace" lineClamp={1} c="dimmed">{checkpointPath ?? `exec-${selectedExecution.execution_id}`}</Text>
                     </div>
                   </SimpleGrid>
                 </Card>
@@ -252,11 +260,12 @@ const RetrainEngine = () => {
 
               <NumberInput
                 label="Generaciones Adicionales"
+                description="Iteraciones extra sobre el checkpoint seleccionado"
                 value={additionalGenerations}
                 onChange={(v) => setAdditionalGenerations(typeof v === 'number' ? v : 10)}
                 min={1}
                 max={1000}
-                w={200}
+                w={240}
               />
 
               <div>
@@ -320,7 +329,7 @@ const RetrainEngine = () => {
             </Button>
             <Button
               size="lg"
-              variant="default"
+              variant="light"
               rightSection={<ArrowRight size={18} />}
               onClick={() => navigate('/results')}
               disabled={!isCompleted}

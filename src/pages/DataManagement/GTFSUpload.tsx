@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { Button, Card, Stack, Text, ThemeIcon } from '@mantine/core';
-import { Upload } from 'lucide-react';
+import { Button, Card, Group, Stack, Text, ThemeIcon } from '@mantine/core';
+import { FileArchive, FileSpreadsheet, Upload } from 'lucide-react';
 import SectionHeader from '../../components/ui/SectionHeader';
 
 interface GTFSUploadProps {
@@ -14,6 +14,7 @@ interface GTFSUploadProps {
 const GTFSUpload = ({ onUpload, isUploading, accept, title = 'Cargar Archivos', description = 'Formatos: .zip, .txt, .kmz, ...' }: GTFSUploadProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const isDemand = accept === '.csv,.xlsx';
 
   const handleFiles = (files: FileList | null) => {
     const file = files?.[0];
@@ -21,12 +22,16 @@ const GTFSUpload = ({ onUpload, isUploading, accept, title = 'Cargar Archivos', 
   };
 
   return (
-    <Card withBorder padding="lg" radius="lg">
+    <Card withBorder padding="lg" radius="lg" className="section-card">
       <Stack gap="lg">
-        <SectionHeader title={title} icon={<Upload size={18} />} />
+        <SectionHeader
+          title={title}
+          description={description}
+          icon={isDemand ? <FileSpreadsheet size={18} /> : <FileArchive size={18} />}
+        />
 
         <div
-          className="dropzone"
+          className={`dropzone${isDragging ? ' dropzone-active' : ''}`}
           onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={(e) => {
@@ -35,31 +40,54 @@ const GTFSUpload = ({ onUpload, isUploading, accept, title = 'Cargar Archivos', 
             if (!isUploading) handleFiles(e.dataTransfer.files);
           }}
           style={{
-            border: `1.5px dashed ${isDragging ? 'var(--mantine-color-text)' : 'var(--mantine-color-default-border)'}`,
+            border: '1.5px dashed var(--mantine-color-default-border)',
             borderRadius: 'var(--mantine-radius-lg)',
             padding: 'var(--mantine-spacing-xl)',
             textAlign: 'center',
-            backgroundColor: isDragging ? 'var(--mantine-color-default-hover)' : 'transparent',
+            cursor: isUploading ? 'default' : 'pointer',
           }}
+          onClick={() => !isUploading && inputRef.current?.click()}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputRef.current?.click(); } }}
         >
           <Stack align="center" gap="sm">
             <ThemeIcon
               variant="default"
               size={56}
               radius="xl"
-              style={{ border: '1px solid var(--mantine-color-default-border)' }}
+              className="icon-tile-accent"
             >
               <Upload size={24} />
             </ThemeIcon>
-            <Text fw={600}>Arrastra tu archivo aquí o haz clic para seleccionar</Text>
-            <Text size="xs" c="dimmed">{description}</Text>
+            <div>
+              <Text fw={600} size="sm">
+                {isDragging ? 'Suelta el archivo aquí' : 'Arrastra tu archivo o haz clic'}
+              </Text>
+              <Text size="xs" c="dimmed" mt={2}>
+                {isDemand ? 'CSV o XLSX · máx. 50MB' : 'GTFS zip o archivos individuales'}
+              </Text>
+            </div>
             <Button
               loading={isUploading}
-              onClick={() => inputRef.current?.click()}
+              onClick={(e) => { e.stopPropagation(); inputRef.current?.click(); }}
               mt="xs"
+              size="sm"
+              variant={isDragging ? 'filled' : 'default'}
             >
               {isUploading ? 'Subiendo...' : 'Seleccionar Archivo'}
             </Button>
+            <Group gap={6} justify="center" mt={4}>
+              {(isDemand ? ['.csv', '.xlsx'] : ['.zip', '.txt', '.kmz']).map((ext) => (
+                <span
+                  key={ext}
+                  className="status-chip"
+                  style={{ textTransform: 'none', letterSpacing: 0 }}
+                >
+                  {ext}
+                </span>
+              ))}
+            </Group>
             <input
               ref={inputRef}
               type="file"

@@ -1,10 +1,10 @@
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, Group, PasswordInput, Stack, Text, TextInput } from '@mantine/core';
+import { Alert, Button, Group, PasswordInput, Stack, Text, TextInput, ThemeIcon } from '@mantine/core';
 import { useAuth } from '../context/useAuth';
 import type { Credentials } from '../types/auth.types';
 import { z } from 'zod';
-import { LogIn } from 'lucide-react';
+import { KeyRound, LogIn, User } from 'lucide-react';
 import { AuthLayout, AuthFooterLink } from './AuthLayout';
 
 const loginSchema = z.object({
@@ -67,6 +67,7 @@ const Login = () => {
             onChange={(e) => setUsername(e.currentTarget.value)}
             disabled={isLoading}
             required
+            leftSection={<User size={16} style={{ color: 'var(--mantine-color-dimmed)' }} />}
           />
           <PasswordInput
             label="Contraseña"
@@ -75,15 +76,29 @@ const Login = () => {
             onChange={(e) => setPassword(e.currentTarget.value)}
             disabled={isLoading}
             required
+            leftSection={<KeyRound size={16} style={{ color: 'var(--mantine-color-dimmed)' }} />}
           />
           {error && <Alert color="red" variant="light">{error}</Alert>}
           <Button type="submit" loading={isLoading} fullWidth size="md" leftSection={<LogIn size={16} />}>
             Iniciar Sesión
           </Button>
-          <Text size="xs" c="dimmed" ta="center">
-            Demo · usuario <Text span ff="monospace" fw={600}>demo</Text> · contraseña{' '}
-            <Text span ff="monospace" fw={600}>demo123</Text>
-          </Text>
+          <Group
+            gap="xs"
+            justify="center"
+            p="xs"
+            style={{
+              borderRadius: 'var(--mantine-radius-md)',
+              border: '1px dashed var(--mantine-color-default-border)',
+            }}
+          >
+            <ThemeIcon variant="default" size="xs" radius="xl" className="icon-tile-accent">
+              <KeyRound size={11} />
+            </ThemeIcon>
+            <Text size="xs" c="dimmed">
+              Demo · <Text span ff="monospace" fw={600}>demo</Text> /{' '}
+              <Text span ff="monospace" fw={600}>demo123</Text>
+            </Text>
+          </Group>
         </Stack>
       </form>
     </AuthLayout>

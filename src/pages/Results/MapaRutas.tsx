@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Card, Center, Loader, Stack, Text } from '@mantine/core';
+import { Card, Center, Skeleton, Stack, Text } from '@mantine/core';
 import { Map as MapIcon } from 'lucide-react';
 import { API_CONFIG } from '../../config/api';
 import SectionHeader from '../../components/ui/SectionHeader';
@@ -47,7 +47,7 @@ const MapaRutas = ({ executionId }: MapaRutasProps) => {
   }, [executionId]);
 
   return (
-    <Card withBorder padding="lg" radius="lg">
+    <Card withBorder padding="lg" radius="lg" className="section-card">
       <Stack gap="lg">
         <SectionHeader
           title="Mapa de Rutas"
@@ -61,15 +61,15 @@ const MapaRutas = ({ executionId }: MapaRutasProps) => {
             overflow: 'hidden',
             position: 'relative',
             backgroundColor: 'var(--mantine-color-body)',
+            border: '1px solid var(--mantine-color-default-border)',
           }}
         >
           {isLoading && (
-            <Center h="100%">
-              <Stack align="center" gap="sm">
-                <Loader />
+            <Skeleton visible height="100%" radius={0}>
+              <Center h="100%">
                 <Text size="sm" c="dimmed">Cargando mapa...</Text>
-              </Stack>
-            </Center>
+              </Center>
+            </Skeleton>
           )}
           {error && (
             <Center h="100%">

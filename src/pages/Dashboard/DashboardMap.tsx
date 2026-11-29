@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Card, Center, Loader, Select, Stack, Text } from '@mantine/core';
+import { Card, Center, Select, Skeleton, Stack, Text } from '@mantine/core';
 import { Map as MapIcon } from 'lucide-react';
 import type { DashboardExecution } from '../../services/types/dashboard.types';
 import { API_CONFIG } from '../../config/api';
@@ -85,12 +85,11 @@ const DashboardMap = ({ executions }: DashboardMapProps) => {
           }}
         >
           {isLoading && (
-            <Center style={{ position: 'absolute', inset: 0, backgroundColor: 'color-mix(in srgb, var(--mantine-color-body) 70%, transparent)', zIndex: 1 }}>
-              <Stack align="center" gap="sm">
-                <Loader />
-                <Text size="sm" fw={500}>Cargando mapa...</Text>
-              </Stack>
-            </Center>
+            <Skeleton visible height="100%" radius={0}>
+              <Center h="100%">
+                <Text size="sm" c="dimmed">Cargando mapa...</Text>
+              </Center>
+            </Skeleton>
           )}
 
           {error && (

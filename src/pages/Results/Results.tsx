@@ -1,10 +1,12 @@
 import { useResults } from '../../hooks/useResults';
 import { useLocation } from 'react-router-dom';
 import { Alert, Center, Loader, Stack, Text } from '@mantine/core';
+import { BarChart3 } from 'lucide-react';
 import MapaRutas from './MapaRutas';
 import InformacionEjecucion from './InformacionEjecucion';
 import RouteDetailsTable from './RouteDetailsTable';
 import PageHeader from '../../components/ui/PageHeader';
+import EmptyState from '../../components/ui/EmptyState';
 
 const Results = () => {
   const location = useLocation();
@@ -29,7 +31,11 @@ const Results = () => {
 
   if (!data) {
     return (
-      <Text c="dimmed">No hay resultados disponibles. Ejecute una optimización primero.</Text>
+      <EmptyState
+        icon={<BarChart3 size={22} />}
+        title="Sin resultados disponibles"
+        description="Ejecuta una optimización primero para ver los resultados aquí."
+      />
     );
   }
 

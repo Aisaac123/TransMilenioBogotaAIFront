@@ -1,5 +1,5 @@
 import { useDashboardData } from '../../hooks/useDashboardData';
-import { Alert, Center, Loader, SimpleGrid, Stack, Text } from '@mantine/core';
+import { Alert, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core';
 import { Play, Settings, FileText } from 'lucide-react';
 import DashboardKPIs from './DashboardKPIs';
 import DashboardMap from './DashboardMap';
@@ -12,9 +12,19 @@ const Dashboard = () => {
 
   if (isLoading) {
     return (
-      <Center py="xl">
-        <Loader size="lg" />
-      </Center>
+      <Stack gap="xl">
+        <Skeleton height={64} radius="lg" />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 'var(--mantine-spacing-md)' }}>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} height={140} radius="lg" />
+          ))}
+        </div>
+        <Skeleton height={560} radius="lg" />
+        <SimpleGrid cols={{ base: 1, lg: 2 }}>
+          <Skeleton height={300} radius="lg" />
+          <Skeleton height={300} radius="lg" />
+        </SimpleGrid>
+      </Stack>
     );
   }
 

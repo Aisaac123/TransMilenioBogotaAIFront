@@ -1,6 +1,7 @@
-import { Card, Stack, Table, Text } from '@mantine/core';
+import { Badge, Card, Stack, Table, Text } from '@mantine/core';
 import { Route as RouteIcon } from 'lucide-react';
 import SectionHeader from '../../components/ui/SectionHeader';
+import EmptyState from '../../components/ui/EmptyState';
 
 interface RouteDetailsTableProps {
   resultsBySlot: Record<string, unknown>;
@@ -73,17 +74,21 @@ const RouteDetailsTable = ({ resultsBySlot }: RouteDetailsTableProps) => {
   const allRoutes = flattenRoutes(resultsBySlot);
 
   return (
-    <Card withBorder padding="lg" radius="lg">
+    <Card withBorder padding="lg" radius="lg" className="section-card">
       <Stack gap="lg">
         <SectionHeader
           title="Detalle de Rutas Generadas"
-          description={`${allRoutes.length} rutas en total`}
+          description={`${allRoutes.length} ruta${allRoutes.length === 1 ? '' : 's'} en total`}
           icon={<RouteIcon size={18} />}
         />
         {allRoutes.length === 0 ? (
-          <Text size="sm" c="dimmed">No hay rutas disponibles</Text>
+          <EmptyState
+            icon={<RouteIcon size={22} />}
+            title="Sin rutas generadas"
+            description="Esta ejecución no produjo rutas para mostrar."
+          />
         ) : (
-          <Table striped highlightOnHover>
+          <Table highlightOnHover>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>Franja</Table.Th>
@@ -98,13 +103,43 @@ const RouteDetailsTable = ({ resultsBySlot }: RouteDetailsTableProps) => {
             <Table.Tbody>
               {allRoutes.map((route, index) => (
                 <Table.Tr key={`${route.slot}-${route.routeIndex}-${index}`}>
-                  <Table.Td fw={600}>{route.slot}</Table.Td>
-                  <Table.Td>{route.route_name || `Ruta ${route.routeIndex + 1}`}</Table.Td>
-                  <Table.Td>{fmt(route.fitness_score)}</Table.Td>
-                  <Table.Td>{route.demand_served !== undefined ? route.demand_served.toLocaleString() : 'N/A'}</Table.Td>
-                  <Table.Td>{fmt(route.total_distance_km)}</Table.Td>
-                  <Table.Td>{fmt(route.total_travel_time_min, 0)}</Table.Td>
-                  <Table.Td>{route.num_stops ?? 'N/A'}</Table.Td>
+                  <Table.Td>
+                    <Badge variant="light" color="gray" size="sm" radius="sm" style={{ fontFamily: 'ui-monospace, monospace' }}>
+                      {route.slot}
+                    </Badge>
+                  </Table.Td>
+                  <Table.Td>
+                    <Text size="sm" fw={600}>{route.route_name || `Ruta ${route.routeIndex + 1}`}</Text>
+                  </Table.Td>
+                  <Table.Td>
+                    {route.fitness_score !== undefined ? (
+                      <Badge
+                        variant="light"
+                        color={route.fitness_score >= 0.7 ? 'green' : route.fitness_score >= 0.4 ? 'yellow' : 'gray'}
+                        size="sm"
+                        radius="sm"
+                        style={{ fontFamily: 'ui-monospace, monospace' }}
+                      >
+                        {route.fitness_score.toFixed(3)}
+                      </Badge>
+                    ) : (
+                      'N/A'
+                    )}
+                  </Table.Td>
+                  <Table.Td>
+                    <Text size="sm" ff="monospace">
+                      {route.demand_served !== undefined ? route.demand_served.toLocaleString() : 'N/A'}
+                    </Text>
+                  </Table.Td>
+                  <Table.Td>
+                    <Text size="sm" ff="monospace" c="dimmed">{fmt(route.total_distance_km)}</Text>
+                  </Table.Td>
+                  <Table.Td>
+                    <Text size="sm" ff="monospace" c="dimmed">{fmt(route.total_travel_time_min, 0)}</Text>
+                  </Table.Td>
+                  <Table.Td>
+                    <Text size="sm" fw={600}>{route.num_stops ?? 'N/A'}</Text>
+                  </Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>

@@ -1,5 +1,5 @@
-import { Card, SimpleGrid, Stack, Text } from '@mantine/core';
-import { Info } from 'lucide-react';
+import { Badge, Card, Group, Progress, SimpleGrid, Stack, Text } from '@mantine/core';
+import { CheckCircle2, Info, Loader2 } from 'lucide-react';
 import type { ExecutionInfo, KPIs } from '../../services/types/optimization.types';
 import SectionHeader from '../../components/ui/SectionHeader';
 
@@ -23,39 +23,61 @@ const formatDate = (dateString?: string) => {
   return new Date(dateString).toLocaleString('es-CO');
 };
 
+const STATUS_META: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
+  completed: { label: 'Completada', color: 'green', icon: <CheckCircle2 size={13} /> },
+  failed: { label: 'Fallida', color: 'red', icon: <Info size={13} /> },
+  running: { label: 'En curso', color: 'yellow', icon: <Loader2 size={13} /> },
+};
+
 interface SpecItem {
   label: string;
   value: string | number;
   mono?: boolean;
+  node?: React.ReactNode;
 }
 
-const SpecTile = ({ label, value, mono }: SpecItem) => (
-  <div
-    style={{
-      padding: '10px 12px',
-      borderRadius: 'var(--mantine-radius-md)',
-      border: '1px solid var(--mantine-color-default-border)',
-      backgroundColor: 'color-mix(in srgb, var(--mantine-color-default-hover) 40%, transparent)',
-    }}
-  >
+const SpecTile = ({ label, value, mono, node }: SpecItem) => (
+  <div className="spec-tile">
     <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }} mb={2}>
       {label}
     </Text>
-    <Text size="sm" fw={600} ff={mono ? 'monospace' : undefined} style={{ wordBreak: 'break-word' }}>
-      {value}
-    </Text>
+    {node ?? (
+      <Text size="sm" fw={600} ff={mono ? 'monospace' : undefined} style={{ wordBreak: 'break-word' }}>
+        {value}
+      </Text>
+    )}
   </div>
 );
 
 const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) => {
+  const statusMeta = STATUS_META[execution.status] ?? { label: execution.status, color: 'gray', icon: <Info size={13} /> };
+  const progress = execution.progress ?? 0;
+
   const specGroups: { title: string; items: SpecItem[] }[] = [
     {
       title: 'Ejecución',
       items: [
         { label: 'ID de Ejecución', value: execution.execution_id, mono: true },
         { label: 'Modo', value: execution.mode },
-        { label: 'Estado', value: execution.status },
-        { label: 'Progreso', value: formatPercentage(execution.progress) },
+        {
+          label: 'Estado',
+          value: statusMeta.label,
+          node: (
+            <Badge color={statusMeta.color} variant="light" size="sm" radius="sm" leftSection={statusMeta.icon}>
+              {statusMeta.label}
+            </Badge>
+          ),
+        },
+        {
+          label: 'Progreso',
+          value: formatPercentage(execution.progress),
+          node: (
+            <Group gap="sm" wrap="nowrap">
+              <Progress value={progress} size="sm" radius="xl" style={{ flex: 1 }} />
+              <Text size="xs" fw={700} ff="monospace">{Math.round(progress)}%</Text>
+            </Group>
+          ),
+        },
         { label: 'Generación Actual', value: execution.current_generation !== undefined ? `${execution.current_generation} / ${execution.total_generations || 'N/A'}` : 'N/A' },
         { label: 'Time Slot Actual', value: execution.current_time_slot !== undefined ? `${execution.current_time_slot} / ${execution.total_time_slots || 'N/A'}` : 'N/A' },
         { label: 'Fecha de Inicio', value: formatDate(execution.started_at) },
@@ -105,7 +127,7 @@ const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) =>
   ];
 
   return (
-    <Card withBorder padding="lg" radius="lg">
+    <Card withBorder padding="lg" radius="lg" className="section-card">
       <Stack gap="xl">
         <SectionHeader title="Información de Ejecución" icon={<Info size={18} />} />
         {specGroups.map((group) => (

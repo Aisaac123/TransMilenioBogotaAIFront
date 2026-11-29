@@ -64,7 +64,7 @@ const BusinessParams = ({ params, onChange, disabled }: BusinessParamsProps) => 
   };
 
   return (
-    <Card withBorder padding="lg" radius="lg">
+    <Card withBorder padding="lg" radius="lg" className="section-card">
       <Stack gap="lg">
         <UnstyledButton onClick={() => setIsExpanded(!isExpanded)} w="100%">
           <Group justify="space-between">

@@ -2,11 +2,10 @@ import { useState } from 'react';
 import { useReports } from '../../hooks/useReports';
 import { useHistory } from '../../hooks/useHistory';
 import { useLocation } from 'react-router-dom';
-import { Alert, Button, Card, Group, Select, SimpleGrid, Stack, Switch, Text } from '@mantine/core';
-import { CheckCircle2, Download, FileSpreadsheet, FileText } from 'lucide-react';
+import { Alert, Button, Card, Group, Select, SimpleGrid, Stack, Switch, Text, ThemeIcon } from '@mantine/core';
+import { CheckCircle2, Code2, Download, FileSpreadsheet, FileText, ListChecks } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
 import SectionHeader from '../../components/ui/SectionHeader';
-import { ListChecks } from 'lucide-react';
 
 const Reports = () => {
   const { isGenerating, generatePDF, generateExcel, generateHTML } = useReports();
@@ -46,7 +45,7 @@ const Reports = () => {
   const formats = [
     { key: 'pdf', title: 'Informe PDF', description: 'Reporte completo de optimización', icon: <FileText size={20} />, action: () => run(() => generatePDF(selectedExecutionId, options)) },
     { key: 'excel', title: 'Hoja de Cálculo Excel', description: 'Datos detallados en formato Excel', icon: <FileSpreadsheet size={20} />, action: () => run(() => generateExcel(selectedExecutionId, options)) },
-    { key: 'html', title: 'Informe HTML', description: 'Reporte interactivo en HTML', icon: <FileText size={20} />, action: () => run(() => generateHTML(selectedExecutionId, options)) },
+    { key: 'html', title: 'Informe HTML', description: 'Reporte interactivo en HTML', icon: <Code2 size={20} />, action: () => run(() => generateHTML(selectedExecutionId, options)) },
   ];
 
   const exportOptions = [
@@ -63,9 +62,9 @@ const Reports = () => {
         description="Genera y descarga reportes de optimización"
       />
 
-      <Card withBorder padding="lg" radius="lg">
+      <Card withBorder padding="lg" radius="lg" className="section-card">
         <Stack gap="lg">
-          <SectionHeader title="Seleccionar Ejecución" icon={<FileText size={18} />} />
+          <SectionHeader title="Seleccionar Ejecución" description="Elige la ejecución base del reporte" icon={<FileText size={18} />} />
           <Select
             placeholder="Seleccionar ejecución..."
             data={executionOptions}
@@ -95,18 +94,19 @@ const Reports = () => {
             onClick={selectedExecutionId ? format.action : undefined}
           >
             <Stack gap="md" h="100%">
-              <Group gap="sm">
+              <Group justify="space-between" wrap="nowrap">
+                <ThemeIcon variant="default" radius="md" size="lg" className="icon-tile-accent">
+                  {format.icon}
+                </ThemeIcon>
                 <Text
                   ff="monospace"
                   fw={800}
-                  size="lg"
+                  size="xs"
                   c="dimmed"
-                  style={{ letterSpacing: '-0.02em', minWidth: 44 }}
+                  style={{ letterSpacing: '0.12em' }}
                 >
                   {format.key.toUpperCase()}
                 </Text>
-                <div style={{ flex: 1 }} />
-                <Download size={18} style={{ color: 'var(--mantine-color-dimmed)' }} />
               </Group>
               <div>
                 <Text fw={700} size="sm">{format.title}</Text>
@@ -132,9 +132,9 @@ const Reports = () => {
         ))}
       </SimpleGrid>
 
-      <Card withBorder padding="lg" radius="lg">
+      <Card withBorder padding="lg" radius="lg" className="section-card">
         <Stack gap="lg">
-          <SectionHeader title="Opciones de Exportación" icon={<ListChecks size={18} />} />
+          <SectionHeader title="Opciones de Exportación" description="Secciones incluidas en el reporte" icon={<ListChecks size={18} />} />
           <SimpleGrid cols={{ base: 1, sm: 2 }}>
             {exportOptions.map((opt) => (
               <Switch

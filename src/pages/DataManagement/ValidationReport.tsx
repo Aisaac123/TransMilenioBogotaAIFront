@@ -12,9 +12,9 @@ const ValidationReport = ({ isValid, errors = [], warnings = [] }: ValidationRep
   const isClean = isValid && errors.length === 0 && warnings.length === 0;
 
   return (
-    <Card withBorder padding="lg" radius="lg">
+    <Card withBorder padding="lg" radius="lg" className="section-card">
       <Stack gap="lg">
-        <SectionHeader title="Reporte de Validación" icon={<ShieldCheck size={18} />} />
+        <SectionHeader title="Reporte de Validación" description="Estado de los datos cargados" icon={<ShieldCheck size={18} />} />
 
         {isClean ? (
           <Alert color="green" variant="light" icon={<CheckCircle2 size={18} />} title="Validación exitosa">

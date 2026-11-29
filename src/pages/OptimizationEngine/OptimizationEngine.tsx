@@ -1,6 +1,6 @@
 import { useOptimization } from '../../hooks/useOptimization';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, Card, Group, Stack } from '@mantine/core';
+import { Alert, Button, Card, Group, Stack, Text } from '@mantine/core';
 import { ArrowRight, Map as MapIcon, Play, Route as RouteIcon, Settings2, Square } from 'lucide-react';
 import SectionHeader from '../../components/ui/SectionHeader';
 import PillToggle from '../../components/ui/PillToggle';
@@ -36,7 +36,7 @@ const OptimizationEngine = () => {
         description="Configura y ejecuta el algoritmo genético para optimizar rutas"
       />
 
-      <Card withBorder padding="lg" radius="lg">
+      <Card withBorder padding="lg" radius="lg" className="section-card">
         <Stack gap="lg">
           <SectionHeader
             title="Modo de Optimización"
@@ -61,6 +61,11 @@ const OptimizationEngine = () => {
               },
             ]}
           />
+          <Text size="xs" c="dimmed">
+            {params.mode === 'individual'
+              ? 'Genera rutas independientes por franja horaria, optimizadas de forma aislada.'
+              : 'Optimiza el conjunto completo de rutas como un mapa coordinado, priorizando cobertura y transferencias.'}
+          </Text>
         </Stack>
       </Card>
 
@@ -112,7 +117,7 @@ const OptimizationEngine = () => {
         </Button>
         <Button
           size="lg"
-          variant="default"
+          variant="light"
           rightSection={<ArrowRight size={18} />}
           onClick={() => navigate('/results')}
           disabled={!isCompleted}
