@@ -3,8 +3,10 @@ import { Alert, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core';
 import { Play, Settings, FileText } from 'lucide-react';
 import DashboardKPIs from './DashboardKPIs';
 import DashboardMap from './DashboardMap';
+import FitnessTrend from './FitnessTrend';
 import QuickActions from './QuickActions';
 import RecentActivity from './RecentActivity';
+import SystemStatusCard from './SystemStatus';
 import PageHeader from '../../components/ui/PageHeader';
 
 const Dashboard = () => {
@@ -20,6 +22,7 @@ const Dashboard = () => {
           ))}
         </div>
         <Skeleton height={560} radius="lg" />
+        <Skeleton height={240} radius="lg" />
         <SimpleGrid cols={{ base: 1, lg: 2 }}>
           <Skeleton height={300} radius="lg" />
           <Skeleton height={300} radius="lg" />
@@ -56,10 +59,12 @@ const Dashboard = () => {
       />
 
       <DashboardKPIs kpis={data.kpis} />
+      <FitnessTrend executions={data.recent_executions ?? []} />
       <DashboardMap executions={data.recent_executions ?? []} />
-      <SimpleGrid cols={{ base: 1, lg: 2 }}>
+      <SimpleGrid cols={{ base: 1, lg: 2, xl: 3 }}>
         <RecentActivity executions={data.recent_executions ?? []} />
         <QuickActions actions={quickActions} />
+        <SystemStatusCard status={data.system_status} />
       </SimpleGrid>
     </Stack>
   );

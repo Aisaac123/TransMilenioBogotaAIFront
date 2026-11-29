@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { Badge, Card, Group, Stack, Text, ThemeIcon } from '@mantine/core';
 import { Activity, CheckCircle2, Clock, XCircle, Zap } from 'lucide-react';
 import type { DashboardExecution } from '../../services/types/dashboard.types';
@@ -29,6 +30,7 @@ const statusMeta = (status: string) => {
 };
 
 const RecentActivity = ({ executions }: RecentActivityProps) => {
+  const navigate = useNavigate();
   const items = executions.slice(0, 5);
 
   return (
@@ -55,10 +57,12 @@ const RecentActivity = ({ executions }: RecentActivityProps) => {
                   justify="space-between"
                   wrap="nowrap"
                   p="sm"
+                  onClick={() => navigate('/results', { state: { selectedExecutionId: execution.execution_id } })}
                   style={{
                     borderRadius: 'var(--mantine-radius-md)',
                     border: '1px solid var(--mantine-color-default-border)',
-                    transition: 'background-color 120ms ease',
+                    transition: 'background-color 120ms ease, border-color 120ms ease, transform 120ms ease',
+                    cursor: 'pointer',
                   }}
                   className="activity-row"
                 >

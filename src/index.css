@@ -1155,11 +1155,13 @@ body::after {
 }
 
 .activity-row {
-  transition: background-color 120ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
 }
 
 .activity-row:hover {
   background-color: var(--mantine-color-default-hover);
+  border-color: var(--brand-border);
+  transform: translateX(2px);
 }
 
 /* ------------------------------------------------------------------ */

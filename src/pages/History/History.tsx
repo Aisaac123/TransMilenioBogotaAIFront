@@ -1,7 +1,8 @@
+import { useMemo, useState } from 'react';
 import { useHistory } from '../../hooks/useHistory';
 import { useNavigate } from 'react-router-dom';
-import { Badge, Button, Card, Center, Group, Loader, Stack, Table, Text } from '@mantine/core';
-import { CheckCircle2, CircleDashed, Clock, Eye, FileText, History as HistoryIcon, RefreshCw, XCircle } from 'lucide-react';
+import { Badge, Button, Card, Center, Group, Loader, Select, Stack, Table, Text, TextInput } from '@mantine/core';
+import { CheckCircle2, CircleDashed, Clock, Eye, FileText, History as HistoryIcon, RefreshCw, Search, XCircle } from 'lucide-react';
 import type { Execution } from '../../services/types/optimization.types';
 import PageHeader from '../../components/ui/PageHeader';
 import SectionHeader from '../../components/ui/SectionHeader';
@@ -22,6 +23,17 @@ const getStatusMeta = (status: Execution['status']) =>
 const History = () => {
   const { history, isLoading, error } = useHistory();
   const navigate = useNavigate();
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string | null>(null);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return history.filter((e) => {
+      if (statusFilter && e.status !== statusFilter) return false;
+      if (q && !e.execution_id.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [history, search, statusFilter]);
 
   if (isLoading) {
     return (
@@ -48,14 +60,39 @@ const History = () => {
         <Stack gap="lg">
           <SectionHeader
             title="Ejecuciones"
-            description={`${history.length} registro${history.length === 1 ? '' : 's'} en total`}
+            description={`${filtered.length} de ${history.length} registro${history.length === 1 ? '' : 's'}`}
             icon={<HistoryIcon size={18} />}
           />
-          {history.length === 0 ? (
+          {history.length > 0 && (
+            <Group gap="sm" wrap="wrap">
+              <TextInput
+                placeholder="Buscar por ID de ejecución…"
+                leftSection={<Search size={14} />}
+                value={search}
+                onChange={(e) => setSearch(e.currentTarget.value)}
+                w={{ base: '100%', sm: 280 }}
+                size="sm"
+              />
+              <Select
+                placeholder="Todos los estados"
+                data={Object.entries(STATUS_META).map(([value, m]) => ({ value, label: m.label }))}
+                value={statusFilter}
+                onChange={setStatusFilter}
+                clearable
+                w={{ base: '100%', sm: 200 }}
+                size="sm"
+              />
+            </Group>
+          )}
+          {filtered.length === 0 ? (
             <EmptyState
               icon={<HistoryIcon size={22} />}
-              title="Sin ejecuciones registradas"
-              description="Las optimizaciones que ejecutes quedarán registradas aquí."
+              title={history.length === 0 ? 'Sin ejecuciones registradas' : 'Sin coincidencias'}
+              description={
+                history.length === 0
+                  ? 'Las optimizaciones que ejecutes quedarán registradas aquí.'
+                  : 'Ninguna ejecución coincide con la búsqueda o el filtro actual.'
+              }
             />
           ) : (
             <Table highlightOnHover>
@@ -71,7 +108,7 @@ const History = () => {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {history.map((execution) => {
+              {filtered.map((execution) => {
                 const status = getStatusMeta(execution.status);
                 const fitness = execution.best_fitness;
                 return (

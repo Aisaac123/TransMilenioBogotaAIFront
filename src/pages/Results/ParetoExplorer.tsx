@@ -3,14 +3,20 @@ import { useParams, Link } from 'react-router-dom';
 import {
   Alert,
   Badge,
+  Button,
   Card,
   Center,
+  Divider,
+  Drawer,
   Group,
   Loader,
+  ScrollArea,
   Select,
+  SimpleGrid,
   Stack,
   Table,
   Text,
+  ThemeIcon,
   Title,
 } from '@mantine/core';
 import {
@@ -24,7 +30,8 @@ import {
   YAxis,
   ZAxis,
 } from 'recharts';
-import { ArrowLeft, GitFork, Trophy } from 'lucide-react';
+import { ArrowLeft, GitFork, MapPin, Trophy } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { usePareto } from '../../hooks/usePareto';
 import { useChartTheme } from '../../hooks/useChartTheme';
 import { useMantineTheme } from '@mantine/core';
@@ -56,6 +63,8 @@ const ParetoExplorer = () => {
   const { data, isLoading, error } = usePareto(executionId);
   const theme = useMantineTheme();
   const chart = useChartTheme();
+  const navigate = useNavigate();
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
   const objectiveNames = useMemo(() => {
     if (!data?.solutions?.length) return [];
@@ -86,6 +95,12 @@ const ParetoExplorer = () => {
 
   const axisOptions = objectiveNames.map((n) => ({ value: n, label: objectiveLabel(n) }));
 
+  // Recharts entrega el punto clickeado con su `payload` (nuestro scatterData).
+  const handlePointClick = (point: unknown) => {
+    const idx = (point as { payload?: { idx?: number } })?.payload?.idx;
+    if (idx != null) setSelectedIdx(idx);
+  };
+
   if (isLoading) {
     return (
       <Center py="xl">
@@ -109,6 +124,7 @@ const ParetoExplorer = () => {
   }
 
   const topSolution = data.solutions.find((s) => s.topsis_score != null);
+  const selected = selectedIdx != null ? data.solutions[selectedIdx] ?? null : null;
 
   return (
     <Stack gap="xl">
@@ -152,9 +168,10 @@ const ParetoExplorer = () => {
               allowDeselect={false}
             />
             <Text size="xs" c="dimmed" mt="auto">
-              Posiciones normalizadas [0,1] — mayor es mejor en ambos ejes.
+              Posiciones normalizadas [0,1] — mayor es mejor. Haz click en un punto o fila para inspeccionar la solución.
             </Text>
           </Group>
+          <div style={{ cursor: 'pointer' }}>
           <ResponsiveContainer width="100%" height={400}>
             <ScatterChart margin={{ top: 12, right: 24, bottom: 8, left: 8 }}>
               <CartesianGrid strokeDasharray="3 3" stroke={chart.gridColor} vertical={false} />
@@ -226,6 +243,7 @@ const ParetoExplorer = () => {
                 fillOpacity={0.9}
                 stroke={chart.isDark ? '#0b0907' : '#ffffff'}
                 strokeWidth={1.5}
+                onClick={handlePointClick}
               />
               <Scatter
                 name="Dominadas"
@@ -234,9 +252,11 @@ const ParetoExplorer = () => {
                 fillOpacity={0.55}
                 stroke={chart.isDark ? '#0b0907' : '#ffffff'}
                 strokeWidth={1}
+                onClick={handlePointClick}
               />
             </ScatterChart>
           </ResponsiveContainer>
+          </div>
         </Stack>
       </Card>
 
@@ -261,8 +281,12 @@ const ParetoExplorer = () => {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {data.solutions.map((s: ParetoSolution) => (
-                <Table.Tr key={`${s.slot}-${s.route_index}-${s.rank}`}>
+              {data.solutions.map((s: ParetoSolution, rowIdx: number) => (
+                <Table.Tr
+                  key={`${s.slot}-${s.route_index}-${s.rank}`}
+                  onClick={() => setSelectedIdx(rowIdx)}
+                  style={{ cursor: 'pointer' }}
+                >
                   <Table.Td>
                     <Badge size="sm" variant="light" color={s.rank <= 3 ? 'yellow' : 'gray'}>
                       #{s.rank}
@@ -305,6 +329,146 @@ const ParetoExplorer = () => {
           </Table>
         </Stack>
       </Card>
+
+      {/* Inspector de solución */}
+      <Drawer
+        opened={selected != null}
+        onClose={() => setSelectedIdx(null)}
+        position="right"
+        size="md"
+        title={
+          selected ? (
+            <Group gap="sm">
+              <Text fw={700}>Solución #{selected.rank}</Text>
+              {selected.is_pareto ? (
+                <Badge size="sm" color="brand" variant="filled" radius="sm">Frente Pareto</Badge>
+              ) : (
+                <Badge size="sm" color="gray" variant="light" radius="sm">Dominada</Badge>
+              )}
+            </Group>
+          ) : null
+        }
+        padding="lg"
+      >
+        {selected && (
+          <ScrollArea h="calc(100vh - 120px)" offsetScrollbars>
+            <Stack gap="lg">
+              {/* KPIs de la solución */}
+              <SimpleGrid cols={3} spacing="sm">
+                {[
+                  { label: 'Fitness', value: selected.fitness?.toFixed(4) ?? '—' },
+                  { label: 'Distancia', value: selected.total_distance != null ? `${selected.total_distance.toFixed(1)} km` : '—' },
+                  { label: 'Demanda', value: selected.total_demand?.toFixed(0) ?? '—' },
+                ].map((k) => (
+                  <div key={k.label} className="spec-tile">
+                    <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }}>
+                      {k.label}
+                    </Text>
+                    <Text size="lg" fw={700} ff="monospace">{k.value}</Text>
+                  </div>
+                ))}
+              </SimpleGrid>
+
+              {/* TOPSIS destacado */}
+              {selected.topsis_score != null && (
+                <div
+                  className="spec-tile"
+                  style={{
+                    borderColor: 'var(--brand-border)',
+                    background: 'var(--brand-soft)',
+                  }}
+                >
+                  <Group justify="space-between" wrap="nowrap">
+                    <div>
+                      <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }}>
+                        Puntaje TOPSIS
+                      </Text>
+                      <Text size="xl" fw={800} ff="monospace" c="brand">
+                        {selected.topsis_score.toFixed(4)}
+                      </Text>
+                    </div>
+                    <ThemeIcon size={44} radius="xl" variant="light" color="brand">
+                      <Trophy size={20} />
+                    </ThemeIcon>
+                  </Group>
+                  <Text size="xs" c="dimmed" mt={4}>
+                    Compromiso global entre los {objectiveNames.length} objetivos normalizados.
+                  </Text>
+                </div>
+              )}
+
+              {/* Vector de objetivos con barras */}
+              <div>
+                <Text size="xs" fw={700} c="dimmed" tt="uppercase" mb="sm" style={{ letterSpacing: '0.08em' }}>
+                  Vector de objetivos (normalizado)
+                </Text>
+                <Stack gap={10}>
+                  {objectiveNames.map((n) => {
+                    const v = selected.objective_vector?.[n];
+                    const pct = v != null ? Math.min(100, Math.max(0, v * 100)) : 0;
+                    return (
+                      <div key={n}>
+                        <Group justify="space-between" mb={3} wrap="nowrap">
+                          <Text size="xs" fw={600}>{objectiveLabel(n)}</Text>
+                          <Text size="xs" ff="monospace" fw={600} c="dimmed">
+                            {v != null ? v.toFixed(3) : '—'}
+                          </Text>
+                        </Group>
+                        <div className="fitness-meter" style={{ width: '100%' }}>
+                          <span
+                            style={{
+                              width: `${pct}%`,
+                              background: v != null && v >= 0.66 ? 'var(--brand)' : 'var(--mantine-color-dimmed)',
+                            }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </Stack>
+              </div>
+
+              <Divider />
+
+              {/* Detalles de ruta */}
+              <SimpleGrid cols={2} spacing="sm">
+                <div className="spec-tile">
+                  <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }}>
+                    Slot
+                  </Text>
+                  <Text size="sm" fw={600} ff="monospace">{selected.slot ?? '—'}</Text>
+                </div>
+                <div className="spec-tile">
+                  <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }}>
+                    Ruta
+                  </Text>
+                  <Text size="sm" fw={600} ff="monospace">{selected.route_index ?? '—'}</Text>
+                </div>
+                <div className="spec-tile">
+                  <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }}>
+                    <Group gap={4} wrap="nowrap"><MapPin size={11} /> Paradas</Group>
+                  </Text>
+                  <Text size="sm" fw={600}>{selected.stops?.length ?? 0}</Text>
+                </div>
+                <div className="spec-tile">
+                  <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }}>
+                    Índice
+                  </Text>
+                  <Text size="sm" fw={600} ff="monospace">#{selectedIdx}</Text>
+                </div>
+              </SimpleGrid>
+
+              <Button
+                variant="light"
+                fullWidth
+                onClick={() => navigate('/results', { state: { selectedExecutionId: executionId } })}
+              >
+                Ver resultados completos de la ejecución
+              </Button>
+            </Stack>
+          </ScrollArea>
+        )}
+      </Drawer>
 
       <Group>
         <Link to="/results" style={{ textDecoration: 'none' }}>
