@@ -132,7 +132,7 @@ export interface NsgaParams {
 
 export interface IslandParams {
   num_islands?: number;
-  topology?: 'ring' | 'fully_connected' | 'random';
+  topology?: 'ring' | 'star' | 'broadcast' | 'fully_connected' | 'random';
   migration_interval?: number;
   migrants_count?: number;
   migrant_policy?: 'random' | 'crowding' | 'fitness';

@@ -230,6 +230,8 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
                   label="Topología"
                   data={[
                     { value: 'ring', label: 'Anillo' },
+                    { value: 'star', label: 'Estrella (hub)' },
+                    { value: 'broadcast', label: 'Broadcast' },
                     { value: 'fully_connected', label: 'Totalmente conectada' },
                     { value: 'random', label: 'Aleatoria' },
                   ]}
