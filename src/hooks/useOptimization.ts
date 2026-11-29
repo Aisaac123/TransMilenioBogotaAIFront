@@ -1,15 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import type { OptimizationParams, OptimizationResults, OptimizationStatus } from '../services/types/optimization.types';
 import { optimizationApi } from '../services/api/optimizationApi';
-import {
-  defaultOperationalParams,
-  defaultGAParams,
-  defaultFitnessWeights,
-  defaultVisualizationConfig,
-  defaultBusinessConfig,
-  defaultParallelConfig,
-  defaultOutputConfig
-} from '../config/defaultOptimizationParams';
+import { defaultOptimizationParams } from '../config/defaultOptimizationParams';
 
 interface WebSocketLog {
   timestamp: string;
@@ -20,16 +12,7 @@ interface WebSocketLog {
 }
 
 export const useOptimization = () => {
-  const [params, setParams] = useState<OptimizationParams>({
-    mode: 'individual',
-    parameters: defaultGAParams,
-    fitness_weights: defaultFitnessWeights,
-    operational: defaultOperationalParams,
-    visualization_config: defaultVisualizationConfig,
-    business_config: defaultBusinessConfig,
-    parallel_config: defaultParallelConfig,
-    output_config: defaultOutputConfig
-  });
+  const [params, setParams] = useState<OptimizationParams>(defaultOptimizationParams);
   const [isRunning, setIsRunning] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
   const [logs, setLogs] = useState<string[]>([]);

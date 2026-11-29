@@ -6,6 +6,7 @@ import type {
   BusinessConfig,
   ParallelConfig,
   OutputConfig,
+  OptimizationParams,
 } from '../services/types/optimization.types';
 
 export const defaultOperationalParams: OperationalParams = {
@@ -53,15 +54,13 @@ export const defaultFitnessWeights: FitnessWeights = {
   transfers: 0.05,
   speed: 0.05,
   speed_max: 0.10,
-  road_capacity: 0.10,
-  road_class: 0.10,
   travel_time_real: 0.10,
   operating_cost: 0.05,
-  frequency: 0.05,
+  route_directness: 0.10,
   accessibility: 0.05,
-  bus_type_compatibility: 0.05,
   population_density: 0.05,
-  redundancy: 0.0
+  redundancy: 0.03,
+  emissions_estimate: 0.02
 };
 
 export const defaultBusinessConfig: BusinessConfig = {
@@ -127,4 +126,15 @@ export const defaultOutputConfig: OutputConfig = {
 export const defaultVisualizationConfig: VisualizationConfig = {
   visualization_graph: 'integrated_osm',
   enable_visualization: true
+};
+
+export const defaultOptimizationParams: OptimizationParams = {
+  mode: 'individual',
+  parameters: defaultGAParams,
+  fitness_weights: defaultFitnessWeights,
+  operational: defaultOperationalParams,
+  visualization_config: defaultVisualizationConfig,
+  business_config: defaultBusinessConfig,
+  parallel_config: defaultParallelConfig,
+  output_config: defaultOutputConfig
 };

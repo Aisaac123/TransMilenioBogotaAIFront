@@ -77,15 +77,13 @@ export interface FitnessWeights {
   transfers: number;
   speed: number;
   speed_max: number;
-  road_capacity: number;
-  road_class: number;
   travel_time_real: number;
   operating_cost: number;
-  frequency: number;
+  route_directness: number;
   accessibility: number;
-  bus_type_compatibility: number;
   population_density: number;
   redundancy: number;
+  emissions_estimate: number;
 }
 
 export interface ParallelConfig {
