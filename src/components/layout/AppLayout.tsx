@@ -15,9 +15,9 @@ import {
   Route,
   Sun,
   SunMoon,
-  User,
   PanelLeftClose,
   PanelLeftOpen,
+  ChevronsUpDown,
 } from 'lucide-react';
 import { NavLink as RouterNavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../auth/context/useAuth';
@@ -112,42 +112,32 @@ const UserMenu = () => {
     <>
       <Menu shadow="md" width={220} position="top-start">
         <Menu.Target>
-          <UnstyledButton
-            w="100%"
-            p={8}
-            style={{
-              borderRadius: 'var(--mantine-radius-lg)',
-              border: '1px solid var(--mantine-color-default-border)',
-              transition: 'background-color 120ms ease, border-color 120ms ease',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = 'var(--mantine-color-default-hover)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'transparent';
-            }}
-          >
-            <Group gap="sm" wrap="nowrap">
+          <UnstyledButton className="profile-card">
+            <span className="profile-avatar">
               <Avatar
-                variant="light"
                 radius="xl"
-                size="sm"
-                style={{
-                  backgroundColor: 'var(--brand-soft)',
-                  color: 'var(--brand)',
+                size={36}
+                styles={{
+                  root: {
+                    background: 'linear-gradient(135deg, var(--brand) 0%, color-mix(in srgb, var(--brand) 60%, #000) 100%)',
+                    color: '#fff',
+                    fontWeight: 700,
+                    fontSize: 13,
+                  },
                 }}
               >
-                <User size={14} />
+                {user.name?.charAt(0).toUpperCase()}
               </Avatar>
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <Text size="sm" fw={600} truncate>
-                  {user.name}
-                </Text>
-                <Text size="xs" c="dimmed" truncate>
-                  {user.username}
-                </Text>
-              </div>
-            </Group>
+            </span>
+            <div style={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
+              <Text size="sm" fw={600} truncate style={{ lineHeight: 1.2 }}>
+                {user.name}
+              </Text>
+              <Text size="xs" c="dimmed" truncate style={{ lineHeight: 1.2 }}>
+                {user.username}
+              </Text>
+            </div>
+            <ChevronsUpDown size={15} style={{ color: 'var(--mantine-color-dimmed)', flexShrink: 0 }} />
           </UnstyledButton>
         </Menu.Target>
         <Menu.Dropdown>
@@ -201,7 +191,7 @@ const NAV_COLLAPSED_KEY = 'dss-nav-collapsed';
 
 const AppLayout = () => {
   const [opened, { toggle, close }] = useDisclosure();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const [navCollapsed, setNavCollapsed] = useState(
     () => localStorage.getItem(NAV_COLLAPSED_KEY) === '1'
   );
@@ -250,11 +240,11 @@ const AppLayout = () => {
       padding="lg"
     >
       <AppShell.Header
+        className="app-header"
         style={{
           backdropFilter: 'blur(16px) saturate(1.2)',
           WebkitBackdropFilter: 'blur(16px) saturate(1.2)',
           backgroundColor: 'color-mix(in srgb, var(--mantine-color-body) 72%, transparent)',
-          borderBottom: '1px solid var(--mantine-color-default-border)',
         }}
       >
         <Group h="100%" px="lg" justify="space-between">
@@ -282,9 +272,9 @@ const AppLayout = () => {
 
       <AppShell.Navbar
         p={navCollapsed ? 'sm' : 'md'}
+        className="app-navbar"
         style={{
           backgroundColor: 'var(--mantine-color-default)',
-          borderRight: '1px solid var(--mantine-color-default-border)',
           display: 'flex',
           flexDirection: 'column',
         }}
@@ -335,6 +325,23 @@ const AppLayout = () => {
                 );
               })}
             </div>
+            {user && (
+              <Tooltip label={user.name} position="right">
+                <Avatar
+                  radius="xl"
+                  size={34}
+                  style={{
+                    background: 'linear-gradient(135deg, var(--brand) 0%, color-mix(in srgb, var(--brand) 60%, #000) 100%)',
+                    color: '#fff',
+                    fontWeight: 700,
+                    fontSize: 12,
+                    marginBottom: 4,
+                  }}
+                >
+                  {user.name?.charAt(0).toUpperCase()}
+                </Avatar>
+              </Tooltip>
+            )}
             <Tooltip label="Cerrar sesión" position="right">
               <UnstyledButton
                 className="nav-rail-item"

@@ -2,6 +2,7 @@ import { Badge, Card, Group, Stack, Text, ThemeIcon } from '@mantine/core';
 import { Activity, CheckCircle2, Clock, XCircle, Zap } from 'lucide-react';
 import type { DashboardExecution } from '../../services/types/dashboard.types';
 import SectionHeader from '../../components/ui/SectionHeader';
+import EmptyState from '../../components/ui/EmptyState';
 
 interface RecentActivityProps {
   executions: DashboardExecution[];
@@ -39,9 +40,11 @@ const RecentActivity = ({ executions }: RecentActivityProps) => {
           icon={<Activity size={18} />}
         />
         {items.length === 0 ? (
-          <Text size="sm" c="dimmed" ta="center" py="lg">
-            Aún no hay ejecuciones registradas
-          </Text>
+          <EmptyState
+            icon={<Activity size={22} />}
+            title="Sin ejecuciones todavía"
+            description="Las optimizaciones que ejecutes aparecerán aquí con su estado y fitness."
+          />
         ) : (
           <Stack gap={4}>
             {items.map((execution) => {

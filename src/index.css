@@ -26,7 +26,7 @@
   --mantine-color-default: #14120e;
   --mantine-color-default-hover: #1d1a15;
   --mantine-color-default-color: #f2efe8;
-  --mantine-color-default-border: rgba(242, 239, 232, 0.08);
+  --mantine-color-default-border: rgba(242, 239, 232, 0.065);
   --mantine-color-text: #f2efe8;
   --mantine-color-dimmed: #9d968a;
   --mantine-color-placeholder: #655f55;
@@ -48,10 +48,11 @@
 
 /* Tema claro: papel cálido, bordes ultra sutiles */
 [data-mantine-color-scheme='light'] {
-  --mantine-color-body: #f4f3f0;
+  --mantine-color-body: #f3f2ee;
   --mantine-color-default: #ffffff;
-  --mantine-color-default-hover: #f0eee9;
-  --mantine-color-default-border: #eae8e2;
+  --mantine-color-default-hover: #f1efe9;
+  /* Hairline casi invisible: la profundidad la dan las sombras, no el borde */
+  --mantine-color-default-border: rgba(28, 25, 23, 0.07);
   --mantine-color-text: #1b1917;
   --mantine-color-dimmed: #6f6a61;
   --mantine-color-placeholder: #a8a294;
@@ -74,55 +75,63 @@ body::before {
   pointer-events: none;
   z-index: -2;
   background:
-    radial-gradient(64rem 36rem at 50% -22%, rgba(52, 211, 153, 0.07), transparent 62%),
-    radial-gradient(50rem 32rem at 96% 4%, rgba(255, 255, 255, 0.045), transparent 62%),
-    radial-gradient(46rem 32rem at -18% 108%, rgba(52, 211, 153, 0.05), transparent 60%),
-    radial-gradient(38rem 24rem at 55% 45%, rgba(255, 255, 255, 0.012), transparent 65%);
+    radial-gradient(70rem 40rem at 50% -24%, rgba(52, 211, 153, 0.11), transparent 60%),
+    radial-gradient(56rem 36rem at 96% 2%, rgba(251, 191, 36, 0.05), transparent 62%),
+    radial-gradient(52rem 36rem at -18% 108%, rgba(52, 211, 153, 0.09), transparent 60%),
+    radial-gradient(44rem 28rem at 60% 50%, rgba(110, 231, 183, 0.035), transparent 65%),
+    radial-gradient(30rem 20rem at 8% 30%, rgba(255, 255, 255, 0.03), transparent 65%);
+  animation: aurora-drift 26s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(2%, -1.5%, 0) scale(1.04); }
+  100% { transform: translate3d(-1.5%, 1%, 0) scale(1.02); }
 }
 
 [data-mantine-color-scheme='light'] body::before {
   background:
-    radial-gradient(64rem 36rem at 50% -22%, rgba(5, 150, 105, 0.05), transparent 62%),
-    radial-gradient(50rem 32rem at 96% 4%, rgba(0, 0, 0, 0.028), transparent 62%),
-    radial-gradient(46rem 32rem at -18% 108%, rgba(5, 150, 105, 0.04), transparent 60%),
-    radial-gradient(38rem 24rem at 55% 45%, rgba(0, 0, 0, 0.01), transparent 65%);
+    radial-gradient(70rem 40rem at 50% -24%, rgba(5, 150, 105, 0.09), transparent 60%),
+    radial-gradient(56rem 36rem at 96% 2%, rgba(217, 119, 6, 0.05), transparent 62%),
+    radial-gradient(52rem 36rem at -18% 108%, rgba(5, 150, 105, 0.07), transparent 60%),
+    radial-gradient(44rem 28rem at 60% 50%, rgba(16, 185, 129, 0.04), transparent 65%);
 }
 
 /* Variantes de glow por página (el atributo data-page lo fija el layout) */
 body[data-page='dashboard']::before {
   background:
-    radial-gradient(58rem 34rem at 80% -18%, rgba(52, 211, 153, 0.09), transparent 60%),
-    radial-gradient(48rem 32rem at -12% 100%, rgba(255, 255, 255, 0.045), transparent 62%),
-    radial-gradient(38rem 24rem at 55% 45%, rgba(255, 255, 255, 0.012), transparent 65%);
+    radial-gradient(60rem 36rem at 82% -18%, rgba(52, 211, 153, 0.13), transparent 60%),
+    radial-gradient(52rem 34rem at -12% 100%, rgba(251, 191, 36, 0.06), transparent 62%),
+    radial-gradient(40rem 26rem at 55% 45%, rgba(110, 231, 183, 0.04), transparent 65%);
 }
 
 body[data-page='optimization']::before,
 body[data-page='retrain']::before {
   background:
-    radial-gradient(58rem 34rem at 16% -18%, rgba(52, 211, 153, 0.085), transparent 60%),
-    radial-gradient(50rem 32rem at 106% 20%, rgba(255, 255, 255, 0.04), transparent 62%),
-    radial-gradient(38rem 24rem at 55% 45%, rgba(255, 255, 255, 0.012), transparent 65%);
+    radial-gradient(60rem 36rem at 14% -18%, rgba(52, 211, 153, 0.12), transparent 60%),
+    radial-gradient(54rem 34rem at 106% 20%, rgba(251, 191, 36, 0.055), transparent 62%),
+    radial-gradient(40rem 26rem at 55% 45%, rgba(110, 231, 183, 0.04), transparent 65%);
 }
 
 body[data-page='results']::before {
   background:
-    radial-gradient(62rem 36rem at 50% -22%, rgba(52, 211, 153, 0.1), transparent 60%),
-    radial-gradient(46rem 30rem at -14% 100%, rgba(255, 255, 255, 0.045), transparent 62%),
-    radial-gradient(38rem 24rem at 55% 45%, rgba(255, 255, 255, 0.012), transparent 65%);
+    radial-gradient(64rem 38rem at 50% -22%, rgba(52, 211, 153, 0.14), transparent 60%),
+    radial-gradient(50rem 32rem at -14% 100%, rgba(251, 191, 36, 0.06), transparent 62%),
+    radial-gradient(40rem 26rem at 55% 45%, rgba(110, 231, 183, 0.04), transparent 65%);
 }
 
 body[data-page='data-management']::before {
   background:
-    radial-gradient(54rem 32rem at 86% -15%, rgba(52, 211, 153, 0.08), transparent 60%),
-    radial-gradient(52rem 32rem at 8% 106%, rgba(255, 255, 255, 0.04), transparent 60%),
-    radial-gradient(38rem 24rem at 55% 45%, rgba(255, 255, 255, 0.012), transparent 65%);
+    radial-gradient(56rem 34rem at 86% -15%, rgba(52, 211, 153, 0.11), transparent 60%),
+    radial-gradient(54rem 34rem at 8% 106%, rgba(251, 191, 36, 0.05), transparent 60%),
+    radial-gradient(40rem 26rem at 55% 45%, rgba(110, 231, 183, 0.04), transparent 65%);
 }
 
 [data-mantine-color-scheme='light'] body[data-page]::before {
   background:
-    radial-gradient(58rem 34rem at 60% -20%, rgba(5, 150, 105, 0.055), transparent 60%),
-    radial-gradient(48rem 32rem at 10% 100%, rgba(0, 0, 0, 0.022), transparent 62%),
-    radial-gradient(38rem 24rem at 55% 45%, rgba(0, 0, 0, 0.01), transparent 65%);
+    radial-gradient(60rem 36rem at 60% -20%, rgba(5, 150, 105, 0.1), transparent 60%),
+    radial-gradient(52rem 34rem at 10% 100%, rgba(217, 119, 6, 0.05), transparent 62%),
+    radial-gradient(40rem 26rem at 55% 45%, rgba(16, 185, 129, 0.045), transparent 65%);
 }
 
 /* Capa 2: grilla técnica fina, enmascarada hacia arriba */
@@ -195,6 +204,11 @@ body::after {
 
 [data-mantine-color-scheme='dark'] .mantine-Card-root {
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.018), transparent 42%);
+}
+
+/* Cards: radio generoso y sheen; profundidad por esquema */
+.mantine-Card-root {
+  border-radius: 16px;
 }
 
 .mantine-Card-root:hover {
@@ -378,6 +392,67 @@ body::after {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   border: 1px solid var(--mantine-color-default-border);
+}
+
+/* ------------------------------------------------------------------ */
+/* Layout: separadores con hairline degradado + entrada de página       */
+/* ------------------------------------------------------------------ */
+.app-header {
+  position: relative;
+}
+
+.app-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--mantine-color-default-border) 70%, transparent) 14%,
+    color-mix(in srgb, var(--mantine-color-default-border) 70%, transparent) 86%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.app-navbar {
+  position: relative;
+}
+
+.app-navbar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--mantine-color-default-border) 70%, transparent) 14%,
+    color-mix(in srgb, var(--mantine-color-default-border) 70%, transparent) 86%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* Entrada suave de cada página */
+.mantine-AppShell-main > * {
+  animation: page-enter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -602,4 +677,148 @@ body::after {
 
 .activity-row:hover {
   background-color: var(--mantine-color-default-hover);
+}
+
+/* ------------------------------------------------------------------ */
+/* Componentes custom                                                   */
+/* ------------------------------------------------------------------ */
+/* SectionCard: hairline esmeralda en el borde superior */
+.section-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.section-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 28px;
+  right: 28px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--brand-border) 55%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* Card de perfil en el navbar */
+.profile-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--mantine-color-default-border);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mantine-color-default-hover) 55%, transparent),
+    transparent 65%
+  );
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+  cursor: pointer;
+}
+
+.profile-card:hover {
+  border-color: color-mix(in srgb, var(--brand-border) 45%, var(--mantine-color-default-border));
+  transform: translateY(-1px);
+}
+
+.profile-avatar {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.profile-avatar::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brand);
+  border: 2px solid var(--mantine-color-default);
+}
+
+/* Empty state: icono en círculo dashed + texto */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 16px;
+  text-align: center;
+}
+
+.empty-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--mantine-color-default-border);
+  color: var(--mantine-color-dimmed);
+}
+
+/* PillToggle: indicador deslizante (motion layoutId) */
+.pill-toggle-track {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background-color: color-mix(in srgb, var(--mantine-color-default-hover) 80%, transparent);
+  border: 1px solid var(--mantine-color-default-border);
+}
+
+.pill-toggle-option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 20px;
+  border-radius: 10px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--mantine-color-dimmed);
+  white-space: nowrap;
+  transition: color 180ms ease;
+}
+
+.pill-toggle-option[data-active='true'] {
+  color: var(--mantine-color-body);
+}
+
+.pill-toggle-indicator {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: var(--mantine-color-text);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+[data-mantine-color-scheme='light'] .pill-toggle-indicator {
+  box-shadow:
+    0 1px 3px rgba(24, 22, 18, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.pill-toggle-option > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pill-toggle-option:disabled {
+  cursor: not-allowed;
 }

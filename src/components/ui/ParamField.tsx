@@ -11,7 +11,7 @@ interface SectionCardProps {
 }
 
 export const SectionCard = ({ title, description, icon, children }: SectionCardProps) => (
-  <Card withBorder padding="lg" radius="lg">
+  <Card withBorder padding="lg" radius="lg" className="section-card">
     <Stack gap="lg">
       <SectionHeader title={title} description={description} icon={icon} />
       {children}
