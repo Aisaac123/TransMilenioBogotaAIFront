@@ -10,7 +10,8 @@ interface RouteMapProps {
   zoom?: number;
 }
 
-const GRAY_SHADES = ['#fafafa', '#d4d4d8', '#a1a1aa', '#71717a', '#52525b', '#3f3f46', '#27272a'];
+const ROUTE_SHADES_DARK = ['#34d399', '#6ee7b7', '#10b981', '#a7f3d0', '#059669', '#d1fae5', '#047857'];
+const ROUTE_SHADES_LIGHT = ['#047857', '#059669', '#065f46', '#10b981', '#34d399', '#6ee7b7', '#a7f3d0'];
 const DASH_PATTERNS = ['solid', 'dot', 'dash'] as const;
 
 const RouteMap = ({ routes, center = [4.71, -74.07], zoom = 12 }: RouteMapProps) => {
@@ -27,7 +28,8 @@ const RouteMap = ({ routes, center = [4.71, -74.07], zoom = 12 }: RouteMapProps)
       <TileLayer {...({ attribution, url: tileUrl } as TileLayerProps)} />
       {routes.map((route, index) => {
         const positions = route.stops.map((stop) => [stop.lat, stop.lng] as [number, number]);
-        const color = isDark ? GRAY_SHADES[index % GRAY_SHADES.length] : GRAY_SHADES[(GRAY_SHADES.length - 1 - index) % GRAY_SHADES.length];
+        const shades = isDark ? ROUTE_SHADES_DARK : ROUTE_SHADES_LIGHT;
+        const color = shades[index % shades.length];
         const dashArray = DASH_PATTERNS[index % DASH_PATTERNS.length];
         const dashStyle = dashArray === 'dot' ? '2 6' : dashArray === 'dash' ? '8 6' : undefined;
 
