@@ -836,6 +836,11 @@ body::after {
   font-weight: 600;
 }
 
+/* Separadores internos del dropdown (grupos/empty) */
+[data-mantine-color-scheme] .mantine-Combobox-group {
+  border-color: var(--mantine-color-default-border);
+}
+
 .mantine-Progress-root {
   background-color: var(--mantine-color-default-hover);
 }
