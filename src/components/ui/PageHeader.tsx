@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Stack, Text, Title } from '@mantine/core';
+import { Group, Stack, Text, Title } from '@mantine/core';
 
 interface PageHeaderProps {
   title: string;
@@ -8,21 +8,30 @@ interface PageHeaderProps {
 }
 
 const PageHeader = ({ title, description, actions }: PageHeaderProps) => (
-  <Stack gap={4}>
-    <Title
-      order={2}
-      ff="Space Grotesk, Inter, sans-serif"
-      style={{ letterSpacing: '-0.02em' }}
-    >
-      {title}
-    </Title>
-    {description && (
-      <Text c="dimmed" size="sm">
-        {description}
-      </Text>
-    )}
+  <Group
+    justify="space-between"
+    align="flex-end"
+    wrap="wrap"
+    gap="md"
+    pb="md"
+    style={{ borderBottom: '1px solid var(--mantine-color-default-border)' }}
+  >
+    <Stack gap={4}>
+      <Title
+        order={2}
+        ff="Space Grotesk, Inter, sans-serif"
+        style={{ letterSpacing: '-0.02em' }}
+      >
+        {title}
+      </Title>
+      {description && (
+        <Text c="dimmed" size="sm">
+          {description}
+        </Text>
+      )}
+    </Stack>
     {actions}
-  </Stack>
+  </Group>
 );
 
 export default PageHeader;

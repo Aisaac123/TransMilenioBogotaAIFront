@@ -13,6 +13,7 @@ import {
   Pencil,
   Route,
   Sun,
+  SunMoon,
   User,
 } from 'lucide-react';
 import { NavLink as RouterNavLink, Outlet, useLocation } from 'react-router-dom';
@@ -21,7 +22,6 @@ import EditProfile from '../../auth/components/EditProfile';
 import { useState } from 'react';
 
 const navItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/data-management', label: 'Gestión de Datos', icon: Database },
   { to: '/optimization', label: 'Motor de Optimización', icon: Settings },
   { to: '/retrain', label: 'Reentrenar', icon: RefreshCw },
@@ -48,8 +48,28 @@ const ThemeToggle = () => {
   return (
     <Menu shadow="md" width={180} position="bottom-end">
       <Menu.Target>
-        <UnstyledButton aria-label="Cambiar tema">
-          {isDark ? <Moon size={20} /> : <Sun size={20} />}
+        <UnstyledButton
+          aria-label="Cambiar tema"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 36,
+            height: 36,
+            borderRadius: 'var(--mantine-radius-md)',
+            color: 'var(--mantine-color-dimmed)',
+            transition: 'background-color 120ms ease, color 120ms ease',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = 'var(--mantine-color-default-hover)';
+            e.currentTarget.style.color = 'var(--mantine-color-text)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = 'transparent';
+            e.currentTarget.style.color = 'var(--mantine-color-dimmed)';
+          }}
+        >
+          {isDark ? <Moon size={18} /> : <Sun size={18} />}
         </UnstyledButton>
       </Menu.Target>
       <Menu.Dropdown>
@@ -67,10 +87,6 @@ const ThemeToggle = () => {
   );
 };
 
-const SunMoon = (props: { size?: number }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width={props.size ?? 24} height={props.size ?? 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/><path d="M12 7v5l3 3"/></svg>
-);
-
 const UserMenu = () => {
   const { user, logout } = useAuth();
   const [editOpen, setEditOpen] = useState(false);
@@ -81,9 +97,15 @@ const UserMenu = () => {
     <>
       <Menu shadow="md" width={220} position="bottom-end">
         <Menu.Target>
-          <UnstyledButton>
-            <Group gap="sm">
-              <Avatar color="gray" radius="xl" size="md">
+          <UnstyledButton
+            style={{
+              borderRadius: 'var(--mantine-radius-md)',
+              padding: '4px 8px',
+              transition: 'background-color 120ms ease',
+            }}
+          >
+            <Group gap="sm" wrap="nowrap">
+              <Avatar variant="light" radius="xl" size="md">
                 <User size={16} />
               </Avatar>
               <Text size="sm" visibleFrom="sm" fw={500}>
@@ -109,6 +131,22 @@ const UserMenu = () => {
   );
 };
 
+const NavbarBrand = () => (
+  <Group gap="sm" px="sm" py="sm" wrap="nowrap">
+    <ThemeIcon variant="light" radius="md" size="lg">
+      <Route size={18} />
+    </ThemeIcon>
+    <div>
+      <Text fw={800} size="md" ff="Space Grotesk, Inter, sans-serif" style={{ letterSpacing: '-0.02em', lineHeight: 1.1 }}>
+        TransMind
+      </Text>
+      <Text size="xs" c="dimmed" fw={500}>
+        DSS · Bogotá
+      </Text>
+    </div>
+  </Group>
+);
+
 const AppLayout = () => {
   const [opened, { toggle, close }] = useDisclosure();
   const location = useLocation();
@@ -124,20 +162,21 @@ const AppLayout = () => {
         style={{
           backdropFilter: 'blur(14px)',
           WebkitBackdropFilter: 'blur(14px)',
-          backgroundColor: 'color-mix(in srgb, var(--mantine-color-body) 72%, transparent)',
+          backgroundColor: 'color-mix(in srgb, var(--mantine-color-body) 70%, transparent)',
           borderBottom: '1px solid var(--mantine-color-default-border)',
         }}
       >
         <Group h="100%" px="md" justify="space-between">
           <Group gap="sm">
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
-            <ThemeIcon variant="light" radius="md" size="lg">
-              <Route size={18} />
-            </ThemeIcon>
-            <Text fw={800} size="lg" ff="Space Grotesk, Inter, sans-serif" style={{ letterSpacing: '-0.02em' }}>
-              TransMind
-            </Text>
-            <Text c="dimmed" size="sm" visibleFrom="sm" fw={500}>
+            <Text
+              size="sm"
+              c="dimmed"
+              fw={600}
+              tt="uppercase"
+              visibleFrom="sm"
+              style={{ letterSpacing: '0.08em' }}
+            >
               {pageTitle}
             </Text>
           </Group>
@@ -149,7 +188,30 @@ const AppLayout = () => {
       </AppShell.Header>
 
       <AppShell.Navbar p="xs">
-        <ScrollArea h="100%">
+        <NavbarBrand />
+        <ScrollArea h="100%" offsetScrollbars>
+          <NavLink
+            component={RouterNavLink}
+            to="/dashboard"
+            label="Vista general"
+            description="Resumen del sistema"
+            leftSection={<LayoutDashboard size={18} />}
+            active={location.pathname === '/dashboard'}
+            onClick={close}
+            mb={4}
+          />
+          <Text
+            size="xs"
+            c="dimmed"
+            tt="uppercase"
+            fw={700}
+            px="sm"
+            pt="md"
+            pb={4}
+            style={{ letterSpacing: '0.08em' }}
+          >
+            Navegación
+          </Text>
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -161,7 +223,6 @@ const AppLayout = () => {
               onClick={close}
               variant="subtle"
               mod={{ active: location.pathname === item.to }}
-              styles={location.pathname === item.to ? { section: { color: 'var(--mantine-color-text)' } } : undefined}
             />
           ))}
           <Center mt="lg" visibleFrom="sm">

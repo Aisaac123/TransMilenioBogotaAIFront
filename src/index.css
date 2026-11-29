@@ -16,17 +16,19 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Tema oscuro: superficies profundas, bordes hairline, acentos finos  */
+/* Fondo ambiental: escena monocromática en capas                      */
+/*  ::before → brillos radiales + viñeta                                */
+/*  ::after  → grilla fina + grano, enmascarada hacia la parte superior */
 /* ------------------------------------------------------------------ */
 [data-mantine-color-scheme='dark'] {
-  --mantine-color-body: #09090b;
-  --mantine-color-default: #101013;
-  --mantine-color-default-hover: #17171b;
+  --mantine-color-body: #08080a;
+  --mantine-color-default: #101014;
+  --mantine-color-default-hover: #17171c;
   --mantine-color-default-color: #f4f4f5;
-  --mantine-color-default-border: rgba(255, 255, 255, 0.07);
+  --mantine-color-default-border: rgba(255, 255, 255, 0.08);
   --mantine-color-text: #f4f4f5;
-  --mantine-color-dimmed: #8b8b93;
-  --mantine-color-placeholder: #5f5f66;
+  --mantine-color-dimmed: #8b8b96;
+  --mantine-color-placeholder: #5f5f6a;
   --mantine-color-anchor: #fafafa;
   --mantine-color-anchor-hover: #ffffff;
   --mantine-color-error: #f87171;
@@ -39,28 +41,51 @@
 
 /* Tema claro: neutros cálidos, no grises azulados */
 [data-mantine-color-scheme='light'] {
-  --mantine-color-body: #fafafa;
+  --mantine-color-body: #f6f6f7;
   --mantine-color-default: #ffffff;
-  --mantine-color-default-hover: #f4f4f5;
+  --mantine-color-default-hover: #f0f0f2;
   --mantine-color-default-border: #e4e4e7;
 }
 
-/* Backdrop ambiental sutil: dos brillos radiales muy tenues */
+/* Capa 1: brillos radiales amplios y tenues */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: -1;
+  z-index: -2;
   background:
-    radial-gradient(60rem 30rem at 85% -10%, rgba(255, 255, 255, 0.04), transparent 60%),
-    radial-gradient(50rem 28rem at -10% 110%, rgba(255, 255, 255, 0.03), transparent 60%);
+    radial-gradient(55rem 30rem at 88% -12%, rgba(255, 255, 255, 0.055), transparent 62%),
+    radial-gradient(48rem 30rem at -12% 108%, rgba(255, 255, 255, 0.04), transparent 60%),
+    radial-gradient(36rem 22rem at 55% 45%, rgba(255, 255, 255, 0.018), transparent 65%);
 }
 
 [data-mantine-color-scheme='light'] body::before {
   background:
-    radial-gradient(60rem 30rem at 85% -10%, rgba(0, 0, 0, 0.03), transparent 60%),
-    radial-gradient(50rem 28rem at -10% 110%, rgba(0, 0, 0, 0.02), transparent 60%);
+    radial-gradient(55rem 30rem at 88% -12%, rgba(0, 0, 0, 0.045), transparent 62%),
+    radial-gradient(48rem 30rem at -12% 108%, rgba(0, 0, 0, 0.035), transparent 60%),
+    radial-gradient(36rem 22rem at 55% 45%, rgba(0, 0, 0, 0.015), transparent 65%);
+}
+
+/* Capa 2: grilla técnica fina + viñeta, concentrada arriba */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 54px 54px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 55% at 50% -5%, black 25%, transparent 78%);
+  mask-image: radial-gradient(ellipse 90% 55% at 50% -5%, black 25%, transparent 78%);
+}
+
+[data-mantine-color-scheme='light'] body::after {
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
 }
 
 /* Scrollbars finas y discretas */
