@@ -92,7 +92,7 @@ const BrandPanel = () => (
       position: 'relative',
       overflow: 'hidden',
       background:
-        'radial-gradient(46rem 32rem at 16% -10%, rgba(255,190,150,0.09), transparent 62%), radial-gradient(36rem 26rem at 96% 108%, rgba(255,255,255,0.05), transparent 60%), linear-gradient(168deg, #1a1712 0%, #0a0908 72%)',
+        'radial-gradient(46rem 32rem at 16% -10%, rgba(52,211,153,0.13), transparent 62%), radial-gradient(36rem 26rem at 96% 108%, rgba(110,231,183,0.07), transparent 60%), linear-gradient(168deg, #101d18 0%, #0a120f 72%)',
       borderRight: '1px solid var(--mantine-color-default-border)',
     }}
   >
@@ -165,7 +165,7 @@ const BrandPanel = () => (
             className="auth-feature-tile"
           >
             <Group gap={8} wrap="nowrap" mb={4}>
-              <ThemeIcon variant="default" radius="sm" size="sm" c="gray.3">
+              <ThemeIcon variant="default" radius="sm" size="sm" c="#6ee7b7" style={{ backgroundColor: 'rgba(52,211,153,0.1)' }}>
                 {f.icon}
               </ThemeIcon>
               <Text size="sm" fw={600} c="white">
