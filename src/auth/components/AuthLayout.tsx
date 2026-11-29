@@ -17,24 +17,30 @@ const features = [
   { icon: <TrendingUp size={16} />, label: 'KPIs en vivo', detail: 'Cobertura y equidad' },
 ];
 
+const stats = [
+  { value: '14', label: 'criterios de fitness' },
+  { value: 'GTFS', label: 'datos reales Bogotá' },
+  { value: 'GA', label: 'algoritmo genético' },
+];
+
 /** Decoración: trazado de ruta estilo mapa, puramente estética */
 const RouteDecoration = () => (
   <svg
     aria-hidden
-    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.5 }}
+    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.55 }}
     viewBox="0 0 600 800"
     preserveAspectRatio="xMidYMid slice"
     fill="none"
   >
     <path
       d="M-40 620 C 120 560, 180 700, 320 640 S 520 480, 660 420"
-      stroke="rgba(255,255,255,0.10)"
+      stroke="rgba(255,255,255,0.09)"
       strokeWidth="1.5"
       strokeDasharray="4 6"
     />
     <path
       d="M-40 180 C 140 240, 260 120, 420 190 S 580 320, 660 280"
-      stroke="rgba(255,255,255,0.07)"
+      stroke="rgba(255,255,255,0.06)"
       strokeWidth="1.5"
       strokeDasharray="4 6"
     />
@@ -43,19 +49,42 @@ const RouteDecoration = () => (
       [140, 240], [420, 190], [580, 320],
     ].map(([cx, cy], i) => (
       <g key={i}>
-        <circle cx={cx} cy={cy} r="5" fill="#0a0a0d" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
+        <circle cx={cx} cy={cy} r="5" fill="#0c0b09" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
         <circle cx={cx} cy={cy} r="1.5" fill="rgba(255,255,255,0.6)" />
       </g>
     ))}
   </svg>
 );
 
+/** Watermark tipográfico gigante, estilo editorial */
+const Watermark = () => (
+  <div
+    aria-hidden
+    style={{
+      position: 'absolute',
+      right: -30,
+      bottom: -60,
+      fontFamily: "'Space Grotesk', sans-serif",
+      fontWeight: 700,
+      fontSize: 'clamp(6rem, 14vw, 11rem)',
+      letterSpacing: '-0.04em',
+      lineHeight: 1,
+      color: 'rgba(255,255,255,0.035)',
+      userSelect: 'none',
+      pointerEvents: 'none',
+      whiteSpace: 'nowrap',
+    }}
+  >
+    DSS
+  </div>
+);
+
 const BrandPanel = () => (
   <Box
     visibleFrom="md"
-    w="46%"
+    w="48%"
     mih="100vh"
-    p="xl"
+    p="2.5rem"
     style={{
       display: 'flex',
       flexDirection: 'column',
@@ -63,7 +92,7 @@ const BrandPanel = () => (
       position: 'relative',
       overflow: 'hidden',
       background:
-        'radial-gradient(42rem 30rem at 18% -8%, rgba(255,255,255,0.10), transparent 62%), radial-gradient(34rem 24rem at 95% 108%, rgba(255,255,255,0.06), transparent 60%), linear-gradient(168deg, #141419 0%, #070709 70%)',
+        'radial-gradient(46rem 32rem at 16% -10%, rgba(255,190,150,0.09), transparent 62%), radial-gradient(36rem 26rem at 96% 108%, rgba(255,255,255,0.05), transparent 60%), linear-gradient(168deg, #1a1712 0%, #0a0908 72%)',
       borderRight: '1px solid var(--mantine-color-default-border)',
     }}
   >
@@ -74,16 +103,22 @@ const BrandPanel = () => (
         position: 'absolute',
         inset: 0,
         backgroundImage:
-          'linear-gradient(rgba(255,255,255,0.032) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.032) 1px, transparent 1px)',
+          'linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)',
         backgroundSize: '44px 44px',
         maskImage: 'radial-gradient(ellipse 95% 75% at 30% 18%, black 18%, transparent 75%)',
         WebkitMaskImage: 'radial-gradient(ellipse 95% 75% at 30% 18%, black 18%, transparent 75%)',
       }}
     />
     <RouteDecoration />
+    <Watermark />
 
     <Group gap="sm" style={{ position: 'relative' }}>
-      <ThemeIcon variant="light" radius="md" size="lg">
+      <ThemeIcon
+        variant="light"
+        radius="md"
+        size="lg"
+        style={{ backgroundColor: 'rgba(255,95,82,0.15)', color: '#ff8a80' }}
+      >
         <Route size={18} />
       </ThemeIcon>
       <Text fw={800} size="lg" ff="Space Grotesk, Inter, sans-serif" c="white">
@@ -91,14 +126,14 @@ const BrandPanel = () => (
       </Text>
     </Group>
 
-    <Stack gap="xl" maw={480} style={{ position: 'relative' }}>
+    <Stack gap="2.5rem" maw={500} style={{ position: 'relative' }}>
       <Stack gap="md">
         <Text
           size="xs"
           c="dimmed"
           fw={700}
           tt="uppercase"
-          style={{ letterSpacing: '0.16em' }}
+          style={{ letterSpacing: '0.18em' }}
         >
           Sistema de Soporte a Decisiones
         </Text>
@@ -106,11 +141,11 @@ const BrandPanel = () => (
           order={1}
           c="white"
           ff="Space Grotesk, Inter, sans-serif"
-          style={{ letterSpacing: '-0.03em', lineHeight: 1.08 }}
+          style={{ letterSpacing: '-0.035em', lineHeight: 1.06, fontSize: 'clamp(2.2rem, 4vw, 3.4rem)' }}
         >
           Ingeniería de rutas para el transporte público de Bogotá
         </Title>
-        <Text c="dimmed" size="lg" lh={1.65}>
+        <Text c="dimmed" size="lg" lh={1.7}>
           Optimiza la red de TransMilenio con algoritmos genéticos,
           análisis de demanda real y métricas de equidad y eficiencia.
         </Text>
@@ -143,6 +178,24 @@ const BrandPanel = () => (
           </Box>
         ))}
       </SimpleGrid>
+
+      <Group gap="xl" wrap="wrap">
+        {stats.map((s) => (
+          <Stack key={s.label} gap={0}>
+            <Text
+              fw={700}
+              ff="Space Grotesk, Inter, sans-serif"
+              c="white"
+              style={{ fontSize: '1.4rem', letterSpacing: '-0.02em', lineHeight: 1 }}
+            >
+              {s.value}
+            </Text>
+            <Text size="xs" c="dimmed">
+              {s.label}
+            </Text>
+          </Stack>
+        ))}
+      </Group>
     </Stack>
 
     <Text size="xs" c="dimmed" style={{ position: 'relative' }}>
@@ -170,16 +223,25 @@ export const AuthLayout = ({ title, subtitle, children, footer }: AuthLayoutProp
           }}
         />
         <Card
-          w={440}
+          w={450}
           maw="100%"
           shadow="xl"
-          padding="xl"
+          padding="2rem"
           radius="xl"
           withBorder
           style={{ position: 'relative' }}
         >
           <Stack gap="lg">
             <Stack gap={6} ta="center">
+              <ThemeIcon
+                size={44}
+                radius="xl"
+                variant="light"
+                mb={4}
+                style={{ backgroundColor: 'var(--brand-soft)', color: 'var(--brand)' }}
+              >
+                <Route size={20} />
+              </ThemeIcon>
               <Title
                 order={2}
                 ff="Space Grotesk, Inter, sans-serif"

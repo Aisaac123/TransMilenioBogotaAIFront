@@ -1,5 +1,5 @@
 import { useDashboardData } from '../../hooks/useDashboardData';
-import { Alert, Center, Loader, Stack, Text } from '@mantine/core';
+import { Alert, Center, Loader, SimpleGrid, Stack, Text } from '@mantine/core';
 import { Play, Settings, FileText } from 'lucide-react';
 import DashboardKPIs from './DashboardKPIs';
 import DashboardMap from './DashboardMap';
@@ -47,8 +47,10 @@ const Dashboard = () => {
 
       <DashboardKPIs kpis={data.kpis} />
       <DashboardMap executions={data.recent_executions} />
-      <SystemStatus status={data.system_status} />
-      <QuickActions actions={quickActions} />
+      <SimpleGrid cols={{ base: 1, lg: 2 }}>
+        <SystemStatus status={data.system_status} />
+        <QuickActions actions={quickActions} />
+      </SimpleGrid>
     </Stack>
   );
 };

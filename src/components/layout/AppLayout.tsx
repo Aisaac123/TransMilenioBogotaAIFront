@@ -1,4 +1,5 @@
-import { AppShell, Avatar, Burger, Center, Group, Menu, NavLink, ScrollArea, Text, ThemeIcon, UnstyledButton, useMantineColorScheme, useComputedColorScheme } from '@mantine/core';
+import { useEffect } from 'react';
+import { AppShell, Avatar, Box, Burger, Group, Menu, NavLink, ScrollArea, Text, ThemeIcon, UnstyledButton, useMantineColorScheme, useComputedColorScheme } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   LayoutDashboard,
@@ -40,13 +41,24 @@ const pageTitles: Record<string, string> = {
   '/reports': 'Informes',
 };
 
+/** Fija data-page en <body> para que el fondo ambiental varíe por ruta. */
+const usePageBackdrop = (pathname: string) => {
+  useEffect(() => {
+    const page = pathname.split('/')[1] || 'dashboard';
+    document.body.dataset.page = page;
+    return () => {
+      delete document.body.dataset.page;
+    };
+  }, [pathname]);
+};
+
 const ThemeToggle = () => {
   const { setColorScheme } = useMantineColorScheme();
   const computed = useComputedColorScheme('light');
   const isDark = computed === 'dark';
 
   return (
-    <Menu shadow="md" width={180} position="bottom-end">
+    <Menu shadow="md" width={180} position="right-start">
       <Menu.Target>
         <UnstyledButton
           aria-label="Cambiar tema"
@@ -54,11 +66,12 @@ const ThemeToggle = () => {
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: 36,
-            height: 36,
+            width: 34,
+            height: 34,
             borderRadius: 'var(--mantine-radius-md)',
             color: 'var(--mantine-color-dimmed)',
-            transition: 'background-color 120ms ease, color 120ms ease',
+            border: '1px solid var(--mantine-color-default-border)',
+            transition: 'background-color 120ms ease, color 120ms ease, border-color 120ms ease',
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.backgroundColor = 'var(--mantine-color-default-hover)';
@@ -69,7 +82,7 @@ const ThemeToggle = () => {
             e.currentTarget.style.color = 'var(--mantine-color-dimmed)';
           }}
         >
-          {isDark ? <Moon size={18} /> : <Sun size={18} />}
+          {isDark ? <Moon size={16} /> : <Sun size={16} />}
         </UnstyledButton>
       </Menu.Target>
       <Menu.Dropdown>
@@ -95,22 +108,43 @@ const UserMenu = () => {
 
   return (
     <>
-      <Menu shadow="md" width={220} position="bottom-end">
+      <Menu shadow="md" width={220} position="top-start">
         <Menu.Target>
           <UnstyledButton
+            w="100%"
+            p={8}
             style={{
-              borderRadius: 'var(--mantine-radius-md)',
-              padding: '4px 8px',
-              transition: 'background-color 120ms ease',
+              borderRadius: 'var(--mantine-radius-lg)',
+              border: '1px solid var(--mantine-color-default-border)',
+              transition: 'background-color 120ms ease, border-color 120ms ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--mantine-color-default-hover)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'transparent';
             }}
           >
             <Group gap="sm" wrap="nowrap">
-              <Avatar variant="light" radius="xl" size="md">
-                <User size={16} />
+              <Avatar
+                variant="light"
+                radius="xl"
+                size="sm"
+                style={{
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--brand)',
+                }}
+              >
+                <User size={14} />
               </Avatar>
-              <Text size="sm" visibleFrom="sm" fw={500}>
-                {user.name}
-              </Text>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <Text size="sm" fw={600} truncate>
+                  {user.name}
+                </Text>
+                <Text size="xs" c="dimmed" truncate>
+                  {user.username}
+                </Text>
+              </div>
             </Group>
           </UnstyledButton>
         </Menu.Target>
@@ -133,40 +167,55 @@ const UserMenu = () => {
 
 const NavbarBrand = () => (
   <Group gap="sm" px="sm" py="sm" wrap="nowrap">
-    <ThemeIcon variant="light" radius="md" size="lg">
+    <ThemeIcon
+      variant="light"
+      radius="md"
+      size="lg"
+      style={{
+        backgroundColor: 'var(--brand-soft)',
+        color: 'var(--brand)',
+      }}
+    >
       <Route size={18} />
     </ThemeIcon>
     <div>
       <Text fw={800} size="md" ff="Space Grotesk, Inter, sans-serif" style={{ letterSpacing: '-0.02em', lineHeight: 1.1 }}>
         TransMind
       </Text>
-      <Text size="xs" c="dimmed" fw={500}>
+      <Text size="xs" c="dimmed" fw={500} tt="uppercase" style={{ letterSpacing: '0.1em' }}>
         DSS · Bogotá
       </Text>
     </div>
   </Group>
 );
 
+const navIcon = (Icon: typeof Database) => (
+  <span className="navlink-icon">
+    <Icon size={16} />
+  </span>
+);
+
 const AppLayout = () => {
   const [opened, { toggle, close }] = useDisclosure();
   const location = useLocation();
   const pageTitle = pageTitles[location.pathname] ?? 'TransMind DSS';
+  usePageBackdrop(location.pathname);
 
   return (
     <AppShell
       header={{ height: 60 }}
-      navbar={{ width: 260, breakpoint: 'sm', collapsed: { mobile: !opened } }}
-      padding="md"
+      navbar={{ width: 264, breakpoint: 'sm', collapsed: { mobile: !opened } }}
+      padding="lg"
     >
       <AppShell.Header
         style={{
-          backdropFilter: 'blur(14px)',
-          WebkitBackdropFilter: 'blur(14px)',
-          backgroundColor: 'color-mix(in srgb, var(--mantine-color-body) 70%, transparent)',
+          backdropFilter: 'blur(16px) saturate(1.2)',
+          WebkitBackdropFilter: 'blur(16px) saturate(1.2)',
+          backgroundColor: 'color-mix(in srgb, var(--mantine-color-body) 72%, transparent)',
           borderBottom: '1px solid var(--mantine-color-default-border)',
         }}
       >
-        <Group h="100%" px="md" justify="space-between">
+        <Group h="100%" px="lg" justify="space-between">
           <Group gap="sm">
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
             <Text
@@ -175,33 +224,35 @@ const AppLayout = () => {
               fw={600}
               tt="uppercase"
               visibleFrom="sm"
-              style={{ letterSpacing: '0.08em' }}
+              style={{ letterSpacing: '0.1em' }}
             >
               {pageTitle}
             </Text>
           </Group>
           <Group gap="sm">
-            <ThemeToggle />
-            <UserMenu />
+            <Box visibleFrom="sm">
+              <ThemeToggle />
+            </Box>
           </Group>
         </Group>
       </AppShell.Header>
 
       <AppShell.Navbar
-        p="xs"
+        p="sm"
         style={{
           backgroundColor: 'var(--mantine-color-default)',
           borderRight: '1px solid var(--mantine-color-default-border)',
+          display: 'flex',
+          flexDirection: 'column',
         }}
       >
         <NavbarBrand />
-        <ScrollArea h="100%" offsetScrollbars>
+        <ScrollArea style={{ flex: 1 }} offsetScrollbars>
           <NavLink
             component={RouterNavLink}
             to="/dashboard"
             label="Vista general"
-            description="Resumen del sistema"
-            leftSection={<LayoutDashboard size={18} />}
+            leftSection={navIcon(LayoutDashboard)}
             active={location.pathname === '/dashboard'}
             onClick={close}
             mb={4}
@@ -212,9 +263,9 @@ const AppLayout = () => {
             tt="uppercase"
             fw={700}
             px="sm"
-            pt="md"
-            pb={4}
-            style={{ letterSpacing: '0.08em' }}
+            pt="lg"
+            pb={6}
+            style={{ letterSpacing: '0.1em' }}
           >
             Navegación
           </Text>
@@ -224,19 +275,25 @@ const AppLayout = () => {
               component={RouterNavLink}
               to={item.to}
               label={item.label}
-              leftSection={<item.icon size={18} />}
+              leftSection={navIcon(item.icon)}
               active={location.pathname === item.to}
               onClick={close}
               variant="subtle"
               mod={{ active: location.pathname === item.to }}
+              mb={2}
             />
           ))}
-          <Center mt="lg" visibleFrom="sm">
-            <Text size="xs" c="dimmed" ta="center" maw={180}>
-              Sistema de Soporte a Decisiones
-            </Text>
-          </Center>
         </ScrollArea>
+        <div style={{ paddingTop: 'var(--mantine-spacing-sm)' }}>
+          <Group gap="xs" wrap="nowrap" align="center">
+            <Box hiddenFrom="sm">
+              <ThemeToggle />
+            </Box>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <UserMenu />
+            </div>
+          </Group>
+        </div>
       </AppShell.Navbar>
 
       <AppShell.Main>

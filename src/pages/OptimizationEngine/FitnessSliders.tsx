@@ -1,4 +1,4 @@
-import { Alert, Stack } from '@mantine/core';
+import { Alert, SimpleGrid, Stack } from '@mantine/core';
 import { Scale } from 'lucide-react';
 import type { FitnessWeights } from '../../services/types/optimization.types';
 import { SectionCard, SliderField } from '../../components/ui/ParamField';
@@ -41,16 +41,18 @@ const FitnessSliders = ({ weights, onChange, disabled }: FitnessSlidersProps) =>
       icon={<Scale size={18} />}
     >
       <Stack gap="md">
-        {WEIGHT_FIELDS.map(({ key, label, tooltip }) => (
-          <SliderField
-            key={key}
-            label={label}
-            tooltip={tooltip}
-            value={weights[key] ?? 0}
-            onChange={(v) => handleChange(key, v)}
-            disabled={disabled}
-          />
-        ))}
+        <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="lg">
+          {WEIGHT_FIELDS.map(({ key, label, tooltip }) => (
+            <SliderField
+              key={key}
+              label={label}
+              tooltip={tooltip}
+              value={weights[key] ?? 0}
+              onChange={(v) => handleChange(key, v)}
+              disabled={disabled}
+            />
+          ))}
+        </SimpleGrid>
         <Alert color={isValid ? 'green' : 'red'} variant="light">
           Total: {(total * 100).toFixed(0)}% {isValid ? '✓ válido' : '✗ debe sumar 100%'}
         </Alert>

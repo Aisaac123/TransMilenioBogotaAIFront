@@ -1,8 +1,7 @@
 import { useNavigate } from 'react-router-dom';
-import { Card, Group, Stack, Text, ThemeIcon } from '@mantine/core';
-import { ArrowUpRight } from 'lucide-react';
+import { Card, Group, Stack, Text, ThemeIcon, UnstyledButton } from '@mantine/core';
+import { ArrowUpRight, Zap } from 'lucide-react';
 import SectionHeader from '../../components/ui/SectionHeader';
-import { Zap } from 'lucide-react';
 
 interface QuickAction {
   id: string;
@@ -19,32 +18,45 @@ const QuickActions = ({ actions }: QuickActionsProps) => {
   const navigate = useNavigate();
 
   return (
-    <Card withBorder padding="lg" radius="lg">
+    <Card withBorder padding="lg" radius="lg" h="100%">
       <Stack gap="lg">
-        <SectionHeader title="Acciones Rápidas" description="Siguiente paso del flujo de trabajo" icon={<Zap size={18} />} />
-        <Group gap="md" grow align="stretch">
+        <SectionHeader
+          title="Acciones Rápidas"
+          description="Siguiente paso del flujo de trabajo"
+          icon={<Zap size={18} />}
+        />
+        <Stack gap="xs">
           {actions.map((action) => (
-            <Card
+            <UnstyledButton
               key={action.id}
-              className="action-card"
-              withBorder
-              padding="md"
-              radius="md"
               onClick={() => navigate(action.path)}
-              style={{ cursor: 'pointer', flex: 1 }}
+              p="sm"
+              style={{
+                borderRadius: 'var(--mantine-radius-md)',
+                border: '1px solid var(--mantine-color-default-border)',
+                transition: 'border-color 150ms ease, background-color 150ms ease, transform 150ms ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = 'color-mix(in srgb, var(--mantine-color-dimmed) 40%, transparent)';
+                e.currentTarget.style.backgroundColor = 'var(--mantine-color-default-hover)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = 'var(--mantine-color-default-border)';
+                e.currentTarget.style.backgroundColor = 'transparent';
+              }}
             >
               <Group justify="space-between" wrap="nowrap">
                 <Group gap="sm" wrap="nowrap">
-                  <ThemeIcon variant="default" radius="md" size="lg">
+                  <ThemeIcon variant="default" radius="md" size="md">
                     {action.icon}
                   </ThemeIcon>
                   <Text size="sm" fw={600}>{action.label}</Text>
                 </Group>
                 <ArrowUpRight size={16} style={{ color: 'var(--mantine-color-dimmed)' }} />
               </Group>
-            </Card>
+            </UnstyledButton>
           ))}
-        </Group>
+        </Stack>
       </Stack>
     </Card>
   );

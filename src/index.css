@@ -12,42 +12,57 @@
     margin: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 200ms ease;
   }
 }
 
 /* ------------------------------------------------------------------ */
-/* Fondo ambiental: escena monocromática en capas                      */
-/*  ::before → brillos radiales + viñeta                                */
-/*  ::after  → grilla fina + grano, enmascarada hacia la parte superior */
+/* Paleta "ink & bone" — monocromo cálido, acento TransMilenio          */
 /* ------------------------------------------------------------------ */
 [data-mantine-color-scheme='dark'] {
-  --mantine-color-body: #050506;
-  --mantine-color-default: #0d0d10;
-  --mantine-color-default-hover: #141419;
-  --mantine-color-default-color: #fafafa;
-  --mantine-color-default-border: rgba(255, 255, 255, 0.07);
-  --mantine-color-text: #fafafa;
-  --mantine-color-dimmed: #8f8f9a;
-  --mantine-color-placeholder: #565661;
+  --mantine-color-body: #0c0b09;
+  --mantine-color-default: #151310;
+  --mantine-color-default-hover: #1c1915;
+  --mantine-color-default-color: #f5f2ec;
+  --mantine-color-default-border: rgba(245, 242, 236, 0.08);
+  --mantine-color-text: #f5f2ec;
+  --mantine-color-dimmed: #a39d92;
+  --mantine-color-placeholder: #6b655b;
   --mantine-color-anchor: #ffffff;
   --mantine-color-anchor-hover: #ffffff;
-  --mantine-color-error: #f87171;
-  --mantine-color-error-light: rgba(248, 113, 113, 0.12);
-  --mantine-color-error-light-hover: rgba(248, 113, 113, 0.2);
-  --mantine-color-error-light-color: #fca5a5;
-  --mantine-color-error-outline: rgba(248, 113, 113, 0.3);
-  --mantine-color-error-outline-hover: rgba(248, 113, 113, 0.45);
+  --mantine-color-error: #ff6b61;
+  --mantine-color-error-light: rgba(255, 107, 97, 0.12);
+  --mantine-color-error-light-hover: rgba(255, 107, 97, 0.2);
+  --mantine-color-error-light-color: #ffa39e;
+  --mantine-color-error-outline: rgba(255, 107, 97, 0.3);
+  --mantine-color-error-outline-hover: rgba(255, 107, 97, 0.45);
+
+  /* Acento de marca: rojo TransMilenio, usado con mucha contención */
+  --brand: #ff5f52;
+  --brand-soft: rgba(255, 95, 82, 0.14);
+  --brand-border: rgba(255, 95, 82, 0.35);
 }
 
-/* Tema claro: neutros cálidos, no grises azulados */
+/* Tema claro: papel cálido */
 [data-mantine-color-scheme='light'] {
-  --mantine-color-body: #f6f6f7;
+  --mantine-color-body: #f6f4f0;
   --mantine-color-default: #ffffff;
-  --mantine-color-default-hover: #f0f0f2;
-  --mantine-color-default-border: #e4e4e7;
+  --mantine-color-default-hover: #efede8;
+  --mantine-color-default-border: #e4e0d8;
+  --mantine-color-text: #1c1917;
+  --mantine-color-dimmed: #6f6a62;
+  --mantine-color-placeholder: #a39d92;
+
+  --brand: #d50032;
+  --brand-soft: rgba(213, 0, 50, 0.08);
+  --brand-border: rgba(213, 0, 50, 0.3);
 }
 
-/* Capa 1: brillos radiales amplios y tenues */
+/* ------------------------------------------------------------------ */
+/* Fondo ambiental por página                                           */
+/*  ::before → brillos radiales cálidos (posición varía por ruta)       */
+/*  ::after  → grilla técnica fina enmascarada hacia arriba             */
+/* ------------------------------------------------------------------ */
 body::before {
   content: '';
   position: fixed;
@@ -55,20 +70,58 @@ body::before {
   pointer-events: none;
   z-index: -2;
   background:
-    radial-gradient(60rem 32rem at 50% -18%, rgba(255, 255, 255, 0.07), transparent 60%),
-    radial-gradient(50rem 30rem at 92% 8%, rgba(255, 255, 255, 0.05), transparent 62%),
-    radial-gradient(46rem 30rem at -14% 105%, rgba(255, 255, 255, 0.045), transparent 60%),
-    radial-gradient(34rem 22rem at 55% 42%, rgba(255, 255, 255, 0.016), transparent 65%);
+    radial-gradient(62rem 34rem at 50% -20%, rgba(255, 214, 180, 0.06), transparent 60%),
+    radial-gradient(48rem 30rem at 94% 6%, rgba(255, 255, 255, 0.05), transparent 62%),
+    radial-gradient(44rem 30rem at -16% 106%, rgba(255, 220, 190, 0.045), transparent 60%),
+    radial-gradient(36rem 22rem at 55% 45%, rgba(255, 255, 255, 0.014), transparent 65%);
 }
 
 [data-mantine-color-scheme='light'] body::before {
   background:
-    radial-gradient(55rem 30rem at 88% -12%, rgba(0, 0, 0, 0.045), transparent 62%),
-    radial-gradient(48rem 30rem at -12% 108%, rgba(0, 0, 0, 0.035), transparent 60%),
-    radial-gradient(36rem 22rem at 55% 45%, rgba(0, 0, 0, 0.015), transparent 65%);
+    radial-gradient(62rem 34rem at 50% -20%, rgba(213, 0, 50, 0.035), transparent 60%),
+    radial-gradient(48rem 30rem at 94% 6%, rgba(0, 0, 0, 0.03), transparent 62%),
+    radial-gradient(44rem 30rem at -16% 106%, rgba(0, 0, 0, 0.025), transparent 60%),
+    radial-gradient(36rem 22rem at 55% 45%, rgba(0, 0, 0, 0.012), transparent 65%);
 }
 
-/* Capa 2: grilla técnica fina + viñeta, concentrada arriba */
+/* Variantes de glow por página (el atributo data-page lo fija el layout) */
+body[data-page='dashboard']::before {
+  background:
+    radial-gradient(56rem 32rem at 78% -18%, rgba(255, 214, 180, 0.075), transparent 60%),
+    radial-gradient(46rem 30rem at -10% 100%, rgba(255, 255, 255, 0.05), transparent 62%),
+    radial-gradient(36rem 22rem at 55% 45%, rgba(255, 255, 255, 0.014), transparent 65%);
+}
+
+body[data-page='optimization']::before,
+body[data-page='retrain']::before {
+  background:
+    radial-gradient(56rem 32rem at 18% -18%, rgba(255, 214, 180, 0.07), transparent 60%),
+    radial-gradient(48rem 30rem at 105% 20%, rgba(255, 255, 255, 0.045), transparent 62%),
+    radial-gradient(36rem 22rem at 55% 45%, rgba(255, 255, 255, 0.014), transparent 65%);
+}
+
+body[data-page='results']::before {
+  background:
+    radial-gradient(60rem 34rem at 50% -22%, rgba(255, 220, 190, 0.08), transparent 60%),
+    radial-gradient(44rem 28rem at -12% 100%, rgba(255, 255, 255, 0.05), transparent 62%),
+    radial-gradient(36rem 22rem at 55% 45%, rgba(255, 255, 255, 0.014), transparent 65%);
+}
+
+body[data-page='data-management']::before {
+  background:
+    radial-gradient(52rem 30rem at 85% -15%, rgba(255, 214, 180, 0.06), transparent 60%),
+    radial-gradient(50rem 30rem at 10% 105%, rgba(255, 255, 255, 0.04), transparent 60%),
+    radial-gradient(36rem 22rem at 55% 45%, rgba(255, 255, 255, 0.014), transparent 65%);
+}
+
+[data-mantine-color-scheme='light'] body[data-page]::before {
+  background:
+    radial-gradient(56rem 32rem at 60% -20%, rgba(213, 0, 50, 0.03), transparent 60%),
+    radial-gradient(46rem 30rem at 10% 100%, rgba(0, 0, 0, 0.025), transparent 62%),
+    radial-gradient(36rem 22rem at 55% 45%, rgba(0, 0, 0, 0.012), transparent 65%);
+}
+
+/* Capa 2: grilla técnica fina, enmascarada hacia arriba */
 body::after {
   content: '';
   position: fixed;
@@ -76,8 +129,8 @@ body::after {
   pointer-events: none;
   z-index: -1;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
   background-size: 54px 54px;
   -webkit-mask-image: radial-gradient(ellipse 90% 55% at 50% -5%, black 25%, transparent 78%);
   mask-image: radial-gradient(ellipse 90% 55% at 50% -5%, black 25%, transparent 78%);
@@ -85,14 +138,14 @@ body::after {
 
 [data-mantine-color-scheme='light'] body::after {
   background-image:
-    linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+    linear-gradient(rgba(0, 0, 0, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.028) 1px, transparent 1px);
 }
 
 /* Scrollbars finas y discretas */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(128, 128, 128, 0.35) transparent;
+  scrollbar-color: rgba(140, 135, 125, 0.4) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -101,12 +154,12 @@ body::after {
 }
 
 *::-webkit-scrollbar-thumb {
-  background: rgba(128, 128, 128, 0.35);
+  background: rgba(140, 135, 125, 0.35);
   border-radius: 8px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: rgba(128, 128, 128, 0.55);
+  background: rgba(140, 135, 125, 0.55);
 }
 
 *::-webkit-scrollbar-track {
@@ -114,51 +167,56 @@ body::after {
 }
 
 ::selection {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 95, 82, 0.28);
 }
 
 [data-mantine-color-scheme='light'] ::selection {
-  background: rgba(0, 0, 0, 0.14);
+  background: rgba(213, 0, 50, 0.16);
 }
 
 /* ------------------------------------------------------------------ */
-/* Overrides de componentes vía clases estáticas de Mantine           */
-/* (el API `styles` de Mantine v9 no admite selectores anidados)       */
+/* Overrides de componentes vía clases estáticas de Mantine             */
 /* ------------------------------------------------------------------ */
 .mantine-Card-root {
   transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
 
 .mantine-Card-root:hover {
-  border-color: color-mix(in srgb, var(--mantine-color-dimmed) 30%, transparent);
+  border-color: color-mix(in srgb, var(--mantine-color-dimmed) 28%, transparent);
 }
 
-/* Profundidad sutil: highlight superior + sombra ambiental */
+/* Profundidad: highlight superior + sombra ambiental */
 [data-mantine-color-scheme='dark'] .mantine-Card-root {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 12px 32px -16px rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.035),
+    0 14px 36px -18px rgba(0, 0, 0, 0.6);
 }
 
 [data-mantine-color-scheme='dark'] .mantine-Paper-root {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.03),
-    0 12px 32px -18px rgba(0, 0, 0, 0.5);
+    0 14px 36px -20px rgba(0, 0, 0, 0.55);
 }
 
 .mantine-Button-root {
   font-weight: 600;
   letter-spacing: -0.01em;
-  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease, color 120ms ease;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
 .mantine-Button-root:active {
   transform: translateY(0.5px);
 }
 
-/* Anillo de foco consistente y elegante */
+/* Botón primario filled: sombra sutil de elevación */
+[data-mantine-color-scheme='dark'] .mantine-Button-root[data-variant='filled'],
+.mantine-Button-root {
+  /* filled invertido lo resuelve variantColorResolver */
+}
+
+/* Anillo de foco con acento de marca */
 .mantine-focus-auto:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--mantine-color-text) 45%, transparent);
+  outline: 2px solid var(--brand-border);
   outline-offset: 1px;
 }
 
@@ -180,6 +238,9 @@ body::after {
   border-bottom: 1px solid color-mix(in srgb, var(--mantine-color-default-border) 55%, transparent);
 }
 
+/* ------------------------------------------------------------------ */
+/* Navegación lateral                                                  */
+/* ------------------------------------------------------------------ */
 .mantine-NavLink-root {
   border-radius: var(--mantine-radius-md);
   font-weight: 500;
@@ -187,38 +248,96 @@ body::after {
 }
 
 .mantine-NavLink-root[data-active] {
-  background-color: var(--mantine-color-default-hover);
+  background-color: var(--brand-soft);
   color: var(--mantine-color-text);
   font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--mantine-color-text);
+  box-shadow: inset 2px 0 0 var(--brand);
+}
+
+.mantine-NavLink-root[data-active] .navlink-icon {
+  color: var(--brand);
 }
 
 .mantine-NavLink-root:hover {
   background-color: color-mix(in srgb, var(--mantine-color-default-hover) 55%, transparent);
 }
 
-.mantine-SegmentedControl-root {
-  background-color: var(--mantine-color-default-hover);
-  border: 1px solid var(--mantine-color-default-border);
+.navlink-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--mantine-radius-sm);
+  color: var(--mantine-color-dimmed);
+  transition: color 120ms ease, background-color 120ms ease;
 }
 
-.mantine-SegmentedControl-label {
-  font-weight: 600;
-}
-
-[data-mantine-color-scheme='dark'] .mantine-SegmentedControl-label[data-active] {
-  color: var(--mantine-color-body);
+.mantine-NavLink-root:hover .navlink-icon {
+  color: var(--mantine-color-text);
 }
 
 /* Inputs: superficie apenas elevada sobre las cards */
 [data-mantine-color-scheme='dark'] .mantine-Input-input,
 [data-mantine-color-scheme='dark'] .mantine-Select-input,
-[data-mantine-color-scheme='dark'] .mantine-NumberInput-input {
-  background-color: #101014;
+[data-mantine-color-scheme='dark'] .mantine-NumberInput-input,
+[data-mantine-color-scheme='dark'] .mantine-Textarea-input {
+  background-color: #100e0b;
+  border-color: rgba(245, 242, 236, 0.1);
+}
+
+.mantine-Input-input:focus,
+.mantine-Select-input:focus {
+  border-color: var(--brand-border);
 }
 
 .mantine-Progress-root {
   background-color: var(--mantine-color-default-hover);
+}
+
+/* Sliders monocromos: pista llena en color de texto, thumb invertido */
+.mantine-Slider-bar {
+  background-color: var(--mantine-color-text);
+}
+
+.mantine-Slider-thumb {
+  background-color: var(--mantine-color-body);
+  border: 2px solid var(--mantine-color-text);
+}
+
+/* Switches: track activo en monocromo, thumb invertido solo al activar */
+.mantine-Switch-track[data-checked],
+.mantine-Switch-input:checked ~ .mantine-Switch-track {
+  background-color: var(--mantine-color-text);
+  border-color: var(--mantine-color-text);
+}
+
+.mantine-Switch-root[data-checked] .mantine-Switch-thumb,
+.mantine-Switch-input:checked ~ .mantine-Switch-track .mantine-Switch-thumb {
+  background-color: var(--mantine-color-body);
+}
+
+/* ------------------------------------------------------------------ */
+/* Leaflet: tiles OSM oscurecidas en modo dark (sin API key)            */
+/* ------------------------------------------------------------------ */
+[data-mantine-color-scheme='dark'] .leaflet-tile-pane {
+  filter: grayscale(1) invert(1) hue-rotate(180deg) brightness(0.82) contrast(0.9) saturate(0.15);
+}
+
+[data-mantine-color-scheme='dark'] .leaflet-container {
+  background: #0b0b0d;
+}
+
+.leaflet-control-attribution {
+  font-size: 9px !important;
+  opacity: 0.6;
+}
+
+/* ------------------------------------------------------------------ */
+/* Utilidades varias                                                    */
+/* ------------------------------------------------------------------ */
+.kpi-card {
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .kpi-card:hover {
@@ -226,7 +345,6 @@ body::after {
   border-color: color-mix(in srgb, var(--mantine-color-dimmed) 35%, transparent);
 }
 
-/* Cards clicables de formato/acción */
 .action-card {
   transition: transform 150ms ease, border-color 150ms ease;
   cursor: pointer;
@@ -237,9 +355,12 @@ body::after {
   border-color: color-mix(in srgb, var(--mantine-color-dimmed) 40%, transparent);
 }
 
-/* Tile de dropzone */
 .dropzone {
   transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.auth-feature-tile {
+  transition: border-color 150ms ease, background 150ms ease;
 }
 
 .auth-feature-tile:hover {

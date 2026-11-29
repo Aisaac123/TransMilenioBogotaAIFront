@@ -1,5 +1,5 @@
 import { useDataManagement } from '../../hooks/useDataManagement';
-import { Stack } from '@mantine/core';
+import { SimpleGrid, Stack } from '@mantine/core';
 import GTFSUpload from './GTFSUpload';
 import DataPreview from './DataPreview';
 import ValidationReport from './ValidationReport';
@@ -18,18 +18,20 @@ const DataManagement = () => {
         description="Carga y valida archivos GTFS y matrices de demanda"
       />
 
-      <GTFSUpload
-        onUpload={(file) => uploadFile(file, 'gtfs')}
-        isUploading={isUploading}
-        title="Cargar Datos GTFS"
-      />
-      <GTFSUpload
-        onUpload={(file) => uploadFile(file, 'demand')}
-        isUploading={isUploading}
-        title="Cargar Matriz de Demanda"
-        description="Formato: .csv, .xlsx (máx. 50MB)"
-        accept=".csv,.xlsx"
-      />
+      <SimpleGrid cols={{ base: 1, lg: 2 }}>
+        <GTFSUpload
+          onUpload={(file) => uploadFile(file, 'gtfs')}
+          isUploading={isUploading}
+          title="Cargar Datos GTFS"
+        />
+        <GTFSUpload
+          onUpload={(file) => uploadFile(file, 'demand')}
+          isUploading={isUploading}
+          title="Cargar Matriz de Demanda"
+          description="Formato: .csv, .xlsx (máx. 50MB)"
+          accept=".csv,.xlsx"
+        />
+      </SimpleGrid>
       <DataPreview files={files} onDelete={deleteFile} />
       <ValidationReport
         isValid={hasValidFiles && !hasInvalidFiles}

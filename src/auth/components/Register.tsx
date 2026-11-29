@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, Group, PasswordInput, SegmentedControl, Stack, TextInput } from '@mantine/core';
+import { Alert, Button, Group, PasswordInput, Stack, TextInput } from '@mantine/core';
 import { useMantineColorScheme, useComputedColorScheme } from '@mantine/core';
 import { Moon, Sun } from 'lucide-react';
+import PillToggle from '../../components/ui/PillToggle';
 import { useAuth } from '../context/useAuth';
 import { AuthLayout, AuthFooterLink } from './AuthLayout';
 
@@ -51,16 +52,13 @@ const Register = () => {
       }
     >
       <Stack gap="xs" ta="center">
-        <SegmentedControl
+        <PillToggle
           value={computed}
-          onChange={(v) => setColorScheme(v as 'light' | 'dark')}
-          data={[
-            { value: 'light', label: <Group gap={6} justify="center"><Sun size={14} /> Claro</Group> },
-            { value: 'dark', label: <Group gap={6} justify="center"><Moon size={14} /> Oscuro</Group> },
+          onChange={(v) => setColorScheme(v)}
+          options={[
+            { value: 'light', label: 'Claro', icon: <Sun size={14} /> },
+            { value: 'dark', label: 'Oscuro', icon: <Moon size={14} /> },
           ]}
-          size="xs"
-          w={220}
-          mx="auto"
         />
       </Stack>
       <form onSubmit={handleSubmit}>

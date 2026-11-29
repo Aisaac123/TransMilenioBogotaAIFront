@@ -11,7 +11,7 @@ interface ProgressIndicatorProps {
 const ProgressIndicator = ({ progress, isRunning, isCompleted }: ProgressIndicatorProps) => {
   const status = isRunning ? 'running' : isCompleted ? 'completed' : 'pending';
   const statusLabel = { running: 'En Progreso', completed: 'Completado', pending: 'Pendiente' }[status];
-  const statusColor = { running: 'blue', completed: 'green', pending: 'gray' }[status];
+  const statusColor = { running: 'brand', completed: 'green', pending: 'gray' }[status];
   const StatusIcon = { running: Loader2, completed: CheckCircle2, pending: CircleDashed }[status];
 
   return (

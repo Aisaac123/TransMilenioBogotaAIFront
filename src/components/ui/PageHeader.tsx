@@ -13,19 +13,28 @@ const PageHeader = ({ title, description, actions }: PageHeaderProps) => (
     align="flex-end"
     wrap="wrap"
     gap="md"
-    pb="md"
+    pb="lg"
     style={{ borderBottom: '1px solid var(--mantine-color-default-border)' }}
   >
-    <Stack gap={4}>
+    <Stack gap={6}>
+      <Text
+        size="xs"
+        fw={700}
+        tt="uppercase"
+        c="dimmed"
+        style={{ letterSpacing: '0.14em' }}
+      >
+        TransMind DSS
+      </Text>
       <Title
         order={2}
         ff="Space Grotesk, Inter, sans-serif"
-        style={{ letterSpacing: '-0.02em' }}
+        style={{ letterSpacing: '-0.025em', lineHeight: 1.1 }}
       >
         {title}
       </Title>
       {description && (
-        <Text c="dimmed" size="sm">
+        <Text c="dimmed" size="sm" maw={560}>
           {description}
         </Text>
       )}

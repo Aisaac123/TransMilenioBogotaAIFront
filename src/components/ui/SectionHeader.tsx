@@ -12,7 +12,12 @@ const SectionHeader = ({ title, description, icon, action }: SectionHeaderProps)
   <Group justify="space-between" align="flex-start" wrap="nowrap" gap="md">
     <Group gap="sm" wrap="nowrap" align="center">
       {icon && (
-        <ThemeIcon variant="light" radius="md" size="lg">
+        <ThemeIcon
+          variant="default"
+          radius="md"
+          size="lg"
+          style={{ border: '1px solid var(--mantine-color-default-border)' }}
+        >
           {icon}
         </ThemeIcon>
       )}

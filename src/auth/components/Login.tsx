@@ -4,6 +4,7 @@ import { Alert, Button, Group, PasswordInput, Stack, Text, TextInput } from '@ma
 import { useAuth } from '../context/useAuth';
 import type { Credentials } from '../types/auth.types';
 import { z } from 'zod';
+import { LogIn } from 'lucide-react';
 import { AuthLayout, AuthFooterLink } from './AuthLayout';
 
 const loginSchema = z.object({
@@ -76,7 +77,7 @@ const Login = () => {
             required
           />
           {error && <Alert color="red" variant="light">{error}</Alert>}
-          <Button type="submit" loading={isLoading} fullWidth size="md">
+          <Button type="submit" loading={isLoading} fullWidth size="md" leftSection={<LogIn size={16} />}>
             Iniciar Sesión
           </Button>
           <Text size="xs" c="dimmed" ta="center">
