@@ -22,6 +22,7 @@ import { NavLink as RouterNavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../auth/context/useAuth';
 import EditProfile from '../../auth/components/EditProfile';
 import ThemeToggle from '../ui/ThemeToggle';
+import RouteBackdrop from '../ui/RouteBackdrop';
 import { useState } from 'react';
 
 const navItems = [
@@ -62,9 +63,10 @@ const UserMenu = () => {
 
   return (
     <>
-      <Menu shadow="md" width={220} position="top-start">
-        <Menu.Target>
-          <UnstyledButton className="profile-card">
+      <div className="profile-card">
+        <Menu shadow="md" width={220} position="top-start">
+          <Menu.Target>
+            <UnstyledButton className="profile-card-trigger">
             <span className="profile-avatar">
               <Avatar
                 radius="xl"
@@ -81,7 +83,7 @@ const UserMenu = () => {
                 {user.name?.charAt(0).toUpperCase()}
               </Avatar>
             </span>
-            <div style={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
+            <div className="profile-card-texts">
               <Text size="sm" fw={600} truncate style={{ lineHeight: 1.2 }}>
                 {user.name}
               </Text>
@@ -89,21 +91,25 @@ const UserMenu = () => {
                 {user.username}
               </Text>
             </div>
-            <ChevronsUpDown size={15} style={{ color: 'var(--mantine-color-dimmed)', flexShrink: 0 }} />
+            <ChevronsUpDown size={15} className="profile-card-chevron" />
           </UnstyledButton>
-        </Menu.Target>
-        <Menu.Dropdown>
-          <Menu.Label>{user.username}</Menu.Label>
-          <Menu.Divider />
-          <Menu.Item leftSection={<Pencil size={16} />} onClick={() => setEditOpen(true)}>
-            Editar perfil
-          </Menu.Item>
-          <Menu.Divider />
-          <Menu.Item leftSection={<LogOut size={16} />} color="red" onClick={logout}>
-            Cerrar sesión
-          </Menu.Item>
-        </Menu.Dropdown>
-      </Menu>
+          </Menu.Target>
+          <Menu.Dropdown>
+            <Menu.Label>{user.username}</Menu.Label>
+            <Menu.Divider />
+            <Menu.Item leftSection={<Pencil size={16} />} onClick={() => setEditOpen(true)}>
+              Editar perfil
+            </Menu.Item>
+            <Menu.Divider />
+            <Menu.Item leftSection={<LogOut size={16} />} color="red" onClick={logout}>
+              Cerrar sesión
+            </Menu.Item>
+          </Menu.Dropdown>
+        </Menu>
+        <div className="profile-card-side">
+          <ThemeToggle />
+        </div>
+      </div>
       {editOpen && <EditProfile onClose={() => setEditOpen(false)} />}
     </>
   );
@@ -185,7 +191,9 @@ const AppLayout = () => {
   );
 
   return (
-    <AppShell
+    <>
+      <RouteBackdrop />
+      <AppShell
       header={{ height: 60 }}
       navbar={{
         width: navCollapsed ? 72 : 264,
@@ -358,12 +366,7 @@ const AppLayout = () => {
               ))}
             </ScrollArea>
             <div style={{ paddingTop: 'var(--mantine-spacing-sm)' }}>
-              <Group gap="xs" wrap="nowrap" align="center">
-                <ThemeToggle />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <UserMenu />
-                </div>
-              </Group>
+              <UserMenu />
             </div>
           </>
         )}
@@ -372,7 +375,8 @@ const AppLayout = () => {
       <AppShell.Main>
         <Outlet />
       </AppShell.Main>
-    </AppShell>
+      </AppShell>
+    </>
   );
 };
 

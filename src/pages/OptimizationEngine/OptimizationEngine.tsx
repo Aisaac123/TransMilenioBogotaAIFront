@@ -44,7 +44,6 @@ const OptimizationEngine = () => {
             icon={<Settings2 size={18} />}
           />
           <UnderlineTabs
-            bleed
             value={params.mode}
             onChange={(mode) => updateParams({ ...params, mode })}
             disabled={isRunning}

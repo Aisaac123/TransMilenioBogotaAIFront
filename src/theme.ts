@@ -30,17 +30,32 @@ export const theme = createTheme({
     fontWeight: '600',
   },
   colors: {
+    // Escalas cálidas (piedra/tinta) — sustituyen los grises fríos de
+    // Mantine para que TODAS las variantes (light/outline/subtle/hover)
+    // hereden la paleta ink & bone en vez de zinc azulado.
     gray: [
-      '#f4f4f5',
-      '#e4e4e7',
-      '#d4d4d8',
-      '#a1a1aa',
-      '#71717a',
-      '#52525b',
-      '#3f3f46',
-      '#27272a',
-      '#18181b',
-      '#0c0c0e',
+      '#faf9f7',
+      '#f3f1ec',
+      '#e9e6de',
+      '#d8d4c9',
+      '#bfbab0',
+      '#9a9484',
+      '#7d7668',
+      '#5f5a4f',
+      '#423e36',
+      '#2b2822',
+    ],
+    dark: [
+      '#f2efe8',
+      '#d8d3c6',
+      '#b3ac9c',
+      '#8d8674',
+      '#6a6455',
+      '#4e493d',
+      '#37342b',
+      '#26231d',
+      '#1a1813',
+      '#100e0b',
     ],
     // Acento esmeralda — usar con contención (estados activos/vivos)
     brand: [

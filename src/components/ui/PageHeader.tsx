@@ -13,8 +13,7 @@ const PageHeader = ({ title, description, actions }: PageHeaderProps) => (
     align="flex-end"
     wrap="wrap"
     gap="md"
-    pb="lg"
-    style={{ borderBottom: '1px solid var(--mantine-color-default-border)' }}
+    pb="md"
   >
     <Stack gap={8}>
       <Text className="eyebrow">

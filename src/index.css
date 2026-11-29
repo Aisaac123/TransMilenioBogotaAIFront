@@ -21,12 +21,12 @@
 /* Tokens inspirados en Linear/Vercel/Raycast: lienzo casi negro,       */
 /* panel un paso arriba, hairlines de 1px, un solo acento contenido.    */
 /* ------------------------------------------------------------------ */
-[data-mantine-color-scheme='dark'] {
-  --mantine-color-body: #0a0908;
+:root[data-mantine-color-scheme='dark'] {
+  --mantine-color-body: #060604;
   --mantine-color-default: #14120e;
   --mantine-color-default-hover: #1d1a15;
   --mantine-color-default-color: #f2efe8;
-  --mantine-color-default-border: rgba(242, 239, 232, 0.065);
+  --mantine-color-default-border: rgba(242, 239, 232, 0.05);
   --mantine-color-text: #f2efe8;
   --mantine-color-dimmed: #9d968a;
   --mantine-color-placeholder: #655f55;
@@ -44,15 +44,25 @@
   --brand-soft: rgba(52, 211, 153, 0.13);
   --brand-border: rgba(52, 211, 153, 0.4);
   --brand-glow: rgba(52, 211, 153, 0.16);
+
+  /* Variante light de gray/dark + outline + disabled — cálidos también */
+  --mantine-color-gray-light: #1d1a15;
+  --mantine-color-gray-light-hover: #26231d;
+  --mantine-color-gray-light-color: #e8e4d8;
+  --mantine-color-gray-outline: #4c483f;
+  --mantine-color-gray-outline-hover: #6a6455;
+  --mantine-color-disabled: #26231d;
+  --mantine-color-disabled-color: #6a6455;
+  --mantine-color-disabled-border: rgba(242, 239, 232, 0.1);
 }
 
 /* Tema claro: papel cálido, bordes ultra sutiles */
-[data-mantine-color-scheme='light'] {
+:root[data-mantine-color-scheme='light'] {
   --mantine-color-body: #f3f2ee;
   --mantine-color-default: #ffffff;
   --mantine-color-default-hover: #e6e3da;
   /* Gris clarísimo: bordes apenas definidos, la profundidad la dan las sombras */
-  --mantine-color-default-border: #eeece5;
+  --mantine-color-default-border: #f1efe9;
   --mantine-color-text: #1b1917;
   --mantine-color-dimmed: #6f6a61;
   --mantine-color-placeholder: #a8a294;
@@ -61,6 +71,12 @@
   --brand-soft: rgba(5, 150, 105, 0.08);
   --brand-border: rgba(5, 150, 105, 0.32);
   --brand-glow: rgba(5, 150, 105, 0.1);
+
+  --mantine-color-gray-outline: #cfcabb;
+  --mantine-color-gray-outline-hover: #b3ad9c;
+  --mantine-color-disabled: #eceae1;
+  --mantine-color-disabled-color: #a8a294;
+  --mantine-color-disabled-border: #e0ddd2;
 }
 
 /* ------------------------------------------------------------------ */
@@ -75,10 +91,11 @@ body::before {
   pointer-events: none;
   z-index: -2;
   background:
-    radial-gradient(70rem 40rem at 50% -24%, rgba(52, 211, 153, 0.11), transparent 60%),
-    radial-gradient(56rem 36rem at 96% 2%, rgba(251, 191, 36, 0.05), transparent 62%),
-    radial-gradient(52rem 36rem at -18% 108%, rgba(52, 211, 153, 0.09), transparent 60%),
-    radial-gradient(44rem 28rem at 60% 50%, rgba(110, 231, 183, 0.035), transparent 65%),
+    radial-gradient(70rem 40rem at 50% -24%, rgba(52, 211, 153, 0.17), transparent 60%),
+    radial-gradient(56rem 36rem at 96% 2%, rgba(251, 191, 36, 0.08), transparent 62%),
+    radial-gradient(52rem 36rem at -18% 108%, rgba(52, 211, 153, 0.13), transparent 60%),
+    radial-gradient(60rem 42rem at 50% 118%, rgba(16, 185, 129, 0.09), transparent 62%),
+    radial-gradient(44rem 28rem at 60% 50%, rgba(110, 231, 183, 0.055), transparent 65%),
     radial-gradient(30rem 20rem at 8% 30%, rgba(255, 255, 255, 0.03), transparent 65%);
   animation: aurora-drift 26s ease-in-out infinite alternate;
 }
@@ -91,47 +108,53 @@ body::before {
 
 [data-mantine-color-scheme='light'] body::before {
   background:
-    radial-gradient(70rem 40rem at 50% -24%, rgba(5, 150, 105, 0.09), transparent 60%),
-    radial-gradient(56rem 36rem at 96% 2%, rgba(217, 119, 6, 0.05), transparent 62%),
-    radial-gradient(52rem 36rem at -18% 108%, rgba(5, 150, 105, 0.07), transparent 60%),
-    radial-gradient(44rem 28rem at 60% 50%, rgba(16, 185, 129, 0.04), transparent 65%);
+    radial-gradient(70rem 40rem at 50% -24%, rgba(5, 150, 105, 0.13), transparent 60%),
+    radial-gradient(56rem 36rem at 96% 2%, rgba(217, 119, 6, 0.07), transparent 62%),
+    radial-gradient(52rem 36rem at -18% 108%, rgba(5, 150, 105, 0.1), transparent 60%),
+    radial-gradient(60rem 42rem at 50% 118%, rgba(5, 150, 105, 0.08), transparent 62%),
+    radial-gradient(44rem 28rem at 60% 50%, rgba(16, 185, 129, 0.055), transparent 65%);
 }
 
 /* Variantes de glow por página (el atributo data-page lo fija el layout) */
 body[data-page='dashboard']::before {
   background:
-    radial-gradient(60rem 36rem at 82% -18%, rgba(52, 211, 153, 0.13), transparent 60%),
-    radial-gradient(52rem 34rem at -12% 100%, rgba(251, 191, 36, 0.06), transparent 62%),
-    radial-gradient(40rem 26rem at 55% 45%, rgba(110, 231, 183, 0.04), transparent 65%);
+    radial-gradient(60rem 36rem at 82% -18%, rgba(52, 211, 153, 0.18), transparent 60%),
+    radial-gradient(52rem 34rem at -12% 100%, rgba(251, 191, 36, 0.08), transparent 62%),
+    radial-gradient(60rem 42rem at 50% 118%, rgba(16, 185, 129, 0.09), transparent 62%),
+    radial-gradient(40rem 26rem at 55% 45%, rgba(110, 231, 183, 0.05), transparent 65%);
 }
 
 body[data-page='optimization']::before,
 body[data-page='retrain']::before {
   background:
-    radial-gradient(60rem 36rem at 14% -18%, rgba(52, 211, 153, 0.12), transparent 60%),
-    radial-gradient(54rem 34rem at 106% 20%, rgba(251, 191, 36, 0.055), transparent 62%),
-    radial-gradient(40rem 26rem at 55% 45%, rgba(110, 231, 183, 0.04), transparent 65%);
+    radial-gradient(60rem 36rem at 14% -18%, rgba(52, 211, 153, 0.17), transparent 60%),
+    radial-gradient(54rem 34rem at 106% 20%, rgba(251, 191, 36, 0.08), transparent 62%),
+    radial-gradient(60rem 42rem at 50% 118%, rgba(16, 185, 129, 0.09), transparent 62%),
+    radial-gradient(40rem 26rem at 55% 45%, rgba(110, 231, 183, 0.05), transparent 65%);
 }
 
 body[data-page='results']::before {
   background:
-    radial-gradient(64rem 38rem at 50% -22%, rgba(52, 211, 153, 0.14), transparent 60%),
-    radial-gradient(50rem 32rem at -14% 100%, rgba(251, 191, 36, 0.06), transparent 62%),
-    radial-gradient(40rem 26rem at 55% 45%, rgba(110, 231, 183, 0.04), transparent 65%);
+    radial-gradient(64rem 38rem at 50% -22%, rgba(52, 211, 153, 0.19), transparent 60%),
+    radial-gradient(50rem 32rem at -14% 100%, rgba(251, 191, 36, 0.08), transparent 62%),
+    radial-gradient(60rem 42rem at 50% 118%, rgba(16, 185, 129, 0.1), transparent 62%),
+    radial-gradient(40rem 26rem at 55% 45%, rgba(110, 231, 183, 0.05), transparent 65%);
 }
 
 body[data-page='data-management']::before {
   background:
-    radial-gradient(56rem 34rem at 86% -15%, rgba(52, 211, 153, 0.11), transparent 60%),
-    radial-gradient(54rem 34rem at 8% 106%, rgba(251, 191, 36, 0.05), transparent 60%),
-    radial-gradient(40rem 26rem at 55% 45%, rgba(110, 231, 183, 0.04), transparent 65%);
+    radial-gradient(56rem 34rem at 86% -15%, rgba(52, 211, 153, 0.15), transparent 60%),
+    radial-gradient(54rem 34rem at 8% 106%, rgba(251, 191, 36, 0.07), transparent 60%),
+    radial-gradient(60rem 42rem at 50% 118%, rgba(16, 185, 129, 0.09), transparent 62%),
+    radial-gradient(40rem 26rem at 55% 45%, rgba(110, 231, 183, 0.05), transparent 65%);
 }
 
 [data-mantine-color-scheme='light'] body[data-page]::before {
   background:
-    radial-gradient(60rem 36rem at 60% -20%, rgba(5, 150, 105, 0.1), transparent 60%),
-    radial-gradient(52rem 34rem at 10% 100%, rgba(217, 119, 6, 0.05), transparent 62%),
-    radial-gradient(40rem 26rem at 55% 45%, rgba(16, 185, 129, 0.045), transparent 65%);
+    radial-gradient(60rem 36rem at 60% -20%, rgba(5, 150, 105, 0.14), transparent 60%),
+    radial-gradient(52rem 34rem at 10% 100%, rgba(217, 119, 6, 0.07), transparent 62%),
+    radial-gradient(60rem 42rem at 50% 118%, rgba(5, 150, 105, 0.09), transparent 62%),
+    radial-gradient(40rem 26rem at 55% 45%, rgba(16, 185, 129, 0.06), transparent 65%);
 }
 
 /* Capa 2: grilla técnica fina, enmascarada hacia arriba */
@@ -153,6 +176,69 @@ body::after {
   background-image:
     linear-gradient(rgba(0, 0, 0, 0.028) 1px, transparent 1px),
     linear-gradient(90deg, rgba(0, 0, 0, 0.028) 1px, transparent 1px);
+}
+
+/* ------------------------------------------------------------------ */
+/* RouteBackdrop: rutas de tránsito dibujadas en el fondo               */
+/* Puntos esmeralda que fluyen lentamente — motivo temático de la app.  */
+/* ------------------------------------------------------------------ */
+.route-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.route-backdrop svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+[data-mantine-color-scheme='dark'] .route-backdrop {
+  --route-color: rgba(52, 211, 153, 0.15);
+}
+
+[data-mantine-color-scheme='light'] .route-backdrop {
+  --route-color: rgba(5, 150, 105, 0.11);
+}
+
+.route-path {
+  fill: none;
+  stroke: var(--route-color);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1 15;
+  animation: route-flow 60s linear infinite;
+}
+
+.route-path-1 { animation-duration: 74s; animation-delay: -22s; }
+.route-path-2 { animation-duration: 56s; animation-delay: -9s; }
+.route-path-3 { animation-duration: 88s; animation-delay: -47s; }
+.route-path-4 { animation-duration: 64s; animation-delay: -5s; }
+
+@keyframes route-flow {
+  to {
+    stroke-dashoffset: 16;
+  }
+}
+
+.route-node {
+  fill: var(--route-color);
+}
+
+.route-node-ring {
+  fill: none;
+  stroke: var(--route-color);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-path {
+    animation: none;
+  }
 }
 
 /* Scrollbars finas y discretas */
@@ -499,56 +585,83 @@ body::after {
   }
 }
 
-/* Separadores del AppShell (navbar/header/main) — Mantine usa
-   --app-shell-border-color con gray-3/gray-4 que se ve oscuro en light */
-[data-mantine-color-scheme='light'] .mantine-AppShell-root {
-  --app-shell-border-color: #eeece5;
-}
-
-[data-mantine-color-scheme='dark'] .mantine-AppShell-root {
-  --app-shell-border-color: rgba(242, 239, 232, 0.065);
+/* Separadores del AppShell (navbar/header/main) — sigue el hairline
+   global para que TODO borde de la app use el mismo token */
+.mantine-AppShell-root {
+  --app-shell-border-color: var(--mantine-color-default-border);
 }
 
 /* ------------------------------------------------------------------ */
 /* Bordes internos de componentes Mantine                               */
 /* Varios componentes definen sus propios tokens con gray-3/gray-4/     */
 /* gray-2 (gris medio) sin pasar por --mantine-color-default-border.    */
-/* Se unifican aquí por esquema: TODO borde de la app es el mismo       */
-/* hairline cálido.                                                     */
+/* Todos se redirigen al hairline global: cambiar el token cambia        */
+/* absolutamente todos los bordes de la app.                            */
 /* ------------------------------------------------------------------ */
-[data-mantine-color-scheme='light'] .mantine-Paper-root {
-  --paper-border-color: #eeece5;
-}
-[data-mantine-color-scheme='dark'] .mantine-Paper-root {
-  --paper-border-color: rgba(242, 239, 232, 0.065);
+[data-mantine-color-scheme] .mantine-Paper-root {
+  --paper-border-color: var(--mantine-color-default-border);
 }
 
-[data-mantine-color-scheme='light'] .mantine-Popover-dropdown {
-  --popover-border-color: #eeece5;
-}
-[data-mantine-color-scheme='dark'] .mantine-Popover-dropdown {
-  --popover-border-color: rgba(242, 239, 232, 0.065);
+[data-mantine-color-scheme] .mantine-Popover-dropdown {
+  --popover-border-color: var(--mantine-color-default-border);
 }
 
-[data-mantine-color-scheme='light'] .mantine-Divider-root {
-  --divider-color: #eeece5;
-}
-[data-mantine-color-scheme='dark'] .mantine-Divider-root {
-  --divider-color: rgba(242, 239, 232, 0.065);
+[data-mantine-color-scheme] .mantine-Divider-root {
+  --divider-color: var(--mantine-color-default-border);
 }
 
-[data-mantine-color-scheme='light'] .mantine-Table-root {
-  --table-border-color: #eeece5;
-}
-[data-mantine-color-scheme='dark'] .mantine-Table-root {
-  --table-border-color: rgba(242, 239, 232, 0.065);
+[data-mantine-color-scheme] .mantine-Table-root {
+  --table-border-color: var(--mantine-color-default-border);
+  --table-hover-color: var(--mantine-color-default-hover);
+  --table-striped-color: color-mix(in srgb, var(--mantine-color-default-hover) 55%, transparent);
 }
 
-[data-mantine-color-scheme='light'] .mantine-Tabs-root {
-  --tab-border-color: #eeece5;
+/* Skeleton: shimmer cálido en vez de gray-3/dark-4 */
+[data-mantine-color-scheme='light'] .mantine-Skeleton-root[data-visible]::after {
+  background-color: #e9e6de;
 }
-[data-mantine-color-scheme='dark'] .mantine-Tabs-root {
-  --tab-border-color: rgba(242, 239, 232, 0.065);
+[data-mantine-color-scheme='dark'] .mantine-Skeleton-root[data-visible]::after {
+  background-color: #26231d;
+}
+
+/* Progress: pista con el hover del tema */
+[data-mantine-color-scheme] .mantine-Progress-root {
+  background-color: var(--mantine-color-default-hover);
+}
+
+/* NavLink: hover con el hover del tema (gray-0/dark-6 fríos fuera) */
+.mantine-NavLink-root:hover {
+  background-color: var(--mantine-color-default-hover);
+}
+
+/* Menú: hover de items y Code inline con superficie del tema */
+.mantine-Menu-dropdown {
+  --menu-item-hover: var(--mantine-color-default-hover);
+}
+
+[data-mantine-color-scheme] .mantine-Code-root {
+  background-color: var(--mantine-color-default-hover);
+}
+
+/* ScrollArea: thumb discreto derivado del color de texto */
+[data-mantine-color-scheme] .mantine-ScrollArea-thumb {
+  background-color: color-mix(in srgb, var(--mantine-color-text) 22%, transparent);
+}
+
+/* Tooltip: superficie ink cálida en ambos esquemas */
+.mantine-Tooltip-tooltip {
+  --tooltip-bg: #221f19;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Avatar sin color explícito: superficie del tema */
+[data-mantine-color-scheme] .mantine-Avatar-root {
+  --avatar-bg: var(--mantine-color-default-hover);
+  --avatar-color: var(--mantine-color-text);
+}
+
+[data-mantine-color-scheme] .mantine-Tabs-root {
+  --tab-border-color: var(--mantine-color-default-border);
 }
 
 /* Menús desplegables (perfil, tema): borde y divisores */
@@ -905,28 +1018,69 @@ body::after {
   pointer-events: none;
 }
 
-/* Card de perfil en el navbar */
+/* Card de perfil en el navbar: trigger del menú + sección de tema
+   unificados en una sola superficie con hairline interno */
 .profile-card {
-  position: relative;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: 14px;
+  align-items: stretch;
+  overflow: hidden;
   border: 1px solid var(--mantine-color-default-border);
+  border-radius: 14px;
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--mantine-color-default-hover) 55%, transparent),
     transparent 65%
   );
-  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
-  cursor: pointer;
+  transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
 
 .profile-card:hover {
   border-color: color-mix(in srgb, var(--brand-border) 45%, var(--mantine-color-default-border));
   transform: translateY(-1px);
+}
+
+.profile-card-trigger {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 10px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-card-trigger:hover {
+  background-color: color-mix(in srgb, var(--mantine-color-default-hover) 50%, transparent);
+}
+
+.profile-card-texts {
+  min-width: 0;
+  flex: 1;
+}
+
+.profile-card-chevron {
+  flex-shrink: 0;
+  color: var(--mantine-color-dimmed);
+}
+
+.profile-card-side {
+  display: flex;
+  align-items: center;
+  padding: 0 8px 0 10px;
+  border-left: 1px solid var(--mantine-color-default-border);
+}
+
+/* ThemeToggle: icono fantasma sin caja — vive dentro de la card de perfil */
+.theme-toggle {
+  border: none !important;
+  background: transparent !important;
+}
+
+.theme-toggle:hover {
+  background-color: color-mix(in srgb, var(--mantine-color-default-hover) 70%, transparent) !important;
+  color: var(--mantine-color-text) !important;
 }
 
 .profile-avatar {
@@ -1054,7 +1208,6 @@ body::after {
   align-items: center;
   gap: 8px;
   padding: 10px 16px 12px;
-  margin-bottom: -1px;
   font-size: var(--mantine-font-size-sm);
   font-weight: 600;
   letter-spacing: -0.01em;
