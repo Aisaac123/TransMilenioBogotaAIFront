@@ -87,9 +87,9 @@ const OptimizationEngine = () => {
             onChange={(operational) => updateParams({ ...params, operational })}
             disabled={isRunning}
           />
-          <FitnessSliders
-            weights={params.fitness_weights}
-            onChange={(fitness_weights) => updateParams({ ...params, fitness_weights })}
+          <VisualizationParams
+            params={params.visualization_config || { visualization_graph: 'integrated_osm', enable_visualization: true }}
+            onChange={(visualization_config) => updateParams({ ...params, visualization_config })}
             disabled={isRunning}
           />
           <div className="span-full">
@@ -99,16 +99,20 @@ const OptimizationEngine = () => {
               disabled={isRunning}
             />
           </div>
-          <VisualizationParams
-            params={params.visualization_config || { visualization_graph: 'integrated_osm', enable_visualization: true }}
-            onChange={(visualization_config) => updateParams({ ...params, visualization_config })}
-            disabled={isRunning}
-          />
-          <BusinessParams
-            params={params.business_config || {}}
-            onChange={(business_config) => updateParams({ ...params, business_config })}
-            disabled={isRunning}
-          />
+          <div className="span-full">
+            <FitnessSliders
+              weights={params.fitness_weights}
+              onChange={(fitness_weights) => updateParams({ ...params, fitness_weights })}
+              disabled={isRunning}
+            />
+          </div>
+          <div className="span-full">
+            <BusinessParams
+              params={params.business_config || {}}
+              onChange={(business_config) => updateParams({ ...params, business_config })}
+              disabled={isRunning}
+            />
+          </div>
         </SimpleGrid>
       </Stack>
 

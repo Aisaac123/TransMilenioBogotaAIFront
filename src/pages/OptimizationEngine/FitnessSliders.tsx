@@ -46,7 +46,7 @@ const FitnessSliders = ({ weights, onChange, disabled }: FitnessSlidersProps) =>
             Al menos un criterio debe tener importancia mayor a cero.
           </Alert>
         )}
-        <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="lg">
+        <SimpleGrid cols={{ base: 1, sm: 2, lg: 3, xl: 4 }} spacing="lg">
           {WEIGHT_FIELDS.map(({ key, label, tooltip }) => {
             const value = weights[key] ?? 0;
             const share = total > 0 ? (value / total) * 100 : 0;
