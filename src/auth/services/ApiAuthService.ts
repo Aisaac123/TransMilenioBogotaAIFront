@@ -151,6 +151,7 @@ export class ApiAuthStrategy implements AuthStrategy {
         id: data.id || data.username || Date.now().toString(),
         username: data.username || '',
         name: data.full_name || data.username || 'Usuario',
+        email: data.email || '',
         city: 'TransMilenio Bogotá',
         createdAt: data.created_at || new Date().toISOString(),
       };
@@ -161,6 +162,7 @@ export class ApiAuthStrategy implements AuthStrategy {
         id: Date.now().toString(),
         username: '',
         name: 'Usuario',
+        email: '',
         city: 'TransMilenio Bogotá',
         createdAt: new Date().toISOString(),
       };
@@ -195,6 +197,7 @@ export class ApiAuthStrategy implements AuthStrategy {
         id: updatedUser.id || updatedUser.username || Date.now().toString(),
         username: updatedUser.username || '',
         name: updatedUser.full_name || updatedUser.username || 'Usuario',
+        email: updatedUser.email || '',
         city: 'TransMilenio Bogotá',
         createdAt: updatedUser.created_at || new Date().toISOString(),
       };

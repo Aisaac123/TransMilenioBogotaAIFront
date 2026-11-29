@@ -19,7 +19,11 @@ const DashboardMap = ({ executions }: DashboardMapProps) => {
 
   useEffect(() => {
     const fetchVisualization = async () => {
-      if (!effectiveExecutionId) return;
+      if (!effectiveExecutionId) {
+        setIsLoading(false);
+        setHtmlContent('');
+        return;
+      }
 
       try {
         setIsLoading(true);

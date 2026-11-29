@@ -48,7 +48,7 @@ const EditProfile = ({ onClose }: EditProfileProps) => {
 
       const updateData: { email?: string; full_name?: string; password?: string } = {};
 
-      if (formData.email !== user?.email) {
+      if (formData.email !== (user?.email ?? '')) {
         updateData.email = formData.email;
       }
       if (formData.full_name !== user?.name) {
