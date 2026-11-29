@@ -34,7 +34,6 @@ export const API_ENDPOINTS = {
   REPORTS_PDF: '/reports/pdf',
   REPORTS_EXCEL: '/reports/excel',
   REPORTS_HTML: '/reports/html',
-  REPORTS_DOWNLOAD: (id: string) => `/reports/download/${id}`,
   
   // WebSocket
   WS_LOGS: (id: string) => `/ws/logs/${id}`,
