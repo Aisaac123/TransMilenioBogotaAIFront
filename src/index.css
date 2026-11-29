@@ -757,12 +757,14 @@ body::after {
   background-color: var(--brand-soft);
   color: var(--mantine-color-text);
   font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--brand);
 }
 
 .mantine-NavLink-root[data-active] .navlink-icon {
   color: var(--brand);
-  background-color: color-mix(in srgb, var(--brand) 14%, transparent);
+}
+
+.mantine-NavLink-root[data-active]:hover {
+  background-color: color-mix(in srgb, var(--brand-soft) 70%, var(--mantine-color-default-hover));
 }
 
 .mantine-NavLink-root:hover {
@@ -780,7 +782,7 @@ body::after {
   transition: color 140ms ease, background-color 140ms ease;
 }
 
-.mantine-NavLink-root:hover .navlink-icon {
+.mantine-NavLink-root:hover:not([data-active]) .navlink-icon {
   color: var(--mantine-color-text);
   background-color: var(--mantine-color-default-hover);
 }
