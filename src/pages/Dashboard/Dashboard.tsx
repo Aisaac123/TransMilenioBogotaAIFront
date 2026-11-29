@@ -56,9 +56,9 @@ const Dashboard = () => {
       />
 
       <DashboardKPIs kpis={data.kpis} />
-      <DashboardMap executions={data.recent_executions} />
+      <DashboardMap executions={data.recent_executions ?? []} />
       <SimpleGrid cols={{ base: 1, lg: 2 }}>
-        <RecentActivity executions={data.recent_executions} />
+        <RecentActivity executions={data.recent_executions ?? []} />
         <QuickActions actions={quickActions} />
       </SimpleGrid>
     </Stack>

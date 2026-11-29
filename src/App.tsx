@@ -11,6 +11,7 @@ import RetrainEngine from './pages/RetrainEngine/RetrainEngine';
 import Results from './pages/Results/Results';
 import History from './pages/History/History';
 import Reports from './pages/Reports/Reports';
+import ErrorBoundary from './components/ui/ErrorBoundary';
 
 const AppRoutes = () => {
   return (
@@ -45,7 +46,9 @@ const App = () => {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <AppRoutes />
+        <ErrorBoundary>
+          <AppRoutes />
+        </ErrorBoundary>
       </BrowserRouter>
     </AuthProvider>
   );
