@@ -103,7 +103,6 @@ export const useOptimization = () => {
       wsRef.current = ws;
 
       ws.onopen = () => {
-        console.log('WebSocket conectado');
         addLog('Conectado al streaming de logs en tiempo real');
       };
 
@@ -135,7 +134,6 @@ export const useOptimization = () => {
       };
 
       ws.onclose = () => {
-        console.log('WebSocket desconectado');
         if (isRunning && progress < 100) {
           addLog('Conexión WebSocket cerrada, cambiando a polling...');
           if (executionId) {
@@ -168,13 +166,9 @@ export const useOptimization = () => {
         config: params
       });
       
-      console.log('useOptimization - Response:', response);
-      console.log('useOptimization - executionId:', response.execution_id);
-      console.log('useOptimization - websocket_url:', response.websocket_url);
       
       setExecutionId(response.execution_id);
       localStorage.setItem('last_execution_id', response.execution_id);
-      console.log('useOptimization - Saved to localStorage:', localStorage.getItem('last_execution_id'));
       addLog(`Optimización iniciada con ID: ${response.execution_id}`);
       
       // Conectar al WebSocket si se proporciona URL

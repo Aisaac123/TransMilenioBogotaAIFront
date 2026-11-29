@@ -55,7 +55,6 @@ export const useRetrain = () => {
       wsRef.current = ws;
 
       ws.onopen = () => {
-        console.log('WebSocket conectado');
         addLog('Conectado al streaming de logs en tiempo real');
       };
 
@@ -83,7 +82,6 @@ export const useRetrain = () => {
       };
 
       ws.onclose = () => {
-        console.log('WebSocket desconectado');
       };
     } catch (error) {
       console.error('Error al conectar WebSocket:', error);
@@ -121,9 +119,6 @@ export const useRetrain = () => {
       
       const data = await response.json();
       
-      console.log('useRetrain - Response:', data);
-      console.log('useRetrain - executionId:', data.execution_id);
-      console.log('useRetrain - websocket_url:', data.websocket_url);
       
       setExecutionId(data.execution_id);
       localStorage.setItem('last_execution_id', data.execution_id);
