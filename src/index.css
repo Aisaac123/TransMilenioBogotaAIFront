@@ -1057,6 +1057,34 @@ body::after {
   overflow: hidden;
 }
 
+/* Hover de sección: el hairline superior esmeralda se intensifica */
+.section-card:hover {
+  border-color: color-mix(in srgb, var(--brand-border) 32%, var(--mantine-color-default-border));
+}
+
+/* SubsectionLabel: etiqueta con hairline trailing (estilo sección técnica) */
+.subsection-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.subsection-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--mantine-color-default-border) 80%, transparent),
+    transparent
+  );
+}
+
+/* Item de grid que ocupa las 2 columnas (cards grandes como GAParams) */
+.span-full {
+  grid-column: 1 / -1;
+}
+
 .section-card::before {
   content: '';
   position: absolute;

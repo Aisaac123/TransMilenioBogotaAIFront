@@ -87,16 +87,18 @@ const OptimizationEngine = () => {
             onChange={(operational) => updateParams({ ...params, operational })}
             disabled={isRunning}
           />
-          <GAParams
-            params={params.parameters}
-            onChange={(parameters) => updateParams({ ...params, parameters })}
-            disabled={isRunning}
-          />
           <FitnessSliders
             weights={params.fitness_weights}
             onChange={(fitness_weights) => updateParams({ ...params, fitness_weights })}
             disabled={isRunning}
           />
+          <div className="span-full">
+            <GAParams
+              params={params.parameters}
+              onChange={(parameters) => updateParams({ ...params, parameters })}
+              disabled={isRunning}
+            />
+          </div>
           <VisualizationParams
             params={params.visualization_config || { visualization_graph: 'integrated_osm', enable_visualization: true }}
             onChange={(visualization_config) => updateParams({ ...params, visualization_config })}

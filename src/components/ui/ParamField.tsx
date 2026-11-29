@@ -101,7 +101,7 @@ export const SliderField = ({ label, tooltip, value, onChange, disabled, display
   <Stack gap={4}>
     <Group justify="space-between">
       <FieldLabel label={label} tooltip={tooltip} />
-      <Text size="sm" fw={700} ff="monospace">{displayValue ?? `${(value * 100).toFixed(0)}%`}</Text>
+      <Text size="sm" fw={700} ff="monospace" c="brand">{displayValue ?? `${(value * 100).toFixed(0)}%`}</Text>
     </Group>
     <Slider
       min={0}
@@ -123,6 +123,7 @@ export const FieldGrid = ({ children }: { children: ReactNode }) => (
 
 export const SubsectionLabel = ({ children }: { children: ReactNode }) => (
   <Text
+    className="subsection-label"
     size="xs"
     fw={700}
     tt="uppercase"
