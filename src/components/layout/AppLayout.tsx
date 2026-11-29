@@ -16,6 +16,8 @@ import {
   Sun,
   SunMoon,
   User,
+  ChevronsLeft,
+  ChevronsRight,
 } from 'lucide-react';
 import { NavLink as RouterNavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../auth/context/useAuth';
@@ -178,7 +180,7 @@ const NavbarBrand = () => (
     >
       <Route size={18} />
     </ThemeIcon>
-    <div>
+    <div className="navbar-brand-text">
       <Text fw={800} size="md" ff="Space Grotesk, Inter, sans-serif" style={{ letterSpacing: '-0.02em', lineHeight: 1.1 }}>
         TransMind
       </Text>
@@ -197,6 +199,7 @@ const navIcon = (Icon: typeof Database) => (
 
 const AppLayout = () => {
   const [opened, { toggle, close }] = useDisclosure();
+  const [navCollapsed, setNavCollapsed] = useState(false);
   const location = useLocation();
   const pageTitle = pageTitles[location.pathname] ?? 'TransMind DSS';
   usePageBackdrop(location.pathname);
@@ -204,7 +207,11 @@ const AppLayout = () => {
   return (
     <AppShell
       header={{ height: 60 }}
-      navbar={{ width: 264, breakpoint: 'sm', collapsed: { mobile: !opened } }}
+      navbar={{
+        width: navCollapsed ? 76 : 264,
+        breakpoint: 'sm',
+        collapsed: { mobile: !opened },
+      }}
       padding="lg"
     >
       <AppShell.Header
@@ -239,6 +246,7 @@ const AppLayout = () => {
 
       <AppShell.Navbar
         p="sm"
+        className={navCollapsed ? 'navbar-collapsed' : undefined}
         style={{
           backgroundColor: 'var(--mantine-color-default)',
           borderRight: '1px solid var(--mantine-color-default-border)',
@@ -246,7 +254,27 @@ const AppLayout = () => {
           flexDirection: 'column',
         }}
       >
-        <NavbarBrand />
+        <Group justify={navCollapsed ? 'center' : 'space-between'} wrap="nowrap" px={navCollapsed ? 0 : 'sm'}>
+          {!navCollapsed && <NavbarBrand />}
+          <UnstyledButton
+            className="collapse-toggle"
+            aria-label={navCollapsed ? 'Expandir menú' : 'Colapsar menú'}
+            onClick={() => setNavCollapsed((c) => !c)}
+            visibleFrom="sm"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 30,
+              height: 30,
+              borderRadius: 'var(--mantine-radius-md)',
+              color: 'var(--mantine-color-dimmed)',
+              border: '1px solid var(--mantine-color-default-border)',
+            }}
+          >
+            {navCollapsed ? <ChevronsRight size={15} /> : <ChevronsLeft size={15} />}
+          </UnstyledButton>
+        </Group>
         <ScrollArea style={{ flex: 1 }} offsetScrollbars>
           <NavLink
             component={RouterNavLink}
@@ -265,6 +293,7 @@ const AppLayout = () => {
             px="sm"
             pt="lg"
             pb={6}
+            className="nav-section-label"
             style={{ letterSpacing: '0.1em' }}
           >
             Navegación
@@ -284,14 +313,16 @@ const AppLayout = () => {
             />
           ))}
         </ScrollArea>
-        <div style={{ paddingTop: 'var(--mantine-spacing-sm)' }}>
-          <Group gap="xs" wrap="nowrap" align="center">
+        <div className="navbar-footer-text" style={{ paddingTop: 'var(--mantine-spacing-sm)' }}>
+          <Group gap="xs" wrap="nowrap" align="center" justify={navCollapsed ? 'center' : 'flex-start'}>
             <Box hiddenFrom="sm">
               <ThemeToggle />
             </Box>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <UserMenu />
-            </div>
+            {!navCollapsed && (
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <UserMenu />
+              </div>
+            )}
           </Group>
         </div>
       </AppShell.Navbar>
