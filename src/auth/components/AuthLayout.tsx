@@ -117,7 +117,7 @@ const BrandPanel = () => (
         variant="light"
         radius="md"
         size="lg"
-        style={{ backgroundColor: 'rgba(255,95,82,0.15)', color: '#ff8a80' }}
+        style={{ backgroundColor: 'rgba(52,211,153,0.15)', color: '#6ee7b7' }}
       >
         <Route size={18} />
       </ThemeIcon>
