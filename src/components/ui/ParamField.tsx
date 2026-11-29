@@ -1,0 +1,111 @@
+import type { ReactNode } from 'react';
+import { Card, Group, NumberInput, Select, SimpleGrid, Slider, Stack, Switch, Text } from '@mantine/core';
+import InfoTooltip from './InfoTooltip';
+
+export const SectionCard = ({ title, children }: { title: string; children: ReactNode }) => (
+  <Card withBorder padding="lg" radius="md">
+    <Stack gap="md">
+      <Text fw={700} size="lg">{title}</Text>
+      {children}
+    </Stack>
+  </Card>
+);
+
+interface LabeledProps {
+  label: string;
+  tooltip?: string;
+}
+
+const FieldLabel = ({ label, tooltip }: LabeledProps) => (
+  <Group gap={4} wrap="nowrap">
+    <Text size="sm" fw={500}>{label}</Text>
+    {tooltip && <InfoTooltip content={tooltip} />}
+  </Group>
+);
+
+interface NumFieldProps extends LabeledProps {
+  value: number;
+  onChange: (value: number) => void;
+  disabled?: boolean;
+  step?: number;
+  min?: number;
+  max?: number;
+  decimalScale?: number;
+}
+
+export const NumField = ({ label, tooltip, value, onChange, disabled, step = 1, min, max, decimalScale }: NumFieldProps) => (
+  <NumberInput
+    label={<FieldLabel label={label} tooltip={tooltip} />}
+    value={value}
+    onChange={(v) => onChange(typeof v === 'number' ? v : Number(v) || 0)}
+    disabled={disabled}
+    step={step}
+    min={min}
+    max={max}
+    decimalScale={decimalScale ?? (step < 1 ? 2 : 0)}
+    allowDecimal={step < 1}
+  />
+);
+
+interface BoolFieldProps extends LabeledProps {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
+}
+
+export const BoolField = ({ label, tooltip, checked, onChange, disabled }: BoolFieldProps) => (
+  <Switch
+    label={<FieldLabel label={label} tooltip={tooltip} />}
+    checked={checked}
+    onChange={(e) => onChange(e.currentTarget.checked)}
+    disabled={disabled}
+  />
+);
+
+interface SelectFieldProps extends LabeledProps {
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string }[];
+  disabled?: boolean;
+}
+
+export const SelectField = ({ label, value, onChange, options, disabled }: SelectFieldProps) => (
+  <Select
+    label={<FieldLabel label={label} />}
+    data={options}
+    value={value}
+    onChange={(v) => v && onChange(v)}
+    disabled={disabled}
+    allowDeselect={false}
+  />
+);
+
+interface SliderFieldProps extends LabeledProps {
+  value: number;
+  onChange: (value: number) => void;
+  disabled?: boolean;
+}
+
+export const SliderField = ({ label, tooltip, value, onChange, disabled }: SliderFieldProps) => (
+  <Stack gap={4}>
+    <Group justify="space-between">
+      <FieldLabel label={label} tooltip={tooltip} />
+      <Text size="sm" fw={700}>{(value * 100).toFixed(0)}%</Text>
+    </Group>
+    <Slider
+      min={0}
+      max={1}
+      step={0.01}
+      value={value}
+      onChange={onChange}
+      disabled={disabled}
+      size="sm"
+    />
+  </Stack>
+);
+
+export const FieldGrid = ({ children }: { children: ReactNode }) => (
+  <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
+    {children}
+  </SimpleGrid>
+);

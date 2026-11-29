@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { Button, Card, Group, Stack, Text } from '@mantine/core';
 
 interface QuickAction {
   id: string;
@@ -11,31 +12,30 @@ interface QuickActionsProps {
   actions: QuickAction[];
 }
 
-const QuickActionsPresenter = ({ actions }: QuickActionsProps) => {
+const QuickActions = ({ actions }: QuickActionsProps) => {
   const navigate = useNavigate();
 
   return (
-    <div className="bg-white dark:bg-[#1a1a2e] rounded-2xl shadow-xl p-6 border border-[#3EA32A]/20 dark:border-[#015EB0]/20 animate-slide-in">
-      <h3 className="text-xl font-bold text-[#191c1e] dark:text-white mb-6 flex items-center gap-2">
-        <span className="w-2 h-8 bg-[#3EA32A] rounded-full"></span>
-        Acciones Rápidas
-      </h3>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {actions.map((action) => (
-          <button
-            key={action.id}
-            onClick={() => navigate(action.path)}
-            className="flex items-center gap-4 p-5 rounded-xl border-2 border-[#3EA32A]/20 dark:border-[#015EB0]/30 hover:border-[#3EA32A] dark:hover:border-[#3EA32A] hover:bg-gradient-to-br hover:from-[#3EA32A]/5 hover:to-[#2E7A1F]/5 dark:hover:from-[#015EB0]/10 dark:hover:to-[#3EA32A]/10 transition-all duration-300 group transform hover:-translate-y-1 hover:shadow-lg"
-          >
-            <div className="text-[#3EA32A] dark:text-[#3EA32A] group-hover:scale-110 transition-transform duration-300">
-              {action.icon}
-            </div>
-            <span className="font-bold text-[#191c1e] dark:text-white group-hover:text-[#3EA32A] dark:group-hover:text-[#3EA32A] transition-colors">{action.label}</span>
-          </button>
-        ))}
-      </div>
-    </div>
+    <Card withBorder padding="lg" radius="md">
+      <Stack gap="md">
+        <Text fw={700} size="lg">Acciones Rápidas</Text>
+        <Group gap="md" grow>
+          {actions.map((action) => (
+            <Button
+              key={action.id}
+              variant="light"
+              size="lg"
+              leftSection={action.icon}
+              onClick={() => navigate(action.path)}
+              justify="flex-start"
+            >
+              {action.label}
+            </Button>
+          ))}
+        </Group>
+      </Stack>
+    </Card>
   );
 };
 
-export default QuickActionsPresenter;
+export default QuickActions;

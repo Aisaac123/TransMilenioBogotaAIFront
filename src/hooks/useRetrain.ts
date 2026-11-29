@@ -49,6 +49,48 @@ export const useRetrain = () => {
     setLogs(prev => [...prev, `[${timestamp}] [${log.level.toUpperCase()}] ${log.message}`]);
   }, []);
   
+  const connectWebSocket = useCallback((websocketUrl: string) => {
+    try {
+      const ws = new WebSocket(websocketUrl);
+      wsRef.current = ws;
+
+      ws.onopen = () => {
+        console.log('WebSocket conectado');
+        addLog('Conectado al streaming de logs en tiempo real');
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const log: WebSocketLog = JSON.parse(event.data);
+          processLog(log);
+
+          // Verificar si la optimización se completó
+          if (log.message.includes('100%') && log.message.includes('completada')) {
+            setIsRunning(false);
+            setIsCompleted(true);
+            addLog('Reentrenamiento completado exitosamente');
+            ws.close();
+          }
+        } catch (error) {
+          console.error('Error al procesar mensaje WebSocket:', error);
+        }
+      };
+
+      ws.onerror = (error) => {
+        console.error('WebSocket error:', error);
+        addLog('Error en conexión WebSocket');
+        ws.close();
+      };
+
+      ws.onclose = () => {
+        console.log('WebSocket desconectado');
+      };
+    } catch (error) {
+      console.error('Error al conectar WebSocket:', error);
+      addLog('Error al conectar WebSocket');
+    }
+  }, [addLog, processLog]);
+
   const startRetrain = useCallback(async (params: RetrainParams) => {
     try {
       setIsRunning(true);
@@ -94,50 +136,8 @@ export const useRetrain = () => {
       addLog(`Error: ${error instanceof Error ? error.message : 'Error desconocido'}`);
       setIsRunning(false);
     }
-  }, [addLog, processLog]);
+  }, [addLog, connectWebSocket]);
 
-  const connectWebSocket = useCallback((websocketUrl: string) => {
-    try {
-      const ws = new WebSocket(websocketUrl);
-      wsRef.current = ws;
-
-      ws.onopen = () => {
-        console.log('WebSocket conectado');
-        addLog('Conectado al streaming de logs en tiempo real');
-      };
-
-      ws.onmessage = (event) => {
-        try {
-          const log: WebSocketLog = JSON.parse(event.data);
-          processLog(log);
-
-          // Verificar si la optimización se completó
-          if (log.message.includes('100%') && log.message.includes('completada')) {
-            setIsRunning(false);
-            setIsCompleted(true);
-            addLog('Reentrenamiento completado exitosamente');
-            ws.close();
-          }
-        } catch (error) {
-          console.error('Error al procesar mensaje WebSocket:', error);
-        }
-      };
-
-      ws.onerror = (error) => {
-        console.error('WebSocket error:', error);
-        addLog('Error en conexión WebSocket');
-        ws.close();
-      };
-
-      ws.onclose = () => {
-        console.log('WebSocket desconectado');
-      };
-    } catch (error) {
-      console.error('Error al conectar WebSocket:', error);
-      addLog('Error al conectar WebSocket');
-    }
-  }, [addLog, processLog]);
-  
   const stopRetrain = useCallback(async () => {
     // Cerrar WebSocket si está conectado
     if (wsRef.current) {
@@ -146,7 +146,7 @@ export const useRetrain = () => {
     }
 
     setIsRunning(false);
-  }, [addLog]);
+  }, []);
 
   // Limpiar WebSocket al desmontar
   useEffect(() => {

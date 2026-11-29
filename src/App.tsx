@@ -1,10 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './auth/context/AuthContext';
-import { ThemeProvider } from './contexts/ThemeContext';
 import { ProtectedRoute } from './auth/components/ProtectedRoute';
 import Login from './auth/components/Login';
 import Register from './auth/components/Register';
-import MainLayout from './components/layout/MainLayout';
+import AppLayout from './components/layout/AppLayout';
 import Dashboard from './pages/Dashboard/Dashboard';
 import DataManagement from './pages/DataManagement/DataManagement';
 import OptimizationEngine from './pages/OptimizationEngine/OptimizationEngine';
@@ -18,12 +17,12 @@ const AppRoutes = () => {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      
+
       <Route
         path="/"
         element={
           <ProtectedRoute>
-            <MainLayout />
+            <AppLayout />
           </ProtectedRoute>
         }
       >
@@ -36,7 +35,7 @@ const AppRoutes = () => {
         <Route path="history" element={<History />} />
         <Route path="reports" element={<Reports />} />
       </Route>
-      
+
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );
@@ -44,13 +43,11 @@ const AppRoutes = () => {
 
 const App = () => {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
-      </AuthProvider>
-    </ThemeProvider>
+    <AuthProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </AuthProvider>
   );
 };
 

@@ -242,7 +242,7 @@ export interface GAConfig {
   tournament_size: number;
   min_route_length: number;
   max_route_length: number;
-  distance_bias_km: any;
+  distance_bias_km: DistanceBiasRange[] | DistanceBiasRange | number;
   enable_dijkstra_decoding: boolean;
   max_travel_time_min: number;
   fitness_weight_efficiency: number;
@@ -281,11 +281,11 @@ export interface OptimizationResults {
   ga_config?: GAConfig;
   operational_config?: OperationalConfig;
   technical_config?: TechnicalConfig;
-  parameters?: Record<string, any>;
-  fitness_weights?: Record<string, any>;
-  results_by_slot: Record<string, any>;
+  parameters?: Record<string, unknown>;
+  fitness_weights?: Partial<FitnessWeights>;
+  results_by_slot: Record<string, unknown>;
   kpis: KPIs;
-  route_stops?: Array<Record<string, any>>;
+  route_stops?: Array<Record<string, unknown>>;
 }
 
 export interface Execution {
@@ -302,10 +302,10 @@ export interface Execution {
   started_at?: string;
   estimated_completion?: string;
   error_message?: string;
-  parameters?: Record<string, any>;
-  fitness_weights?: Record<string, any>;
-  results_by_slot?: Record<string, any>;
-  kpis?: Record<string, any>;
+  parameters?: Record<string, unknown>;
+  fitness_weights?: Partial<FitnessWeights>;
+  results_by_slot?: Record<string, unknown>;
+  kpis?: Record<string, unknown>;
   duration_seconds?: number;
   population_size?: number;
 }
@@ -337,7 +337,7 @@ export interface OptimizationStatus {
 export interface RetrainRequest {
   checkpoint_path: string;
   additional_generations: number;
-  parameters?: Record<string, any>;
+  parameters?: Record<string, unknown>;
 }
 
 export interface RetrainResponse {

@@ -1,3 +1,5 @@
+import type { FitnessWeights } from './optimization.types';
+
 export interface ExecutionSummary {
   execution_id: string;
   timestamp: string;
@@ -5,7 +7,7 @@ export interface ExecutionSummary {
   status: string;
   duration_seconds?: number;
   best_fitness?: number;
-  parameters?: Record<string, any>;
+  parameters?: Record<string, unknown>;
   last_checkpoint?: string;
 }
 
@@ -30,10 +32,10 @@ export interface ExecutionDetail {
   started_at?: string;
   estimated_completion?: string;
   error_message?: string;
-  parameters?: Record<string, any>;
-  fitness_weights?: Record<string, any>;
-  results_by_slot?: Record<string, any>;
-  kpis?: Record<string, any>;
+  parameters?: Record<string, unknown>;
+  fitness_weights?: Partial<FitnessWeights>;
+  results_by_slot?: Record<string, unknown>;
+  kpis?: Record<string, unknown>;
   duration_seconds?: number;
   population_size?: number;
 }

@@ -1,16 +1,9 @@
-import { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import type { ReactNode } from 'react';
-import type { User, Credentials, AuthState } from '../types/auth.types';
+import type { User, Credentials } from '../types/auth.types';
 import { ApiAuthStrategy } from '../services/ApiAuthService';
-
-interface AuthContextValue extends AuthState {
-  login: (credentials: Credentials) => Promise<void>;
-  logout: () => Promise<void>;
-  register: (name: string, username: string, password: string) => Promise<void>;
-  updateProfile: (data: { email?: string; full_name?: string; password?: string }) => Promise<User>;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
+import { AuthContext } from './auth-context';
+import type { AuthContextValue } from './auth-context';
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -80,12 +73,4 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
   
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};
-
-export const useAuth = (): AuthContextValue => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth debe usarse dentro de AuthProvider');
-  }
-  return context;
 };

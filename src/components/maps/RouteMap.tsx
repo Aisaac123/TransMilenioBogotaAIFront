@@ -1,6 +1,6 @@
-import { MapContainer, TileLayer, Polyline, Marker, Popup } from 'react-leaflet';
-import type { MapContainerProps } from 'react-leaflet';
-import type { TileLayerProps } from 'react-leaflet';
+import { MapContainer, Marker, Polyline, Popup, TileLayer } from 'react-leaflet';
+import type { MapContainerProps, TileLayerProps } from 'react-leaflet';
+import { useComputedColorScheme, useMantineTheme } from '@mantine/core';
 import type { Route } from '../../services/types/optimization.types';
 import 'leaflet/dist/leaflet.css';
 
@@ -10,21 +10,30 @@ interface RouteMapProps {
   zoom?: number;
 }
 
-const RouteMapPresenter = ({ routes, center = [10.463, -73.25], zoom = 13 }: RouteMapProps) => {
-  const colors = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4'];
+const GRAY_SHADES = ['#111111', '#3d3d3d', '#6e6e6e', '#9c9c9c', '#c4c4c4', '#5a5a5a', '#828282'];
+const DASH_PATTERNS = ['solid', 'dot', 'dash'] as const;
+
+const RouteMap = ({ routes, center = [4.71, -74.07], zoom = 12 }: RouteMapProps) => {
+  const isDark = useComputedColorScheme('light') === 'dark';
+  const theme = useMantineTheme();
+
+  const tileUrl = isDark
+    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+    : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+  const attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>';
 
   return (
-    <MapContainer {...({ center, zoom, style: { height: '100%', width: '100%' } } as MapContainerProps)}>
-      <TileLayer
-        {...({ attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" } as TileLayerProps)}
-      />
+    <MapContainer {...({ center, zoom, style: { height: '100%', width: '100%', borderRadius: theme.radius.md } } as MapContainerProps)}>
+      <TileLayer {...({ attribution, url: tileUrl } as TileLayerProps)} />
       {routes.map((route, index) => {
-        const positions = route.stops.map(stop => [stop.lat, stop.lng] as [number, number]);
-        const color = colors[index % colors.length];
-        
+        const positions = route.stops.map((stop) => [stop.lat, stop.lng] as [number, number]);
+        const color = GRAY_SHADES[index % GRAY_SHADES.length];
+        const dashArray = DASH_PATTERNS[index % DASH_PATTERNS.length];
+        const dashStyle = dashArray === 'dot' ? '2 6' : dashArray === 'dash' ? '8 6' : undefined;
+
         return (
           <div key={route.id}>
-            <Polyline positions={positions} pathOptions={{ color, weight: 4 }} />
+            <Polyline positions={positions} pathOptions={{ color, weight: 4, dashArray: dashStyle }} />
             {route.stops.map((stop) => (
               <Marker key={stop.id} position={[stop.lat, stop.lng]}>
                 <Popup>
@@ -45,4 +54,4 @@ const RouteMapPresenter = ({ routes, center = [10.463, -73.25], zoom = 13 }: Rou
   );
 };
 
-export default RouteMapPresenter;
+export default RouteMap;

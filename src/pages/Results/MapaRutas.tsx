@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Center, Loader, Stack, Text } from '@mantine/core';
 import { API_CONFIG } from '../../config/api';
 
 interface MapaRutasProps {
@@ -15,7 +16,7 @@ const MapaRutas = ({ executionId }: MapaRutasProps) => {
       try {
         setIsLoading(true);
         setError(null);
-        
+
         const response = await fetch(
           `${API_CONFIG.BASE_URL}/results/${executionId}/visualization/routes_map_interactive`,
           {
@@ -43,39 +44,38 @@ const MapaRutas = ({ executionId }: MapaRutasProps) => {
     }
   }, [executionId]);
 
-  if (isLoading) {
-    return (
-      <div className="bg-white dark:bg-[#1a1a2e] rounded-2xl shadow-xl p-6 border border-[#3EA32A]/20 dark:border-[#015EB0]/20">
-        <h3 className="text-xl font-bold text-[#191c1e] dark:text-white mb-4">Mapa de Rutas</h3>
-        <div className="flex items-center justify-center h-[576px]">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#3EA32A] dark:border-[#015EB0]"></div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="bg-white dark:bg-[#1a1a2e] rounded-2xl shadow-xl p-6 border border-[#3EA32A]/20 dark:border-[#015EB0]/20">
-        <h3 className="text-xl font-bold text-[#191c1e] dark:text-white mb-4">Mapa de Rutas</h3>
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-200 px-4 py-3 rounded-lg">
-          {error}
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="bg-white dark:bg-[#1a1a2e] rounded-2xl shadow-xl p-6 border border-[#3EA32A]/20 dark:border-[#015EB0]/20">
-      <h3 className="text-xl font-bold text-[#191c1e] dark:text-white mb-4">Mapa de Rutas</h3>
-      <div className="w-full h-[576px]">
-        <iframe
-          srcDoc={htmlContent}
-          className="w-full h-full border-0 rounded-lg"
-          title="Mapa de Rutas"
-          sandbox="allow-scripts allow-same-origin"
-        />
-      </div>
+    <div
+      style={{
+        border: '1px solid var(--mantine-color-default-border)',
+        borderRadius: 'var(--mantine-radius-md)',
+        padding: 'var(--mantine-spacing-lg)',
+        backgroundColor: 'var(--mantine-color-body)',
+      }}
+    >
+      <Stack gap="md">
+        <Text fw={700} size="lg">Mapa de Rutas</Text>
+        <div style={{ height: 576, borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', position: 'relative' }}>
+          {isLoading && (
+            <Center h="100%">
+              <Loader />
+            </Center>
+          )}
+          {error && (
+            <Center h="100%">
+              <Text c="red" size="sm">{error}</Text>
+            </Center>
+          )}
+          {!isLoading && !error && htmlContent && (
+            <iframe
+              srcDoc={htmlContent}
+              style={{ width: '100%', height: '100%', border: 0 }}
+              title="Mapa de Rutas"
+              sandbox="allow-scripts allow-same-origin"
+            />
+          )}
+        </div>
+      </Stack>
     </div>
   );
 };

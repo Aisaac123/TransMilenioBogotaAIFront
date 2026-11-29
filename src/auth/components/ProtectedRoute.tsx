@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { Center, Loader, Stack, Text } from '@mantine/core';
+import { useAuth } from '../context/useAuth';
 import type { ReactNode } from 'react';
 
 interface ProtectedRouteProps {
@@ -10,27 +11,27 @@ interface ProtectedRouteProps {
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   const { isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
-  
+
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       navigate('/login');
     }
   }, [isAuthenticated, isLoading, navigate]);
-  
+
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Cargando...</p>
-        </div>
-      </div>
+      <Center mih="100vh">
+        <Stack align="center" gap="sm">
+          <Loader size="lg" />
+          <Text c="dimmed">Cargando...</Text>
+        </Stack>
+      </Center>
     );
   }
-  
+
   if (!isAuthenticated) {
     return null;
   }
-  
+
   return <>{children}</>;
 };

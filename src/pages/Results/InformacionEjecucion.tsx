@@ -1,3 +1,4 @@
+import { Card, Stack, Table, Text } from '@mantine/core';
 import type { ExecutionInfo, KPIs } from '../../services/types/optimization.types';
 
 interface InformacionEjecucionProps {
@@ -5,22 +6,22 @@ interface InformacionEjecucionProps {
   kpis: KPIs;
 }
 
+const formatNumber = (value?: number, decimals: number = 2) => {
+  if (value === undefined || value === null) return 'N/A';
+  return value.toLocaleString('es-CO', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+};
+
+const formatPercentage = (value?: number, decimals: number = 0) => {
+  if (value === undefined || value === null) return 'N/A';
+  return `${value.toFixed(decimals)}%`;
+};
+
+const formatDate = (dateString?: string) => {
+  if (!dateString) return 'N/A';
+  return new Date(dateString).toLocaleString('es-CO');
+};
+
 const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) => {
-  const formatNumber = (value?: number, decimals: number = 2) => {
-    if (value === undefined || value === null) return 'N/A';
-    return value.toLocaleString('es-CO', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-  };
-
-  const formatPercentage = (value?: number, decimals: number = 0) => {
-    if (value === undefined || value === null) return 'N/A';
-    return `${value.toFixed(decimals)}%`;
-  };
-
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return 'N/A';
-    return new Date(dateString).toLocaleString('es-CO');
-  };
-
   const kpiData = [
     { label: 'ID de Ejecución', value: execution.execution_id },
     { label: 'Modo', value: execution.mode },
@@ -35,7 +36,7 @@ const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) =>
     { label: 'Generación de Convergencia', value: kpis.convergence_generation !== undefined ? kpis.convergence_generation : 'N/A' },
     { label: 'Fitness Inicial', value: formatNumber(kpis.initial_fitness, 6) },
     { label: 'Mejora de Fitness', value: formatNumber(kpis.fitness_improvement, 6) },
-    { label: 'Mejora de Fitness (%)', value: formatPercentage(kpis.fitness_improvement_pct) },
+    { label: 'Mejora de Fitness (%)', value: formatPercentage(kpis.fitness_improvement_pct, 2) },
     { label: 'Fitness Promedio de Población', value: formatNumber(kpis.avg_fitness_population, 6) },
     { label: 'Peor Fitness', value: formatNumber(kpis.worst_fitness, 6) },
     { label: 'Diversidad de Población', value: formatNumber(kpis.population_diversity, 4) },
@@ -58,38 +59,27 @@ const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) =>
   ];
 
   return (
-    <div className="bg-white dark:bg-[#1a1a2e] rounded-2xl shadow-xl p-6 border border-[#3EA32A]/20 dark:border-[#015EB0]/20 animate-slide-in">
-      <h3 className="text-xl font-bold text-[#191c1e] dark:text-white mb-6 flex items-center gap-2">
-        <span className="w-2 h-8 bg-[#3EA32A] rounded-full"></span>
-        Información de Ejecución
-      </h3>
-      <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-[#3EA32A]/20 dark:divide-[#015EB0]/20">
-          <thead className="bg-[#3EA32A]/5 dark:bg-[#015EB0]/10">
-            <tr>
-              <th className="px-6 py-4 text-left text-xs font-bold text-[#191c1e] dark:text-white uppercase tracking-wider">
-                Campo
-              </th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-[#191c1e] dark:text-white uppercase tracking-wider">
-                Valor
-              </th>
-            </tr>
-          </thead>
-          <tbody className="bg-white dark:bg-[#1a1a2e] divide-y divide-[#3EA32A]/20 dark:divide-[#015EB0]/20">
+    <Card withBorder padding="lg" radius="md">
+      <Stack gap="md">
+        <Text fw={700} size="lg">Información de Ejecución</Text>
+        <Table striped highlightOnHover>
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>Campo</Table.Th>
+              <Table.Th>Valor</Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
             {kpiData.map((kpi, index) => (
-              <tr key={index} className="hover:bg-[#3EA32A]/5 dark:hover:bg-[#015EB0]/10 transition-colors">
-                <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-[#191c1e] dark:text-white">
-                  {kpi.label}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-[#5d3f3c] dark:text-gray-400">
-                  {kpi.value}
-                </td>
-              </tr>
+              <Table.Tr key={index}>
+                <Table.Td fw={600}>{kpi.label}</Table.Td>
+                <Table.Td>{kpi.value}</Table.Td>
+              </Table.Tr>
             ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+          </Table.Tbody>
+        </Table>
+      </Stack>
+    </Card>
   );
 };
 

@@ -1,7 +1,15 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import type { OptimizationParams, OptimizationResults, OptimizationStatus } from '../services/types/optimization.types';
 import { optimizationApi } from '../services/api/optimizationApi';
-import { mockOperationalParams, mockGAParams, mockFitnessWeights, mockVisualizationConfig, mockBusinessConfig, mockParallelConfig, mockOutputConfig } from '../services/mock/optimizationMock';
+import {
+  defaultOperationalParams,
+  defaultGAParams,
+  defaultFitnessWeights,
+  defaultVisualizationConfig,
+  defaultBusinessConfig,
+  defaultParallelConfig,
+  defaultOutputConfig
+} from '../config/defaultOptimizationParams';
 
 interface WebSocketLog {
   timestamp: string;
@@ -14,13 +22,13 @@ interface WebSocketLog {
 export const useOptimization = () => {
   const [params, setParams] = useState<OptimizationParams>({
     mode: 'individual',
-    parameters: mockGAParams,
-    fitness_weights: mockFitnessWeights,
-    operational: mockOperationalParams,
-    visualization_config: mockVisualizationConfig,
-    business_config: mockBusinessConfig,
-    parallel_config: mockParallelConfig,
-    output_config: mockOutputConfig
+    parameters: defaultGAParams,
+    fitness_weights: defaultFitnessWeights,
+    operational: defaultOperationalParams,
+    visualization_config: defaultVisualizationConfig,
+    business_config: defaultBusinessConfig,
+    parallel_config: defaultParallelConfig,
+    output_config: defaultOutputConfig
   });
   const [isRunning, setIsRunning] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
@@ -60,44 +68,34 @@ export const useOptimization = () => {
     setLogs(prev => [...prev, `[${timestamp}] [${log.level.toUpperCase()}] ${log.message}`]);
   }, []);
   
-  const startOptimization = useCallback(async () => {
-    try {
-      setIsRunning(true);
-      setIsCompleted(false);
-      setProgress(0);
-      setLogs([]);
-      setResults(null);
-      
-      addLog('Iniciando optimización...');
-      addLog(`Parámetros operativos: ${JSON.stringify(params.operational).substring(0, 50)}...`);
-      addLog(`Parámetros AG: población=${params.parameters.population_size}, generaciones=${params.parameters.generations}`);
-      
-      const response = await optimizationApi.startOptimization({
-        config: params
-      });
-      
-      console.log('useOptimization - Response:', response);
-      console.log('useOptimization - executionId:', response.execution_id);
-      console.log('useOptimization - websocket_url:', response.websocket_url);
-      
-      setExecutionId(response.execution_id);
-      localStorage.setItem('last_execution_id', response.execution_id);
-      console.log('useOptimization - Saved to localStorage:', localStorage.getItem('last_execution_id'));
-      addLog(`Optimización iniciada con ID: ${response.execution_id}`);
-      
-      // Conectar al WebSocket si se proporciona URL
-      if (response.websocket_url) {
-        connectWebSocket(response.websocket_url);
-      } else {
-        // Fallback a polling si no hay WebSocket
-        pollStatus(response.execution_id);
+  const pollStatus = useCallback(async (id: string) => {
+    const pollInterval = setInterval(async () => {
+      try {
+        const status: OptimizationStatus = await optimizationApi.getOptimizationStatus(id);
+        setProgress(status.progress);
+        
+        if (status.current_generation && status.total_generations) {
+          addLog(`Generación ${status.current_generation}/${status.total_generations} - Mejor fitness: ${status.best_fitness?.toFixed(4) || 'N/A'}`);
+        }
+        
+        if (status.status === 'completed' || status.status === 'failed') {
+          clearInterval(pollInterval);
+          setIsRunning(false);
+          
+          if (status.status === 'completed') {
+            setIsCompleted(true);
+            addLog('Optimización completada exitosamente');
+          } else {
+            addLog('Optimización fallida');
+          }
+        }
+      } catch (error) {
+        addLog(`Error al obtener estado: ${error instanceof Error ? error.message : 'Error desconocido'}`);
+        clearInterval(pollInterval);
+        setIsRunning(false);
       }
-      
-    } catch (error) {
-      addLog(`Error: ${error instanceof Error ? error.message : 'Error desconocido'}`);
-      setIsRunning(false);
-    }
-  }, [params, addLog, processLog]);
+    }, 1000);
+  }, [addLog]);
 
   const connectWebSocket = useCallback((websocketUrl: string) => {
     try {
@@ -152,37 +150,47 @@ export const useOptimization = () => {
         pollStatus(executionId);
       }
     }
-  }, [addLog, processLog, executionId, isRunning, progress]);
-  
-  const pollStatus = useCallback(async (id: string) => {
-    const pollInterval = setInterval(async () => {
-      try {
-        const status: OptimizationStatus = await optimizationApi.getOptimizationStatus(id);
-        setProgress(status.progress);
-        
-        if (status.current_generation && status.total_generations) {
-          addLog(`Generación ${status.current_generation}/${status.total_generations} - Mejor fitness: ${status.best_fitness?.toFixed(4) || 'N/A'}`);
-        }
-        
-        if (status.status === 'completed' || status.status === 'failed') {
-          clearInterval(pollInterval);
-          setIsRunning(false);
-          
-          if (status.status === 'completed') {
-            setIsCompleted(true);
-            addLog('Optimización completada exitosamente');
-          } else {
-            addLog('Optimización fallida');
-          }
-        }
-      } catch (error) {
-        addLog(`Error al obtener estado: ${error instanceof Error ? error.message : 'Error desconocido'}`);
-        clearInterval(pollInterval);
-        setIsRunning(false);
+  }, [addLog, processLog, executionId, isRunning, progress, pollStatus]);
+
+  const startOptimization = useCallback(async () => {
+    try {
+      setIsRunning(true);
+      setIsCompleted(false);
+      setProgress(0);
+      setLogs([]);
+      setResults(null);
+      
+      addLog('Iniciando optimización...');
+      addLog(`Parámetros operativos: ${JSON.stringify(params.operational).substring(0, 50)}...`);
+      addLog(`Parámetros AG: población=${params.parameters.population_size}, generaciones=${params.parameters.generations}`);
+      
+      const response = await optimizationApi.startOptimization({
+        config: params
+      });
+      
+      console.log('useOptimization - Response:', response);
+      console.log('useOptimization - executionId:', response.execution_id);
+      console.log('useOptimization - websocket_url:', response.websocket_url);
+      
+      setExecutionId(response.execution_id);
+      localStorage.setItem('last_execution_id', response.execution_id);
+      console.log('useOptimization - Saved to localStorage:', localStorage.getItem('last_execution_id'));
+      addLog(`Optimización iniciada con ID: ${response.execution_id}`);
+      
+      // Conectar al WebSocket si se proporciona URL
+      if (response.websocket_url) {
+        connectWebSocket(response.websocket_url);
+      } else {
+        // Fallback a polling si no hay WebSocket
+        pollStatus(response.execution_id);
       }
-    }, 1000);
-  }, [addLog]);
-  
+      
+    } catch (error) {
+      addLog(`Error: ${error instanceof Error ? error.message : 'Error desconocido'}`);
+      setIsRunning(false);
+    }
+  }, [params, addLog, connectWebSocket, pollStatus]);
+
   const stopOptimization = useCallback(async () => {
     // Cerrar WebSocket si está conectado
     if (wsRef.current) {
