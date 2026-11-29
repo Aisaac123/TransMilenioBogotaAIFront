@@ -50,9 +50,9 @@
 [data-mantine-color-scheme='light'] {
   --mantine-color-body: #f3f2ee;
   --mantine-color-default: #ffffff;
-  --mantine-color-default-hover: #f1efe9;
-  /* Hairline casi invisible: la profundidad la dan las sombras, no el borde */
-  --mantine-color-default-border: rgba(28, 25, 23, 0.07);
+  --mantine-color-default-hover: #efede7;
+  /* Borde definido pero suave: visible sin ser duro */
+  --mantine-color-default-border: rgba(28, 25, 23, 0.14);
   --mantine-color-text: #1b1917;
   --mantine-color-dimmed: #6f6a61;
   --mantine-color-placeholder: #a8a294;
