@@ -78,19 +78,19 @@ const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) =>
             </Group>
           ),
         },
-        { label: 'Generación Actual', value: execution.current_generation !== undefined ? `${execution.current_generation} / ${execution.total_generations || 'N/A'}` : 'N/A' },
-        { label: 'Time Slot Actual', value: execution.current_time_slot !== undefined ? `${execution.current_time_slot} / ${execution.total_time_slots || 'N/A'}` : 'N/A' },
+        { label: 'Generación Actual', value: execution.current_generation != null ? `${execution.current_generation} / ${execution.total_generations || 'N/A'}` : 'N/A' },
+        { label: 'Time Slot Actual', value: execution.current_time_slot != null ? `${execution.current_time_slot} / ${execution.total_time_slots || 'N/A'}` : 'N/A' },
         { label: 'Fecha de Inicio', value: formatDate(execution.started_at) },
         { label: 'Fecha de Finalización', value: formatDate(execution.completed_at) },
         { label: 'Duración (segundos)', value: formatNumber(execution.duration_seconds, 0) },
-        { label: 'Tamaño de Población', value: execution.population_size !== undefined ? execution.population_size : 'N/A' },
+        { label: 'Tamaño de Población', value: execution.population_size != null ? execution.population_size : 'N/A' },
       ],
     },
     {
       title: 'Fitness',
       items: [
         { label: 'Mejor Fitness', value: formatNumber(execution.best_fitness, 6), mono: true },
-        { label: 'Generación de Convergencia', value: kpis.convergence_generation !== undefined ? kpis.convergence_generation : 'N/A' },
+        { label: 'Generación de Convergencia', value: kpis.convergence_generation != null ? kpis.convergence_generation : 'N/A' },
         { label: 'Fitness Inicial', value: formatNumber(kpis.initial_fitness, 6), mono: true },
         { label: 'Mejora de Fitness', value: formatNumber(kpis.fitness_improvement, 6), mono: true },
         { label: 'Mejora de Fitness (%)', value: formatPercentage(kpis.fitness_improvement_pct, 2) },
@@ -103,9 +103,9 @@ const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) =>
     {
       title: 'Rutas',
       items: [
-        { label: 'Número de Rutas Generadas', value: kpis.num_routes_generated !== undefined ? kpis.num_routes_generated : 'N/A' },
+        { label: 'Número de Rutas Generadas', value: kpis.num_routes_generated != null ? kpis.num_routes_generated : 'N/A' },
         { label: 'Promedio de Paradas por Ruta', value: formatNumber(kpis.avg_stops_per_route, 1) },
-        { label: 'Time Slots Completados', value: kpis.completed_time_slots !== undefined ? kpis.completed_time_slots : 'N/A' },
+        { label: 'Time Slots Completados', value: kpis.completed_time_slots != null ? kpis.completed_time_slots : 'N/A' },
       ],
     },
     {
@@ -118,7 +118,7 @@ const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) =>
         { label: 'Entropía Genética', value: formatNumber(kpis.genetic_entropy, 4) },
         { label: 'Presión de Selección', value: formatNumber(kpis.selection_pressure, 4) },
         { label: 'Tasa de Convergencia', value: formatNumber(kpis.convergence_rate, 4) },
-        { label: 'Generaciones para Threshold', value: kpis.generations_to_threshold !== undefined ? kpis.generations_to_threshold : 'N/A' },
+        { label: 'Generaciones para Threshold', value: kpis.generations_to_threshold != null ? kpis.generations_to_threshold : 'N/A' },
         { label: 'Hipervolumen', value: formatNumber(kpis.hypervolume, 6), mono: true },
         { label: 'Spacing Metric', value: formatNumber(kpis.spacing_metric, 4) },
         { label: 'Último Checkpoint', value: kpis.last_checkpoint || 'N/A', mono: true },

@@ -21,20 +21,20 @@ interface FlatRoute {
   slot: string;
   routeIndex: number;
   route_name?: string;
-  fitness_score?: number;
-  demand_served?: number;
-  total_distance_km?: number;
-  total_travel_time_min?: number;
+  fitness_score?: number | null;
+  demand_served?: number | null;
+  total_distance_km?: number | null;
+  total_travel_time_min?: number | null;
   num_stops?: number;
 }
 
 interface SlotRoute {
   route_id?: string;
   route_name?: string;
-  fitness_score?: number;
-  demand_served?: number;
-  total_distance_km?: number;
-  total_travel_time_min?: number;
+  fitness_score?: number | null;
+  demand_served?: number | null;
+  total_distance_km?: number | null;
+  total_travel_time_min?: number | null;
   stops?: unknown[];
 }
 
@@ -67,8 +67,8 @@ const flattenRoutes = (resultsBySlot: Record<string, unknown>): FlatRoute[] => {
   return allRoutes;
 };
 
-const fmt = (value: number | undefined, decimals = 2, suffix = '') =>
-  value !== undefined ? `${value.toFixed(decimals)}${suffix}` : 'N/A';
+const fmt = (value: number | null | undefined, decimals = 2, suffix = '') =>
+  value != null ? `${value.toFixed(decimals)}${suffix}` : 'N/A';
 
 const RouteDetailsTable = ({ resultsBySlot }: RouteDetailsTableProps) => {
   const allRoutes = flattenRoutes(resultsBySlot);
@@ -112,7 +112,7 @@ const RouteDetailsTable = ({ resultsBySlot }: RouteDetailsTableProps) => {
                     <Text size="sm" fw={600}>{route.route_name || `Ruta ${route.routeIndex + 1}`}</Text>
                   </Table.Td>
                   <Table.Td>
-                    {route.fitness_score !== undefined ? (
+                    {route.fitness_score != null ? (
                       <Badge
                         variant="light"
                         color={route.fitness_score >= 0.7 ? 'green' : route.fitness_score >= 0.4 ? 'yellow' : 'gray'}
@@ -128,7 +128,7 @@ const RouteDetailsTable = ({ resultsBySlot }: RouteDetailsTableProps) => {
                   </Table.Td>
                   <Table.Td>
                     <Text size="sm" ff="monospace">
-                      {route.demand_served !== undefined ? route.demand_served.toLocaleString() : 'N/A'}
+                      {route.demand_served != null ? route.demand_served.toLocaleString() : 'N/A'}
                     </Text>
                   </Table.Td>
                   <Table.Td>
