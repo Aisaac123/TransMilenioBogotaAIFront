@@ -1,9 +1,9 @@
 import { useOptimization } from '../../hooks/useOptimization';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, Card, Group, Stack, Text } from '@mantine/core';
+import { Alert, Button, Card, Group, Stack } from '@mantine/core';
 import { ArrowRight, Map as MapIcon, Play, Route as RouteIcon, Settings2, Square } from 'lucide-react';
 import SectionHeader from '../../components/ui/SectionHeader';
-import UnderlineTabs from '../../components/ui/UnderlineTabs';
+import OptionCards from '../../components/ui/OptionCards';
 import OperationalParams from './OperationalParams';
 import GAParams from './GAParams';
 import FitnessSliders from './FitnessSliders';
@@ -43,7 +43,7 @@ const OptimizationEngine = () => {
             description="Define cómo se agrupan las rutas a generar"
             icon={<Settings2 size={18} />}
           />
-          <UnderlineTabs
+          <OptionCards
             value={params.mode}
             onChange={(mode) => updateParams({ ...params, mode })}
             disabled={isRunning}
@@ -51,20 +51,19 @@ const OptimizationEngine = () => {
               {
                 value: 'individual',
                 label: 'Ruta individual',
-                icon: <RouteIcon size={15} />,
+                description:
+                  'Genera rutas independientes por franja horaria, optimizadas de forma aislada.',
+                icon: <RouteIcon size={17} />,
               },
               {
                 value: 'map',
                 label: 'Por mapa',
-                icon: <MapIcon size={15} />,
+                description:
+                  'Optimiza el conjunto completo de rutas como un mapa coordinado, priorizando cobertura y transferencias.',
+                icon: <MapIcon size={17} />,
               },
             ]}
           />
-          <Text size="xs" c="dimmed">
-            {params.mode === 'individual'
-              ? 'Genera rutas independientes por franja horaria, optimizadas de forma aislada.'
-              : 'Optimiza el conjunto completo de rutas como un mapa coordinado, priorizando cobertura y transferencias.'}
-          </Text>
         </Stack>
       </Card>
 
