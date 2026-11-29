@@ -12,6 +12,8 @@ export interface ChartTheme {
   dimmed: string;
   /** Superficie del tooltip. */
   tooltipBg: string;
+  /** Fondo de tarjeta/gráfica (para bandas min-max). */
+  surface: string;
   tooltipBorder: string;
   tooltipShadow: string;
   /** Relleno sutil del cursor en hover. */
@@ -35,6 +37,7 @@ export const useChartTheme = (): ChartTheme => {
     brand: isDark ? '#34d399' : '#059669',
     dimmed: isDark ? '#5f5a4f' : '#a8a294',
     tooltipBg: isDark ? '#14120e' : '#ffffff',
+    surface: isDark ? '#14120e' : '#ffffff',
     tooltipBorder: isDark ? 'rgba(242,239,232,0.1)' : 'rgba(28,25,23,0.1)',
     tooltipShadow: isDark
       ? '0 16px 48px -16px rgba(0,0,0,0.7)'

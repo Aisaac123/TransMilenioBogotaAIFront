@@ -1,19 +1,35 @@
+import { useMemo } from 'react';
 import { useResults } from '../../hooks/useResults';
 import { useLocation } from 'react-router-dom';
-import { Alert, Button, Center, Loader, Stack, Text } from '@mantine/core';
-import { BarChart3, GitFork } from 'lucide-react';
+import { Alert, Button, Card, Center, Loader, SimpleGrid, Stack, Text } from '@mantine/core';
+import { BarChart3, Dna, GitFork, Scale } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import MapaRutas from './MapaRutas';
 import InformacionEjecucion from './InformacionEjecucion';
 import RouteDetailsTable from './RouteDetailsTable';
+import FitnessEvolutionChart from '../../components/charts/FitnessEvolutionChart';
+import FitnessWeightsChart from '../../components/charts/FitnessWeightsChart';
+import ParetoInsight from './ParetoInsight';
 import PageHeader from '../../components/ui/PageHeader';
 import EmptyState from '../../components/ui/EmptyState';
+import SectionHeader from '../../components/ui/SectionHeader';
 
 const Results = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const executionId = location.state?.selectedExecutionId || localStorage.getItem('last_execution_id');
   const { data, isLoading, error } = useResults(executionId);
+
+  const populationHistory = useMemo(() => {
+    const raw = data?.kpis?.population_fitness_history_json;
+    if (!raw) return null;
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as number[][]) : null;
+    } catch {
+      return null;
+    }
+  }, [data?.kpis?.population_fitness_history_json]);
 
   if (isLoading) {
     return (
@@ -66,6 +82,9 @@ const Results = () => {
 
   const isMultiObjective = data.execution.algorithm_mode === 'nsga2' || data.execution.algorithm_mode === 'nsga3';
 
+  const hasWeights = !!data.fitness_weights && Object.keys(data.fitness_weights).length > 0;
+  const showCharts = populationHistory != null || hasWeights;
+
   return (
     <Stack gap="xl">
       <PageHeader
@@ -85,6 +104,40 @@ const Results = () => {
       />
 
       <MapaRutas executionId={data.execution.execution_id} />
+
+      {isMultiObjective && (
+        <ParetoInsight executionId={data.execution.execution_id} />
+      )}
+
+      {showCharts && (
+        <SimpleGrid cols={{ base: 1, xl: populationHistory ? 2 : 1 }} spacing="lg">
+          {populationHistory && (
+            <Card withBorder padding="lg" radius="lg" className="section-card">
+              <Stack gap="md">
+                <SectionHeader
+                  title="Evolución del Fitness"
+                  description="Promedio de la población por generación con rango min–max"
+                  icon={<Dna size={18} />}
+                />
+                <FitnessEvolutionChart populationHistory={populationHistory} />
+              </Stack>
+            </Card>
+          )}
+          {hasWeights && (
+            <Card withBorder padding="lg" radius="lg" className="section-card">
+              <Stack gap="md">
+                <SectionHeader
+                  title="Pesos de Fitness Aplicados"
+                  description="Distribución de importancia de los criterios en esta ejecución"
+                  icon={<Scale size={18} />}
+                />
+                <FitnessWeightsChart weights={data.fitness_weights} />
+              </Stack>
+            </Card>
+          )}
+        </SimpleGrid>
+      )}
+
       <RouteDetailsTable resultsBySlot={data.results_by_slot} />
       <InformacionEjecucion execution={data.execution} kpis={data.kpis} />
     </Stack>

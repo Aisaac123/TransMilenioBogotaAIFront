@@ -35,28 +35,10 @@ import { useNavigate } from 'react-router-dom';
 import { usePareto } from '../../hooks/usePareto';
 import { useChartTheme } from '../../hooks/useChartTheme';
 import { useMantineTheme } from '@mantine/core';
+import { objectiveLabel } from '../../components/charts/objectiveLabels';
 import type { ParetoSolution } from '../../services/types/optimization.types';
 import PageHeader from '../../components/ui/PageHeader';
 import EmptyState from '../../components/ui/EmptyState';
-
-const OBJECTIVE_LABELS: Record<string, string> = {
-  efficiency: 'Eficiencia',
-  equity: 'Equidad',
-  coverage: 'Cobertura',
-  transfers: 'Transferencias',
-  travel_time_real: 'Tiempo viaje',
-  operating_cost: 'Costo operativo',
-  route_directness: 'Rectitud',
-  economy: 'Economía',
-  speed: 'Velocidad',
-  speed_max: 'Velocidad máx.',
-  accessibility: 'Accesibilidad',
-  population_density: 'Densidad pob.',
-  redundancy: 'Redundancia',
-  emissions_estimate: 'Emisiones',
-};
-
-const objectiveLabel = (name: string) => OBJECTIVE_LABELS[name] ?? name;
 
 const ParetoExplorer = () => {
   const { executionId } = useParams<{ executionId: string }>();

@@ -238,6 +238,7 @@ export interface KPIs {
   
   // Métricas avanzadas del AG
   fitness_history_json?: string;
+  population_fitness_history_json?: string;
   hamming_distance_avg?: number;
   genetic_entropy?: number;
   selection_pressure?: number;

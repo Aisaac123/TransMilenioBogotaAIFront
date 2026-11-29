@@ -1,30 +1,58 @@
+import { useMemo } from 'react';
 import { useMantineTheme } from '@mantine/core';
-import { Area, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { useId } from 'react';
+import {
+  Area,
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { useChartTheme } from '../../hooks/useChartTheme';
 
 interface FitnessEvolutionChartProps {
-  data: {
-    generation: number;
-    fitness: number;
-  }[];
+  /** Fitness de toda la población por generación (List[List[float]]). */
+  populationHistory?: number[][] | null;
 }
 
-const FitnessEvolutionChart = ({ data }: FitnessEvolutionChartProps) => {
+interface GenPoint {
+  generation: number;
+  avg: number;
+  min: number;
+  max: number;
+}
+
+const toFinite = (values: unknown[]): number[] =>
+  values.filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+
+const FitnessEvolutionChart = ({ populationHistory }: FitnessEvolutionChartProps) => {
   const theme = useMantineTheme();
   const chart = useChartTheme();
-  const gradientId = useId();
-  const { axisColor, gridColor, brand, tooltipBg, tooltipBorder, tooltipShadow } = chart;
+  const { axisColor, gridColor, brand, dimmed, surface, tooltipBg, tooltipBorder, tooltipShadow } = chart;
+
+  const data = useMemo<GenPoint[]>(() => {
+    if (!populationHistory?.length) return [];
+    return populationHistory.map((gen, i) => {
+      const values = toFinite(Array.isArray(gen) ? gen : [gen]);
+      if (!values.length) return { generation: i + 1, avg: 0, min: 0, max: 0 };
+      const sum = values.reduce((a, b) => a + b, 0);
+      return {
+        generation: i + 1,
+        avg: sum / values.length,
+        min: Math.min(...values),
+        max: Math.max(...values),
+      };
+    });
+  }, [populationHistory]);
+
+  if (!data.length) return null;
 
   return (
-    <ResponsiveContainer width="100%" height={400}>
+    <ResponsiveContainer width="100%" height={380}>
       <LineChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-        <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={brand} stopOpacity={0.28} />
-            <stop offset="100%" stopColor={brand} stopOpacity={0} />
-          </linearGradient>
-        </defs>
         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
         <XAxis
           dataKey="generation"
@@ -43,6 +71,7 @@ const FitnessEvolutionChart = ({ data }: FitnessEvolutionChartProps) => {
           tickMargin={8}
           width={64}
           label={{ value: 'Fitness', angle: -90, position: 'insideLeft', fill: axisColor, fontSize: 12 }}
+          domain={['auto', 'auto']}
         />
         <Tooltip
           contentStyle={{
@@ -55,22 +84,65 @@ const FitnessEvolutionChart = ({ data }: FitnessEvolutionChartProps) => {
           }}
           labelStyle={{ color: 'var(--mantine-color-dimmed)', fontWeight: 600 }}
           itemStyle={{ color: 'var(--mantine-color-text)' }}
+          formatter={(value, name) => [
+            typeof value === 'number' ? value.toFixed(4) : value,
+            name === 'avg' ? 'Promedio' : name === 'min' ? 'Mínimo' : 'Máximo',
+          ]}
         />
-        <Legend wrapperStyle={{ fontSize: 12, color: chart.legendColor, paddingTop: 8 }} />
+        <Legend
+          wrapperStyle={{ fontSize: 12, color: chart.legendColor, paddingTop: 8 }}
+          formatter={(value) => (value === 'avg' ? 'Promedio' : value === 'min' ? 'Mínimo' : 'Máximo')}
+        />
+        {/* Banda min→max: área hasta max, luego "borrador" hasta min con el
+            color de superficie deja visible solo el rango de la población. */}
         <Area
           type="monotone"
-          dataKey="fitness"
+          dataKey="max"
           stroke="none"
-          fill={`url(#${gradientId})`}
+          fill={brand}
+          fillOpacity={0.14}
           isAnimationActive={false}
+          legendType="none"
+          tooltipType="none"
+        />
+        <Area
+          type="monotone"
+          dataKey="min"
+          stroke="none"
+          fill={surface}
+          isAnimationActive={false}
+          legendType="none"
+          tooltipType="none"
         />
         <Line
           type="monotone"
-          dataKey="fitness"
+          dataKey="min"
+          stroke={dimmed}
+          strokeWidth={1}
+          strokeDasharray="4 4"
+          dot={false}
+          name="min"
+          legendType="none"
+          tooltipType="none"
+        />
+        <Line
+          type="monotone"
+          dataKey="max"
+          stroke={dimmed}
+          strokeWidth={1}
+          strokeDasharray="4 4"
+          dot={false}
+          name="max"
+          legendType="none"
+          tooltipType="none"
+        />
+        <Line
+          type="monotone"
+          dataKey="avg"
           stroke={brand}
           strokeWidth={2.5}
           strokeLinecap="round"
-          name="Fitness"
+          name="avg"
           dot={false}
           activeDot={{ r: 4, strokeWidth: 0, fill: brand }}
         />
