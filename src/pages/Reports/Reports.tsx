@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { useReports } from '../../hooks/useReports';
 import { useHistory } from '../../hooks/useHistory';
 import { useLocation } from 'react-router-dom';
-import { Alert, Button, Card, Group, Select, SimpleGrid, Stack, Switch, Text, ThemeIcon, Title } from '@mantine/core';
+import { Alert, Button, Card, Group, Select, SimpleGrid, Stack, Switch, Text, ThemeIcon } from '@mantine/core';
 import { CheckCircle2, Download, FileSpreadsheet, FileText } from 'lucide-react';
+import PageHeader from '../../components/ui/PageHeader';
 
 const Reports = () => {
   const { isGenerating, generatePDF, generateExcel, generateHTML } = useReports();
@@ -48,10 +49,10 @@ const Reports = () => {
 
   return (
     <Stack gap="xl">
-      <div>
-        <Title order={2}>Informes</Title>
-        <Text c="dimmed" size="sm">Genera y descarga reportes de optimización</Text>
-      </div>
+      <PageHeader
+        title="Informes"
+        description="Genera y descarga reportes de optimización"
+      />
 
       <Card withBorder padding="lg" radius="md">
         <Stack gap="md">

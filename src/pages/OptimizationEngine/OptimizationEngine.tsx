@@ -1,6 +1,6 @@
 import { useOptimization } from '../../hooks/useOptimization';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, Card, Group, SegmentedControl, Stack, Text, Title } from '@mantine/core';
+import { Alert, Button, Card, Group, SegmentedControl, Stack, Text } from '@mantine/core';
 import { ArrowRight, Play, Square } from 'lucide-react';
 import OperationalParams from './OperationalParams';
 import GAParams from './GAParams';
@@ -9,6 +9,7 @@ import VisualizationParams from './VisualizationParams';
 import BusinessParams from './BusinessParams';
 import ExecutionLogs from '../../components/shared/ExecutionLogs';
 import ProgressIndicator from '../../components/shared/ProgressIndicator';
+import PageHeader from '../../components/ui/PageHeader';
 
 const OptimizationEngine = () => {
   const navigate = useNavigate();
@@ -28,12 +29,10 @@ const OptimizationEngine = () => {
 
   return (
     <Stack gap="xl">
-      <div>
-        <Title order={2}>Motor de Optimización</Title>
-        <Text c="dimmed" size="sm">
-          Configura y ejecuta el algoritmo genético para optimizar rutas
-        </Text>
-      </div>
+      <PageHeader
+        title="Motor de Optimización"
+        description="Configura y ejecuta el algoritmo genético para optimizar rutas"
+      />
 
       <Card withBorder padding="lg" radius="md">
         <Stack gap="sm">

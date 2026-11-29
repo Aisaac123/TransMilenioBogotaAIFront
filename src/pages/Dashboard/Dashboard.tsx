@@ -1,10 +1,11 @@
 import { useDashboardData } from '../../hooks/useDashboardData';
-import { Alert, Center, Loader, Stack, Text, Title } from '@mantine/core';
+import { Alert, Center, Loader, Stack, Text } from '@mantine/core';
 import { Play, Settings, FileText } from 'lucide-react';
 import DashboardKPIs from './DashboardKPIs';
 import DashboardMap from './DashboardMap';
 import QuickActions from './QuickActions';
 import SystemStatus from './SystemStatus';
+import PageHeader from '../../components/ui/PageHeader';
 
 const Dashboard = () => {
   const { data, isLoading, error } = useDashboardData();
@@ -39,12 +40,10 @@ const Dashboard = () => {
 
   return (
     <Stack gap="xl">
-      <div>
-        <Title order={2}>Dashboard General</Title>
-        <Text c="dimmed" size="sm">
-          Sistema de Soporte a Decisiones - TransMilenio Bogotá
-        </Text>
-      </div>
+      <PageHeader
+        title="Dashboard General"
+        description="Sistema de Soporte a Decisiones - TransMilenio Bogotá"
+      />
 
       <DashboardKPIs kpis={data.kpis} />
       <DashboardMap executions={data.recent_executions} />

@@ -1,8 +1,9 @@
 import { useDataManagement } from '../../hooks/useDataManagement';
-import { Stack, Text, Title } from '@mantine/core';
+import { Stack } from '@mantine/core';
 import GTFSUpload from './GTFSUpload';
 import DataPreview from './DataPreview';
 import ValidationReport from './ValidationReport';
+import PageHeader from '../../components/ui/PageHeader';
 
 const DataManagement = () => {
   const { files, isUploading, uploadFile, deleteFile } = useDataManagement();
@@ -12,12 +13,10 @@ const DataManagement = () => {
 
   return (
     <Stack gap="xl">
-      <div>
-        <Title order={2}>Gestión de Datos</Title>
-        <Text c="dimmed" size="sm">
-          Carga y valida archivos GTFS y matrices de demanda
-        </Text>
-      </div>
+      <PageHeader
+        title="Gestión de Datos"
+        description="Carga y valida archivos GTFS y matrices de demanda"
+      />
 
       <GTFSUpload
         onUpload={(file) => uploadFile(file, 'gtfs')}

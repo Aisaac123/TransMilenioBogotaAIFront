@@ -1,3 +1,7 @@
+import { Activity, CheckCircle2, Timer, TrendingUp, XCircle } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Card, Group, Text, ThemeIcon } from '@mantine/core';
+import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
 import type { DashboardKPIs as DashboardKPIsData } from '../../services/types/dashboard.types';
 
 interface DashboardKPIsProps {
@@ -9,42 +13,59 @@ interface KPICardProps {
   value: string | number;
   trend?: number;
   trendLabel?: string;
-  icon?: React.ReactNode;
+  icon?: ReactNode;
 }
 
 const KPICard = ({ title, value, trend, trendLabel, icon }: KPICardProps) => {
-  const trendColor = trend && trend > 0 ? 'green' : trend && trend < 0 ? 'red' : 'gray';
-  const trendSign = trend && trend > 0 ? '↑' : trend && trend < 0 ? '↓' : '';
+  const isPositive = trend !== undefined && trend > 0;
+  const isNegative = trend !== undefined && trend < 0;
+  const TrendIcon = isPositive ? ArrowUpRight : isNegative ? ArrowDownRight : Minus;
 
   return (
-    <div
-      style={{
-        backgroundColor: 'var(--mantine-color-body)',
-        border: '1px solid var(--mantine-color-default-border)',
-        borderRadius: 'var(--mantine-radius-md)',
-        padding: 'var(--mantine-spacing-lg)',
-      }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 'var(--mantine-spacing-sm)' }}>
-        <div>
-          <div style={{ fontSize: 'var(--mantine-font-size-xs)', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--mantine-color-dimmed)', marginBottom: 4 }}>
-            {title}
-          </div>
-          <div style={{ fontSize: 'var(--mantine-font-size-2xl)', fontWeight: 700 }}>{value}</div>
-        </div>
-        {icon}
-      </div>
+    <Card withBorder padding="lg" radius="lg">
+      <Group justify="space-between" align="flex-start" wrap="nowrap" mb="sm">
+        <Text
+          size="xs"
+          c="dimmed"
+          tt="uppercase"
+          fw={600}
+          style={{ letterSpacing: '0.06em' }}
+        >
+          {title}
+        </Text>
+        {icon && (
+          <ThemeIcon variant="light" radius="md" size="md">
+            {icon}
+          </ThemeIcon>
+        )}
+      </Group>
+      <Text
+        fw={700}
+        ff="Space Grotesk, Inter, sans-serif"
+        style={{ fontSize: '1.75rem', lineHeight: 1.1, letterSpacing: '-0.02em' }}
+      >
+        {value}
+      </Text>
       {trend !== undefined && (
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <span style={{ color: `var(--mantine-color-${trendColor}-6)`, fontWeight: 600, fontSize: 'var(--mantine-font-size-sm)' }}>
-            {trendSign} {Math.abs(trend)}%
-          </span>
-          <span style={{ fontSize: 'var(--mantine-font-size-xs)', color: 'var(--mantine-color-dimmed)' }}>
+        <Group gap={6} mt={6}>
+          <ThemeIcon
+            size="xs"
+            radius="xl"
+            variant="light"
+            color={isPositive ? 'green' : isNegative ? 'red' : 'gray'}
+          >
+            <TrendIcon size={11} />
+          </ThemeIcon>
+          <Text size="xs" c="dimmed">
+            <Text span fw={600} c={isPositive ? 'green.4' : isNegative ? 'red.4' : 'dimmed'}>
+              {isPositive ? '+' : ''}
+              {trend}%
+            </Text>{' '}
             {trendLabel || 'vs anterior'}
-          </span>
-        </div>
+          </Text>
+        </Group>
       )}
-    </div>
+    </Card>
   );
 };
 
@@ -53,15 +74,15 @@ const DashboardKPIs = ({ kpis }: DashboardKPIsProps) => {
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
         gap: 'var(--mantine-spacing-md)',
       }}
     >
-      <KPICard title="Total Ejecuciones" value={kpis.total_executions.toLocaleString()} />
-      <KPICard title="Ejecuciones Completadas" value={kpis.completed_executions.toLocaleString()} />
-      <KPICard title="Ejecuciones Fallidas" value={kpis.failed_executions.toLocaleString()} />
-      <KPICard title="Duración Promedio" value={`${kpis.avg_duration_seconds.toFixed(0)}s`} />
-      <KPICard title="Mejor Fitness Histórico" value={kpis.best_fitness_all_time.toFixed(4)} />
+      <KPICard title="Total Ejecuciones" value={kpis.total_executions.toLocaleString()} icon={<Activity size={16} />} />
+      <KPICard title="Completadas" value={kpis.completed_executions.toLocaleString()} icon={<CheckCircle2 size={16} />} />
+      <KPICard title="Fallidas" value={kpis.failed_executions.toLocaleString()} icon={<XCircle size={16} />} />
+      <KPICard title="Duración Promedio" value={`${kpis.avg_duration_seconds.toFixed(0)}s`} icon={<Timer size={16} />} />
+      <KPICard title="Mejor Fitness" value={kpis.best_fitness_all_time.toFixed(4)} icon={<TrendingUp size={16} />} />
     </div>
   );
 };

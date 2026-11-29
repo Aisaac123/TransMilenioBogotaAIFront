@@ -8,8 +8,8 @@ import './index.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <MantineProvider theme={theme} defaultColorScheme="auto">
-      <ColorSchemeScript defaultColorScheme="auto" />
+    <MantineProvider theme={theme} defaultColorScheme="dark">
+      <ColorSchemeScript defaultColorScheme="dark" />
       <Notifications position="top-right" />
       <App />
     </MantineProvider>

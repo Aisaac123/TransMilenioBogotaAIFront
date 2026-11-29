@@ -1,8 +1,9 @@
 import { useHistory } from '../../hooks/useHistory';
 import { useNavigate } from 'react-router-dom';
-import { Badge, Button, Card, Center, Group, Loader, Stack, Table, Text, Title } from '@mantine/core';
+import { Badge, Button, Card, Center, Group, Loader, Stack, Table, Text } from '@mantine/core';
 import { CheckCircle2, CircleDashed, Clock, Eye, FileText, RefreshCw, XCircle } from 'lucide-react';
 import type { Execution } from '../../services/types/optimization.types';
+import PageHeader from '../../components/ui/PageHeader';
 
 const STATUS_META: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
   completed: { label: 'Completado', color: 'green', icon: <CheckCircle2 size={14} /> },
@@ -35,12 +36,10 @@ const History = () => {
 
   return (
     <Stack gap="xl">
-      <div>
-        <Title order={2}>Historial de Ejecuciones</Title>
-        <Text c="dimmed" size="sm">
-          Registro de todas las optimizaciones realizadas
-        </Text>
-      </div>
+      <PageHeader
+        title="Historial de Ejecuciones"
+        description="Registro de todas las optimizaciones realizadas"
+      />
 
       <Card withBorder padding="lg" radius="md">
         {history.length === 0 ? (

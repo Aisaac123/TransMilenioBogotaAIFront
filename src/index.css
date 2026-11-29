@@ -1,10 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 @import '@mantine/core/styles.css';
 @import '@mantine/notifications/styles.css';
 
 @layer base {
   html,
   body {
-    font-family: 'Quicksand', system-ui, sans-serif;
+    font-family: 'Inter', system-ui, sans-serif;
   }
 
   body {
@@ -12,4 +13,84 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Tema oscuro: superficies profundas, bordes hairline, acentos finos  */
+/* ------------------------------------------------------------------ */
+[data-mantine-color-scheme='dark'] {
+  --mantine-color-body: #09090b;
+  --mantine-color-default: #101013;
+  --mantine-color-default-hover: #17171b;
+  --mantine-color-default-color: #f4f4f5;
+  --mantine-color-default-border: rgba(255, 255, 255, 0.07);
+  --mantine-color-text: #f4f4f5;
+  --mantine-color-dimmed: #8b8b93;
+  --mantine-color-placeholder: #5f5f66;
+  --mantine-color-anchor: #fafafa;
+  --mantine-color-anchor-hover: #ffffff;
+  --mantine-color-error: #f87171;
+  --mantine-color-error-light: rgba(248, 113, 113, 0.12);
+  --mantine-color-error-light-hover: rgba(248, 113, 113, 0.2);
+  --mantine-color-error-light-color: #fca5a5;
+  --mantine-color-error-outline: rgba(248, 113, 113, 0.3);
+  --mantine-color-error-outline-hover: rgba(248, 113, 113, 0.45);
+}
+
+/* Tema claro: neutros cálidos, no grises azulados */
+[data-mantine-color-scheme='light'] {
+  --mantine-color-body: #fafafa;
+  --mantine-color-default: #ffffff;
+  --mantine-color-default-hover: #f4f4f5;
+  --mantine-color-default-border: #e4e4e7;
+}
+
+/* Backdrop ambiental sutil: dos brillos radiales muy tenues */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, rgba(255, 255, 255, 0.04), transparent 60%),
+    radial-gradient(50rem 28rem at -10% 110%, rgba(255, 255, 255, 0.03), transparent 60%);
+}
+
+[data-mantine-color-scheme='light'] body::before {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, rgba(0, 0, 0, 0.03), transparent 60%),
+    radial-gradient(50rem 28rem at -10% 110%, rgba(0, 0, 0, 0.02), transparent 60%);
+}
+
+/* Scrollbars finas y discretas */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(128, 128, 128, 0.35) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.35);
+  border-radius: 8px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.55);
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::selection {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+[data-mantine-color-scheme='light'] ::selection {
+  background: rgba(0, 0, 0, 0.14);
 }

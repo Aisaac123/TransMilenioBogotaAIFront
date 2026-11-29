@@ -1,4 +1,4 @@
-import { AppShell, Avatar, Burger, Group, Menu, NavLink, ScrollArea, Text, UnstyledButton, useMantineColorScheme, useComputedColorScheme } from '@mantine/core';
+import { AppShell, Avatar, Burger, Center, Group, Menu, NavLink, ScrollArea, Text, ThemeIcon, UnstyledButton, useMantineColorScheme, useComputedColorScheme } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   LayoutDashboard,
@@ -11,6 +11,7 @@ import {
   LogOut,
   Moon,
   Pencil,
+  Route,
   Sun,
   User,
 } from 'lucide-react';
@@ -119,12 +120,24 @@ const AppLayout = () => {
       navbar={{ width: 260, breakpoint: 'sm', collapsed: { mobile: !opened } }}
       padding="md"
     >
-      <AppShell.Header>
+      <AppShell.Header
+        style={{
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          backgroundColor: 'color-mix(in srgb, var(--mantine-color-body) 72%, transparent)',
+          borderBottom: '1px solid var(--mantine-color-default-border)',
+        }}
+      >
         <Group h="100%" px="md" justify="space-between">
           <Group gap="sm">
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
-            <Text fw={700} size="lg">TransMind DSS</Text>
-            <Text c="dimmed" size="sm" visibleFrom="sm">
+            <ThemeIcon variant="light" radius="md" size="lg">
+              <Route size={18} />
+            </ThemeIcon>
+            <Text fw={800} size="lg" ff="Space Grotesk, Inter, sans-serif" style={{ letterSpacing: '-0.02em' }}>
+              TransMind
+            </Text>
+            <Text c="dimmed" size="sm" visibleFrom="sm" fw={500}>
               {pageTitle}
             </Text>
           </Group>
@@ -146,13 +159,16 @@ const AppLayout = () => {
               leftSection={<item.icon size={18} />}
               active={location.pathname === item.to}
               onClick={close}
-              variant="filled"
-              style={{ borderRadius: 'var(--mantine-radius-md)' }}
+              variant="subtle"
+              mod={{ active: location.pathname === item.to }}
+              styles={location.pathname === item.to ? { section: { color: 'var(--mantine-color-text)' } } : undefined}
             />
           ))}
-          <Text size="xs" c="dimmed" ta="center" mt="md" visibleFrom="sm">
-            Sistema de Soporte a Decisiones
-          </Text>
+          <Center mt="lg" visibleFrom="sm">
+            <Text size="xs" c="dimmed" ta="center" maw={180}>
+              Sistema de Soporte a Decisiones
+            </Text>
+          </Center>
         </ScrollArea>
       </AppShell.Navbar>
 

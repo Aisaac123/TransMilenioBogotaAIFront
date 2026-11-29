@@ -1,9 +1,10 @@
 import { useResults } from '../../hooks/useResults';
 import { useLocation } from 'react-router-dom';
-import { Alert, Center, Loader, Stack, Text, Title } from '@mantine/core';
+import { Alert, Center, Loader, Stack, Text } from '@mantine/core';
 import MapaRutas from './MapaRutas';
 import InformacionEjecucion from './InformacionEjecucion';
 import RouteDetailsTable from './RouteDetailsTable';
+import PageHeader from '../../components/ui/PageHeader';
 
 const Results = () => {
   const location = useLocation();
@@ -57,12 +58,10 @@ const Results = () => {
 
   return (
     <Stack gap="xl">
-      <div>
-        <Title order={2}>Resultados de Optimización</Title>
-        <Text c="dimmed" size="sm">
-          Análisis detallado de las mejoras en el sistema de transporte
-        </Text>
-      </div>
+      <PageHeader
+        title="Resultados de Optimización"
+        description="Análisis detallado de las mejoras en el sistema de transporte"
+      />
 
       <MapaRutas executionId={data.execution.execution_id} />
       <RouteDetailsTable resultsBySlot={data.results_by_slot} />
