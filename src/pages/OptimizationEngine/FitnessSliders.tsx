@@ -1,4 +1,4 @@
-import { Alert, SimpleGrid, Stack } from '@mantine/core';
+import { Alert, SimpleGrid, Stack, Text } from '@mantine/core';
 import { Scale } from 'lucide-react';
 import type { FitnessWeights } from '../../services/types/optimization.types';
 import { SectionCard, SliderField } from '../../components/ui/ParamField';
@@ -32,30 +32,41 @@ const FitnessSliders = ({ weights, onChange, disabled }: FitnessSlidersProps) =>
   };
 
   const total = Object.values(weights).reduce((sum, val) => sum + (val ?? 0), 0);
-  const isValid = Math.abs(total - 1.0) < 0.01;
+  const hasPositiveWeight = total > 0;
 
   return (
     <SectionCard
       title="Pesos de Fitness"
-      description="Criterios de evaluación — deben sumar 100%"
+      description="Importancia relativa de cada criterio — el sistema los normaliza automáticamente"
       icon={<Scale size={18} />}
     >
       <Stack gap="md">
+        {!hasPositiveWeight && (
+          <Alert color="yellow" variant="light">
+            Al menos un criterio debe tener importancia mayor a cero.
+          </Alert>
+        )}
         <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="lg">
-          {WEIGHT_FIELDS.map(({ key, label, tooltip }) => (
-            <SliderField
-              key={key}
-              label={label}
-              tooltip={tooltip}
-              value={weights[key] ?? 0}
-              onChange={(v) => handleChange(key, v)}
-              disabled={disabled}
-            />
-          ))}
+          {WEIGHT_FIELDS.map(({ key, label, tooltip }) => {
+            const value = weights[key] ?? 0;
+            const share = total > 0 ? (value / total) * 100 : 0;
+            return (
+              <SliderField
+                key={key}
+                label={label}
+                tooltip={tooltip}
+                value={value}
+                onChange={(v) => handleChange(key, v)}
+                disabled={disabled}
+                displayValue={`${share.toFixed(0)}%`}
+              />
+            );
+          })}
         </SimpleGrid>
-        <Alert color={isValid ? 'green' : 'red'} variant="light">
-          Total: {(total * 100).toFixed(0)}% {isValid ? '✓ válido' : '✗ debe sumar 100%'}
-        </Alert>
+        <Text size="xs" c="dimmed">
+          El valor mostrado es la participación efectiva de cada criterio tras la normalización.
+          Ajusta los pesos según las prioridades del sistema — no es necesario que sumen 100%.
+        </Text>
       </Stack>
     </SectionCard>
   );

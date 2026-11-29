@@ -2,7 +2,7 @@ import { ActionIcon, Button, Group, NumberInput, Stack, Text } from '@mantine/co
 import { Dna, Plus, Trash2 } from 'lucide-react';
 import type { GAParams as GAParamsData, DistanceBiasRange } from '../../services/types/optimization.types';
 import InfoTooltip from '../../components/ui/InfoTooltip';
-import { BoolField, FieldGrid, NumField, SectionCard } from '../../components/ui/ParamField';
+import { BoolField, FieldGrid, NumField, SectionCard, SubsectionLabel } from '../../components/ui/ParamField';
 
 interface GAParamsProps {
   params: GAParamsData;
@@ -33,23 +33,34 @@ const GAParamsEditor = ({ params, onChange, disabled }: GAParamsProps) => {
 
   return (
     <Stack gap="md">
-      <FieldGrid>
-        <NumField label="Tamaño población" tooltip="Número de individuos en cada generación del algoritmo genético. Valores mayores aumentan la diversidad pero requieren más tiempo." value={params.population_size} onChange={(v) => handleChange('population_size', v)} disabled={disabled} />
-        <NumField label="Generaciones" tooltip="Número de iteraciones del algoritmo genético. Más generaciones pueden mejorar la solución pero aumentan el tiempo de ejecución." value={params.generations} onChange={(v) => handleChange('generations', v)} disabled={disabled} />
-        <NumField label="Tasa mutación" tooltip="Probabilidad de que un individuo sufra mutación aleatoria. Valores típicos: 0.01-0.2." value={params.mutation_rate} onChange={(v) => handleChange('mutation_rate', v)} disabled={disabled} step={0.01} decimalScale={2} />
-        <NumField label="Tasa crossover" tooltip="Probabilidad de que dos padres se crucen para crear descendencia. Valores típicos: 0.7-0.9." value={params.crossover_rate} onChange={(v) => handleChange('crossover_rate', v)} disabled={disabled} step={0.01} decimalScale={2} />
-        <NumField label="Elitismo" tooltip="Número de mejores individuos que se preservan sin cambios en la siguiente generación." value={params.elitism_count} onChange={(v) => handleChange('elitism_count', v)} disabled={disabled} />
-        <NumField label="Tamaño torneo" tooltip="Número de individuos que compiten en el torneo de selección. Valores mayores aumentan la presión de selección." value={params.tournament_size} onChange={(v) => handleChange('tournament_size', v)} disabled={disabled} />
-        <NumField label="Longitud mínima ruta" tooltip="Número mínimo de paradas que debe tener una ruta generada." value={params.min_route_length} onChange={(v) => handleChange('min_route_length', v)} disabled={disabled} />
-        <NumField label="Longitud máxima ruta" tooltip="Número máximo de paradas que puede tener una ruta generada." value={params.max_route_length} onChange={(v) => handleChange('max_route_length', v)} disabled={disabled} />
-        <NumField label="Tiempo máximo viaje (min)" tooltip="Tiempo máximo permitido para un viaje completo. Rutas que excedan este tiempo serán penalizadas." value={params.max_travel_time_min} onChange={(v) => handleChange('max_travel_time_min', v)} disabled={disabled} step={0.1} decimalScale={1} />
-        <NumField label="Capacidad bus" tooltip="Número máximo de pasajeros que puede transportar un bus simultáneamente." value={params.bus_capacity} onChange={(v) => handleChange('bus_capacity', v)} disabled={disabled} />
-        <NumField label="Intervalo checkpoint" tooltip="Número de generaciones entre cada punto de control para guardar el progreso." value={params.checkpoint_interval} onChange={(v) => handleChange('checkpoint_interval', v)} disabled={disabled} />
-        <NumField label="Intervalo log" tooltip="Número de generaciones entre cada registro de progreso en los logs." value={params.log_interval} onChange={(v) => handleChange('log_interval', v)} disabled={disabled} />
-        <NumField label="Ratio muestra demanda" tooltip="Proporción de datos de demanda a usar para el cálculo (0-1)." value={params.demand_sample_ratio} onChange={(v) => handleChange('demand_sample_ratio', v)} disabled={disabled} step={0.01} decimalScale={2} />
-        <NumField label="Umbral filtro demanda" tooltip="Valor mínimo de demanda para incluir una parada en el cálculo." value={params.demand_filter_threshold} onChange={(v) => handleChange('demand_filter_threshold', v)} disabled={disabled} step={0.01} decimalScale={2} />
-        <NumField label="Penalización conectividad" tooltip="Penalización aplicada a rutas que no están bien conectadas al resto del sistema." value={params.connectivity_penalty} onChange={(v) => handleChange('connectivity_penalty', v)} disabled={disabled} />
-      </FieldGrid>
+      <Stack gap="md">
+        <SubsectionLabel>Evolución del algoritmo</SubsectionLabel>
+        <FieldGrid>
+          <NumField label="Tamaño población" tooltip="Número de individuos en cada generación del algoritmo genético. Valores mayores aumentan la diversidad pero requieren más tiempo." value={params.population_size} onChange={(v) => handleChange('population_size', v)} disabled={disabled} />
+          <NumField label="Generaciones" tooltip="Número de iteraciones del algoritmo genético. Más generaciones pueden mejorar la solución pero aumentan el tiempo de ejecución." value={params.generations} onChange={(v) => handleChange('generations', v)} disabled={disabled} />
+          <NumField label="Tasa mutación" tooltip="Probabilidad de que un individuo sufra mutación aleatoria. Valores típicos: 0.01-0.2." value={params.mutation_rate} onChange={(v) => handleChange('mutation_rate', v)} disabled={disabled} step={0.01} decimalScale={2} />
+          <NumField label="Tasa crossover" tooltip="Probabilidad de que dos padres se crucen para crear descendencia. Valores típicos: 0.7-0.9." value={params.crossover_rate} onChange={(v) => handleChange('crossover_rate', v)} disabled={disabled} step={0.01} decimalScale={2} />
+          <NumField label="Elitismo" tooltip="Número de mejores individuos que se preservan sin cambios en la siguiente generación." value={params.elitism_count} onChange={(v) => handleChange('elitism_count', v)} disabled={disabled} />
+          <NumField label="Tamaño torneo" tooltip="Número de individuos que compiten en el torneo de selección. Valores mayores aumentan la presión de selección." value={params.tournament_size} onChange={(v) => handleChange('tournament_size', v)} disabled={disabled} />
+        </FieldGrid>
+
+        <SubsectionLabel>Restricciones de rutas</SubsectionLabel>
+        <FieldGrid>
+          <NumField label="Longitud mínima ruta" tooltip="Número mínimo de paradas que debe tener una ruta generada." value={params.min_route_length} onChange={(v) => handleChange('min_route_length', v)} disabled={disabled} />
+          <NumField label="Longitud máxima ruta" tooltip="Número máximo de paradas que puede tener una ruta generada." value={params.max_route_length} onChange={(v) => handleChange('max_route_length', v)} disabled={disabled} />
+          <NumField label="Tiempo máximo viaje (min)" tooltip="Tiempo máximo permitido para un viaje completo. Rutas que excedan este tiempo serán penalizadas." value={params.max_travel_time_min} onChange={(v) => handleChange('max_travel_time_min', v)} disabled={disabled} step={0.1} decimalScale={1} />
+          <NumField label="Capacidad bus" tooltip="Número máximo de pasajeros que puede transportar un bus simultáneamente." value={params.bus_capacity} onChange={(v) => handleChange('bus_capacity', v)} disabled={disabled} />
+          <NumField label="Penalización conectividad" tooltip="Penalización aplicada a rutas que no están bien conectadas al resto del sistema." value={params.connectivity_penalty} onChange={(v) => handleChange('connectivity_penalty', v)} disabled={disabled} />
+        </FieldGrid>
+
+        <SubsectionLabel>Datos y seguimiento</SubsectionLabel>
+        <FieldGrid>
+          <NumField label="Intervalo checkpoint" tooltip="Número de generaciones entre cada punto de control para guardar el progreso." value={params.checkpoint_interval} onChange={(v) => handleChange('checkpoint_interval', v)} disabled={disabled} />
+          <NumField label="Intervalo log" tooltip="Número de generaciones entre cada registro de progreso en los logs." value={params.log_interval} onChange={(v) => handleChange('log_interval', v)} disabled={disabled} />
+          <NumField label="Ratio muestra demanda" tooltip="Proporción de datos de demanda a usar para el cálculo (0-1)." value={params.demand_sample_ratio} onChange={(v) => handleChange('demand_sample_ratio', v)} disabled={disabled} step={0.01} decimalScale={2} />
+          <NumField label="Umbral filtro demanda" tooltip="Valor mínimo de demanda para incluir una parada en el cálculo." value={params.demand_filter_threshold} onChange={(v) => handleChange('demand_filter_threshold', v)} disabled={disabled} step={0.01} decimalScale={2} />
+        </FieldGrid>
+      </Stack>
 
       <div>
         <Group gap={4} mb="xs">
@@ -75,6 +86,7 @@ const GAParamsEditor = ({ params, onChange, disabled }: GAParamsProps) => {
         </Stack>
       </div>
 
+      <SubsectionLabel>Opciones avanzadas</SubsectionLabel>
       <FieldGrid>
         <BoolField label="Habilitar Dijkstra" tooltip="Usa el algoritmo de Dijkstra para optimizar las rutas generadas. Mejora la calidad de las rutas pero aumenta el tiempo de cómputo." checked={params.enable_dijkstra_decoding} onChange={(v) => handleChange('enable_dijkstra_decoding', v)} disabled={disabled} />
         <BoolField label="Vectorización NumPy" tooltip="Usa operaciones vectorizadas de NumPy para acelerar cálculos. Significativamente más rápido para grandes conjuntos de datos." checked={params.enable_numpy_vectorization} onChange={(v) => handleChange('enable_numpy_vectorization', v)} disabled={disabled} />

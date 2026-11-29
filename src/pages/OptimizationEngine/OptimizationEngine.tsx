@@ -27,7 +27,7 @@ const OptimizationEngine = () => {
   } = useOptimization();
 
   const totalFitness = Object.values(params.fitness_weights).reduce((sum, val) => sum + val, 0);
-  const isValidFitness = Math.abs(totalFitness - 1.0) < 0.01;
+  const hasPositiveWeight = totalFitness > 0;
 
   return (
     <Stack gap="xl">
@@ -95,7 +95,7 @@ const OptimizationEngine = () => {
           size="lg"
           leftSection={<Play size={18} />}
           onClick={startOptimization}
-          disabled={isRunning || !isValidFitness}
+          disabled={isRunning || !hasPositiveWeight}
           loading={isRunning}
         >
           {isRunning ? 'Ejecutando...' : 'Iniciar Optimización'}
@@ -121,9 +121,9 @@ const OptimizationEngine = () => {
         </Button>
       </Group>
 
-      {!isValidFitness && (
+      {!hasPositiveWeight && (
         <Alert color="yellow" variant="light">
-          Los pesos de fitness deben sumar 100% para iniciar la optimización.
+          Asigna importancia a al menos un criterio de fitness para iniciar la optimización.
         </Alert>
       )}
 

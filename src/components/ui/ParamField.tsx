@@ -94,13 +94,14 @@ interface SliderFieldProps extends LabeledProps {
   value: number;
   onChange: (value: number) => void;
   disabled?: boolean;
+  displayValue?: string;
 }
 
-export const SliderField = ({ label, tooltip, value, onChange, disabled }: SliderFieldProps) => (
+export const SliderField = ({ label, tooltip, value, onChange, disabled, displayValue }: SliderFieldProps) => (
   <Stack gap={4}>
     <Group justify="space-between">
       <FieldLabel label={label} tooltip={tooltip} />
-      <Text size="sm" fw={700}>{(value * 100).toFixed(0)}%</Text>
+      <Text size="sm" fw={700} ff="monospace">{displayValue ?? `${(value * 100).toFixed(0)}%`}</Text>
     </Group>
     <Slider
       min={0}
@@ -118,4 +119,16 @@ export const FieldGrid = ({ children }: { children: ReactNode }) => (
   <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
     {children}
   </SimpleGrid>
+);
+
+export const SubsectionLabel = ({ children }: { children: ReactNode }) => (
+  <Text
+    size="xs"
+    fw={700}
+    tt="uppercase"
+    c="dimmed"
+    style={{ letterSpacing: '0.08em' }}
+  >
+    {children}
+  </Text>
 );

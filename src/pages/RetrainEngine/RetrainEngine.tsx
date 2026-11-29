@@ -261,6 +261,7 @@ const RetrainEngine = () => {
 
               <div>
                 <Button
+                  variant="filled"
                   leftSection={<RefreshCw size={18} />}
                   onClick={handleStartRetrain}
                   disabled={!selectedExecution}

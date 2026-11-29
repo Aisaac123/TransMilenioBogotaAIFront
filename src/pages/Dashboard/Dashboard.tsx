@@ -4,7 +4,7 @@ import { Play, Settings, FileText } from 'lucide-react';
 import DashboardKPIs from './DashboardKPIs';
 import DashboardMap from './DashboardMap';
 import QuickActions from './QuickActions';
-import SystemStatus from './SystemStatus';
+import RecentActivity from './RecentActivity';
 import PageHeader from '../../components/ui/PageHeader';
 
 const Dashboard = () => {
@@ -48,7 +48,7 @@ const Dashboard = () => {
       <DashboardKPIs kpis={data.kpis} />
       <DashboardMap executions={data.recent_executions} />
       <SimpleGrid cols={{ base: 1, lg: 2 }}>
-        <SystemStatus status={data.system_status} />
+        <RecentActivity executions={data.recent_executions} />
         <QuickActions actions={quickActions} />
       </SimpleGrid>
     </Stack>
