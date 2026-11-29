@@ -335,7 +335,7 @@ export interface OptimizationStatus {
 export interface RetrainRequest {
   checkpoint_path: string;
   additional_generations: number;
-  parameters?: Record<string, unknown>;
+  config?: OptimizationParams;
 }
 
 export interface RetrainResponse {

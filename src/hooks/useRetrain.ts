@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import type { OptimizationParams } from '../services/types/optimization.types';
+import { optimizationApi } from '../services/api/optimizationApi';
 import { authenticatedWsUrl } from '../services/api/authenticatedWsUrl';
 
 interface WebSocketLog {
@@ -101,24 +102,11 @@ export const useRetrain = () => {
       addLog(`Checkpoint: ${params.checkpoint_path}`);
       addLog(`Generaciones adicionales: ${params.additional_generations}`);
       
-      const response = await fetch('http://127.0.0.1:8000/api/v1/optimization/retrain', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-        },
-        body: JSON.stringify({
-          checkpoint_path: params.checkpoint_path,
-          additional_generations: params.additional_generations,
-          config: params.config,
-        }),
+      const data = await optimizationApi.retrainOptimization({
+        checkpoint_path: params.checkpoint_path,
+        additional_generations: params.additional_generations,
+        config: params.config,
       });
-      
-      if (!response.ok) {
-        throw new Error('Error al iniciar reentrenamiento');
-      }
-      
-      const data = await response.json();
       
       
       setExecutionId(data.execution_id);
@@ -141,8 +129,16 @@ export const useRetrain = () => {
       wsRef.current = null;
     }
 
+    if (executionId) {
+      try {
+        await optimizationApi.cancelOptimization(executionId);
+        addLog('Reentrenamiento detenido por el usuario');
+      } catch (error) {
+        addLog(`Error al detener: ${error instanceof Error ? error.message : 'Error desconocido'}`);
+      }
+    }
     setIsRunning(false);
-  }, []);
+  }, [executionId, addLog]);
 
   // Limpiar WebSocket al desmontar
   useEffect(() => {
