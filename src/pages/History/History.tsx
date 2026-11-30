@@ -25,11 +25,23 @@ const STATUS_META: Record<string, { label: string; color: string; icon: React.Re
 
 const ACTIVE_STATUSES = new Set(['pending', 'running']);
 
+// `execution.mode` en BD puede ser 'individual' | 'map' | 'weighted':
+// para el algoritmo ponderado + cromosoma individual el backend guarda
+// 'weighted' (alias de 'individual' en el motor v1). NSGA nunca aparece
+// aquí — el algoritmo viaja en `algorithm_mode`.
 const MODE_LABELS: Record<string, string> = {
   individual: 'Rutas individuales',
   map: 'Mapa de rutas',
   mapa: 'Mapa de rutas',
+  weighted: 'Rutas individuales',
 };
+
+// Opciones del filtro: solo valores que realmente puede tener `mode`.
+const MODE_FILTER_OPTIONS = [
+  { value: 'individual', label: 'Rutas individuales' },
+  { value: 'map', label: 'Mapa de rutas' },
+  { value: 'weighted', label: 'Rutas individuales (ponderado)' },
+];
 
 const ALGORITHM_LABELS: Record<string, string> = {
   weighted: 'Ponderado',
@@ -124,7 +136,7 @@ const History = () => {
               />
               <Select
                 placeholder="Todos los modos"
-                data={Object.entries(MODE_LABELS).map(([value, label]) => ({ value, label }))}
+                data={MODE_FILTER_OPTIONS}
                 value={modeFilter}
                 onChange={setModeFilter}
                 clearable

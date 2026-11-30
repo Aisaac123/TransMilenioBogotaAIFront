@@ -11,6 +11,9 @@ interface RecentActivityProps {
 
 const MODE_LABELS: Record<string, string> = {
   individual: 'Individual',
+  // 'weighted' en BD = algoritmo ponderado con cromosoma individual
+  // (alias de 'individual' en el motor v1).
+  weighted: 'Individual',
   mapa: 'Mapa',
   map: 'Mapa',
 };
