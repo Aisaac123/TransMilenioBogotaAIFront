@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Clock, TriangleAlert } from 'lucide-react';
-import { Badge, Box, Group, NumberInput, Paper, Select, Stack, Text } from '@mantine/core';
+import { Badge, Group, NumberInput, Paper, Select, Stack, Text } from '@mantine/core';
 import type { OperationalParams as OperationalParamsData } from '../../services/types/optimization.types';
 import { BoolField, FieldGrid, NumField, SectionCard } from '../../components/ui/ParamField';
 import { computeFranjas, formatHour } from '../../utils/slots';
@@ -71,9 +71,7 @@ const OperationalParams = ({ params, onChange, disabled, mode = 'individual' }: 
       icon={<Clock size={18} />}
     >
       <Stack gap="md">
-        {/* Switch + rutas por franja en la misma fila: el input ocupa el
-            espacio restante a la derecha y es visible con o sin franjas. */}
-        <Group gap="lg" align="flex-end" wrap="wrap">
+        <FieldGrid>
           <BoolField
             label="Analizar por franjas horarias"
             tooltip="Divide el horario del servicio en franjas (ej. cada 2 horas) y optimiza rutas independientes por franja. Actívalo si la demanda cambia entre la mañana y la tarde."
@@ -81,27 +79,25 @@ const OperationalParams = ({ params, onChange, disabled, mode = 'individual' }: 
             onChange={(v) => handleChange('enable_time_slots', v)}
             disabled={disabled}
           />
-          <Box style={{ flex: '1 1 260px', maxWidth: 340, minWidth: 0 }}>
-            <NumField
-              label={isMap ? 'Rutas por mapa' : 'Rutas por franja'}
-              tooltip={
-                isMap
-                  ? 'Cuántas rutas conforman cada mapa de transporte por franja.'
-                  : params.enable_time_slots
-                    ? 'Cuántas rutas independientes se generan dentro de cada franja horaria.'
-                    : 'Sin franjas el día se analiza como una sola franja completa: este valor define cuántas rutas se generan en ella.'
-              }
-              value={params.num_routes_per_slot}
-              onChange={(v) => handleChange('num_routes_per_slot', v)}
-              disabled={disabled}
-              min={1}
-            />
-          </Box>
-        </Group>
-
-        {params.enable_time_slots ? (
-          <>
-            <FieldGrid>
+          {/* Siempre visible: sin franjas el día es una sola franja completa
+              y el backend genera N rutas dentro de ella (config_applier
+              activa time slots si num_routes_per_slot > 1). */}
+          <NumField
+            label={isMap ? 'Rutas por mapa' : 'Rutas por franja'}
+            tooltip={
+              isMap
+                ? 'Cuántas rutas conforman cada mapa de transporte por franja.'
+                : params.enable_time_slots
+                  ? 'Cuántas rutas independientes se generan dentro de cada franja horaria.'
+                  : 'Sin franjas el día se analiza como una sola franja completa: este valor define cuántas rutas se generan en ella.'
+            }
+            value={params.num_routes_per_slot}
+            onChange={(v) => handleChange('num_routes_per_slot', v)}
+            disabled={disabled}
+            min={1}
+          />
+          {params.enable_time_slots && (
+            <>
               <NumField
                 label="Hora inicio servicio"
                 tooltip="Hora (0-24, formato 24h) en la que inicia el servicio de transporte."
@@ -150,9 +146,12 @@ const OperationalParams = ({ params, onChange, disabled, mode = 'individual' }: 
                   />
                 )}
               </div>
-            </FieldGrid>
+            </>
+          )}
+        </FieldGrid>
 
-            <Paper withBorder radius="md" p="sm" bg="var(--mantine-color-body)">
+        {params.enable_time_slots ? (
+          <Paper withBorder radius="md" p="sm" bg="var(--mantine-color-body)">
               <Stack gap={6}>
                 <Group gap="xs">
                   <Text size="xs" fw={700} tt="uppercase" c="dimmed" style={{ letterSpacing: '0.06em' }}>
@@ -197,7 +196,6 @@ const OperationalParams = ({ params, onChange, disabled, mode = 'individual' }: 
                 )}
               </Stack>
             </Paper>
-          </>
         ) : (
           // Sin franjas el campo ya está visible junto al switch; el backend
           // convierte el día en una sola franja completa (config_applier
