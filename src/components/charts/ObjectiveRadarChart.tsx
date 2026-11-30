@@ -10,6 +10,7 @@ import {
   Tooltip,
 } from 'recharts';
 import { useChartTheme } from '../../hooks/useChartTheme';
+import { objectiveLabel } from './objectiveLabels';
 
 interface ObjectiveRadarChartProps {
   /** Vector de objetivos normalizado [0,1] (mayor = mejor). */
@@ -26,7 +27,7 @@ const ObjectiveRadarChart = ({ vector, labels = {} }: ObjectiveRadarChartProps) 
     return Object.entries(vector)
       .filter(([, v]) => typeof v === 'number' && Number.isFinite(v))
       .map(([name, value]) => ({
-        objective: labels[name] ?? name,
+        objective: labels[name] ?? objectiveLabel(name),
         value: Math.min(1, Math.max(0, value)),
         fullMark: 1,
       }));

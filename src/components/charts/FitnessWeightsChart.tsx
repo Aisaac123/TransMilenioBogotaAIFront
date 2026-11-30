@@ -12,27 +12,11 @@ import {
   YAxis,
 } from 'recharts';
 import { useChartTheme } from '../../hooks/useChartTheme';
+import { objectiveLabel } from './objectiveLabels';
 
 interface FitnessWeightsChartProps {
   weights?: Record<string, number> | null;
 }
-
-const WEIGHT_LABELS: Record<string, string> = {
-  efficiency: 'Eficiencia',
-  equity: 'Equidad',
-  coverage: 'Cobertura',
-  transfers: 'Transferencias',
-  travel_time_real: 'Tiempo de viaje',
-  operating_cost: 'Costo operativo',
-  route_directness: 'Rectitud',
-  economy: 'Economía',
-  speed: 'Velocidad',
-  speed_max: 'Velocidad máx.',
-  accessibility: 'Accesibilidad',
-  population_density: 'Densidad pob.',
-  redundancy: 'Redundancia',
-  emissions_estimate: 'Emisiones',
-};
 
 const FitnessWeightsChart = ({ weights }: FitnessWeightsChartProps) => {
   const theme = useMantineTheme();
@@ -44,7 +28,7 @@ const FitnessWeightsChart = ({ weights }: FitnessWeightsChartProps) => {
     return Object.entries(weights)
       .filter(([, v]) => typeof v === 'number' && v > 0)
       .map(([name, value]) => ({
-        name: WEIGHT_LABELS[name] ?? name,
+        name: objectiveLabel(name),
         raw: name,
         weight: value,
       }))

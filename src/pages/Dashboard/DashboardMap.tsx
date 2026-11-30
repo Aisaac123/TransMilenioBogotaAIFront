@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
-import { Card, Center, Select, Skeleton, Stack, Text } from '@mantine/core';
+import { useState } from 'react';
+import { Card, Select, Stack } from '@mantine/core';
 import { Map as MapIcon } from 'lucide-react';
 import type { DashboardExecution } from '../../services/types/dashboard.types';
-import { API_CONFIG } from '../../config/api';
+import RouteMapFrame from '../../components/maps/RouteMapFrame';
 import SectionHeader from '../../components/ui/SectionHeader';
 
 interface DashboardMapProps {
@@ -11,48 +11,7 @@ interface DashboardMapProps {
 
 const DashboardMap = ({ executions }: DashboardMapProps) => {
   const [selectedExecutionId, setSelectedExecutionId] = useState<string>('');
-  const [htmlContent, setHtmlContent] = useState<string>('');
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
   const effectiveExecutionId = selectedExecutionId || executions[0]?.execution_id || '';
-
-  useEffect(() => {
-    const fetchVisualization = async () => {
-      if (!effectiveExecutionId) {
-        setIsLoading(false);
-        setHtmlContent('');
-        return;
-      }
-
-      try {
-        setIsLoading(true);
-        setError(null);
-
-        const response = await fetch(
-          `${API_CONFIG.BASE_URL}/results/${effectiveExecutionId}/visualization/routes_map_interactive`,
-          {
-            headers: {
-              'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-            },
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error('Error al cargar el mapa de rutas');
-        }
-
-        const html = await response.text();
-        setHtmlContent(html);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Error desconocido');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchVisualization();
-  }, [effectiveExecutionId]);
 
   const executionOptions = executions.map((e) => ({
     value: e.execution_id,
@@ -79,44 +38,7 @@ const DashboardMap = ({ executions }: DashboardMapProps) => {
           }
         />
 
-        <div
-          style={{
-            height: 500,
-            borderRadius: 'var(--mantine-radius-lg)',
-            overflow: 'hidden',
-            position: 'relative',
-            backgroundColor: 'var(--mantine-color-body)',
-          }}
-        >
-          {isLoading && (
-            <Skeleton visible height="100%" radius={0}>
-              <Center h="100%">
-                <Text size="sm" c="dimmed">Cargando mapa...</Text>
-              </Center>
-            </Skeleton>
-          )}
-
-          {error && (
-            <Center h="100%">
-              <Text c="red" size="sm">{error}</Text>
-            </Center>
-          )}
-
-          {!isLoading && !error && htmlContent && (
-            <iframe
-              srcDoc={htmlContent}
-              style={{ width: '100%', height: '100%', border: 0 }}
-              title="Mapa de Rutas"
-              sandbox="allow-scripts allow-same-origin"
-            />
-          )}
-
-          {!isLoading && !error && !htmlContent && (
-            <Center h="100%">
-              <Text c="dimmed">No hay mapa disponible para esta ejecución</Text>
-            </Center>
-          )}
-        </div>
+        <RouteMapFrame executionId={effectiveExecutionId} height={500} />
       </Stack>
     </Card>
   );

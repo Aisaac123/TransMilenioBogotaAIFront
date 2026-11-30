@@ -25,8 +25,21 @@ interface GenPoint {
   max: number;
 }
 
+interface FitnessEntry {
+  fitness?: unknown;
+}
+
+/** Acepta floats o entradas enriquecidas {fitness: n} del formato v2. */
 const toFinite = (values: unknown[]): number[] =>
-  values.filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+  values
+    .map((v) =>
+      typeof v === 'number'
+        ? v
+        : v && typeof v === 'object' && 'fitness' in (v as FitnessEntry)
+          ? (v as FitnessEntry).fitness
+          : NaN,
+    )
+    .filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
 
 const FitnessEvolutionChart = ({ populationHistory }: FitnessEvolutionChartProps) => {
   const theme = useMantineTheme();

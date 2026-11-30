@@ -1,8 +1,6 @@
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
-import type { 
+import type {
   OptimizationParams,
-  OptimizationStartRequest, 
-  OptimizationStartResponse,
   OptimizationStartResponseV2,
   OptimizationStatus,
   RetrainRequest,
@@ -54,26 +52,6 @@ export class OptimizationApi {
 
   constructor() {
     this.baseUrl = API_CONFIG.BASE_URL;
-  }
-
-  async startOptimization(request: OptimizationStartRequest): Promise<OptimizationStartResponse> {
-    const response = await fetch(
-      `${this.baseUrl}${API_ENDPOINTS.OPTIMIZATION_START}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-        },
-        body: JSON.stringify(request),
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error('Error starting optimization');
-    }
-
-    return response.json();
   }
 
   /** Arranque v2: union discriminada weighted|nsga2|nsga3 + eje cromosoma. */

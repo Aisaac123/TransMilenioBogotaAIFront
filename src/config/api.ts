@@ -21,7 +21,6 @@ export const API_ENDPOINTS = {
   HISTORY_DELETE: (id: string) => `/history/${id}`,
   
   // Optimization
-  OPTIMIZATION_START: '/optimization/start',
   OPTIMIZATION_V2: '/optimization/v2',
   OPTIMIZATION_AHP: '/optimization/ahp',
   OPTIMIZATION_STATUS: (id: string) => `/optimization/status/${id}`,
