@@ -30,8 +30,6 @@ const WEIGHT_FIELDS: { key: keyof FitnessWeights; label: string; tooltip: string
   { key: 'emissions_estimate', label: 'Emisiones estimadas', tooltip: 'Estima las emisiones contaminantes del sistema. Valores altos priorizan rutas con menor huella ambiental.' },
 ];
 
-const MAX_AHP_CRITERIA = 9;
-
 /**
  * Sección única de prioridades: pesos directos (sliders) o asistente AHP
  * (comparación pareada). Ambos escriben el mismo `fitness_weights` — AHP
@@ -68,10 +66,10 @@ const WeightsSection = ({ weights, onChange, disabled, algorithmMode = 'weighted
         icon={<Scale size={18} />}
       >
         <Alert color="gray" variant="light" icon={<Info size={16} />}>
-          En modo <b>{algorithmMode === 'nsga2' ? 'NSGA-II' : 'NSGA-III'}</b> la selección es por
-          dominancia de Pareto: los pesos no intervienen en la evolución ni en el ranking
-          TOPSIS. Define qué criterios importan en <b>«Objetivos del frente»</b> (sección
-          Algoritmo de Optimización).
+          En modo <b>{algorithmMode === 'nsga2' ? 'NSGA-II' : 'NSGA-III'}</b> el algoritmo compara
+          las rutas criterio por criterio (sin sumar pesos) y te devuelve un menú de opciones
+          equilibradas. Define qué criterios importan en <b>«Criterios a equilibrar»</b>
+          (sección Algoritmo de Optimización).
         </Alert>
       </SectionCard>
     );
@@ -128,12 +126,11 @@ const WeightsSection = ({ weights, onChange, disabled, algorithmMode = 'weighted
           <Stack gap="md">
             <MultiSelect
               label="Criterios a ponderar"
-              description="Elige con qué criterios armar la matriz de comparación (2 a 9 recomendado)."
+              description="Elige con qué criterios armar la matriz de comparación. Con más de 9 la comparación se vuelve menos confiable (se avisa, no se bloquea)."
               placeholder="Selecciona criterios…"
               data={OBJECTIVE_OPTIONS}
               value={ahpObjectives}
               onChange={setAhpObjectives}
-              maxValues={MAX_AHP_CRITERIA}
               disabled={disabled}
               searchable
               clearable

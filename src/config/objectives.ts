@@ -15,7 +15,9 @@ export const OBJECTIVE_OPTIONS = [
   { value: 'economy', label: 'Economía' },
   { value: 'speed', label: 'Velocidad' },
   { value: 'speed_max', label: 'Velocidad máxima' },
-  { value: 'accessibility', label: 'Accesibilidad' },
+  // accessibility: implementable=False en el registry (sin datos PCD) —
+  // se reporta como KPI, no entra al frente de Pareto.
+  { value: 'accessibility', label: 'Accesibilidad (datos limitados)' },
   { value: 'population_density', label: 'Densidad poblacional' },
   { value: 'redundancy', label: 'Redundancia' },
   { value: 'emissions_estimate', label: 'Emisiones estimadas' },

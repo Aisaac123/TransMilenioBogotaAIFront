@@ -14,7 +14,7 @@ import type {
   NormalizationMode,
   OptimizationParams,
 } from '../../services/types/optimization.types';
-import { SectionCard } from '../../components/ui/ParamField';
+import { FieldLabel, SectionCard } from '../../components/ui/ParamField';
 import OptionCards from '../../components/ui/OptionCards';
 import { OBJECTIVE_OPTIONS } from '../../config/objectives';
 
@@ -53,7 +53,7 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
   return (
     <SectionCard
       title="Algoritmo de Optimización"
-      description="Cómo se elige la mejor ruta: un solo resultado ponderado, o un menú de opciones equilibradas (NSGA-II/III)"
+      description="Cómo decide el sistema cuál es la mejor ruta"
       icon={<Brain size={18} />}
     >
       <Stack gap="lg">
@@ -65,48 +65,48 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
             {
               value: 'weighted',
               label: 'Ponderado',
-              description: 'Suma ponderada de criterios con pesos manuales. Un solo "mejor" resultado.',
+              description: 'Elige UNA ruta: la que mejor combina tus pesos de importancia.',
               icon: <Scale size={17} />,
             },
             {
               value: 'nsga2',
               label: 'NSGA-II',
-              description: 'Frente de Pareto por no-dominancia + crowding. Sin restricción de objetivos.',
+              description: 'Te da VARIAS rutas opciones que equilibran criterios distintos, sin elegir una sola.',
               icon: <GitBranch size={17} />,
             },
             {
               value: 'nsga3',
               label: 'NSGA-III',
-              description: 'Referencia por puntos del simplex (Das-Dennis). Mejor dispersión en muchos objetivos.',
+              description: 'Igual que NSGA-II, pero reparte mejor las opciones cuando hay muchos criterios.',
               icon: <Waypoints size={17} />,
             },
           ]}
         />
 
-        <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
-          <MultiSelect
-            label="Objetivos del frente"
-            description="Vacío = set núcleo (7 criterios). Solo NSGA: define las dimensiones del Pareto y del ranking TOPSIS."
-            placeholder="Todos los objetivos núcleo"
-            data={OBJECTIVE_OPTIONS}
-            value={objectives ?? []}
-            onChange={(v) => patch({ objectives: v.length ? v : null })}
-            disabled={disabled}
-            searchable
-            clearable
-          />
+        <SimpleGrid cols={{ base: 1, md: isNsga ? 2 : 1 }} spacing="lg">
+          {isNsga && (
+            <MultiSelect
+              label={<FieldLabel label="Criterios a equilibrar" tooltip="Qué aspectos debe considerar el algoritmo al comparar rutas (ej: cobertura, equidad, costo). Vacío = los 7 criterios principales. Solo aplica a NSGA." />}
+              placeholder="Los 7 criterios principales"
+              data={OBJECTIVE_OPTIONS}
+              value={objectives ?? []}
+              onChange={(v) => patch({ objectives: v.length ? v : null })}
+              disabled={disabled}
+              searchable
+              clearable
+            />
+          )}
           {isNsga ? (
             <Alert color="gray" variant="light" icon={<Info size={16} />}>
-              Normalización <b>adaptativa</b>: los rangos se recalculan por
-              generación (requerido por la selección de nichos NSGA).
+              La comparación entre criterios se reajusta sola en cada
+              generación (requerido por NSGA).
             </Alert>
           ) : (
             <Select
-              label="Normalización"
-              description="adaptive: rangos por generación. static: rangos congelados tras la 1ª población (fitness comparable entre generaciones)."
+              label={<FieldLabel label="Comparación entre criterios" tooltip="adaptive: los criterios se comparan con la escala del momento (más justo entre generaciones). static: la escala queda fija desde el inicio (el puntaje es comparable de una generación a otra)." />}
               data={[
-                { value: 'adaptive', label: 'Adaptativa por generación' },
-                { value: 'static', label: 'Estática (congelada)' },
+                { value: 'adaptive', label: 'Se reajusta cada generación' },
+                { value: 'static', label: 'Escala fija desde el inicio' },
               ]}
               value={normalization}
               onChange={(v) => patch({ normalization_mode: (v as NormalizationMode) ?? 'adaptive' })}
@@ -119,8 +119,7 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
         {isNsga && (
           <Stack gap="md">
             <Switch
-              label="Modelo de islas"
-              description="Subpoblaciones que evolucionan por separado y migran individuos (secuencial por defecto)."
+              label={<FieldLabel label="Búsqueda por grupos (islas)" tooltip="Divide la búsqueda en grupos que evolucionan por separado y comparten algunas rutas. Da más variedad de soluciones, pero tarda más." />}
               checked={islandsEnabled}
               onChange={(e) =>
                 patch({
@@ -132,19 +131,19 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
               disabled={disabled}
             />
             {islandsEnabled && (
-              <SimpleGrid cols={{ base: 2, md: 4 }} spacing="md">
+              <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
                 <NumberInput
-                  label="Nº islas"
+                  label={<FieldLabel label="Cantidad de grupos" tooltip="En cuántos grupos se divide la población (2 a 8 suele bastar)." />}
                   value={islandParams.num_islands ?? 4}
                   onChange={(v) => patch({ island_params: { ...islandParams, num_islands: Number(v) || 4 } })}
                   min={1} max={16} disabled={disabled}
                 />
                 <Select
-                  label="Topología"
+                  label={<FieldLabel label="Cómo se conectan" tooltip="Cómo intercambian rutas los grupos: anillo (cada uno pasa al siguiente), estrella (todos pasan por uno central), broadcast (todos comparten con todos) o aleatoria." />}
                   data={[
                     { value: 'ring', label: 'Anillo' },
-                    { value: 'star', label: 'Estrella (hub)' },
-                    { value: 'broadcast', label: 'Broadcast' },
+                    { value: 'star', label: 'Estrella (un grupo central)' },
+                    { value: 'broadcast', label: 'Todos comparten con todos' },
                     { value: 'fully_connected', label: 'Totalmente conectada' },
                     { value: 'random', label: 'Aleatoria' },
                   ]}
@@ -153,38 +152,37 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
                   disabled={disabled} allowDeselect={false}
                 />
                 <NumberInput
-                  label="Migración cada N gens"
+                  label={<FieldLabel label="Intercambio cada N generaciones" tooltip="Cada cuántas generaciones los grupos intercambian rutas entre sí." />}
                   value={islandParams.migration_interval ?? 5}
                   onChange={(v) => patch({ island_params: { ...islandParams, migration_interval: Number(v) || 5 } })}
                   min={1} max={100} disabled={disabled}
                 />
                 <NumberInput
-                  label="Migrantes"
+                  label={<FieldLabel label="Rutas que migran" tooltip="Cuántas rutas se intercambian en cada migración." />}
                   value={islandParams.migrants_count ?? 1}
                   onChange={(v) => patch({ island_params: { ...islandParams, migrants_count: Number(v) || 1 } })}
                   min={1} max={20} disabled={disabled}
                 />
                 <Select
-                  label="Política de migrantes"
+                  label={<FieldLabel label="Qué rutas migran" tooltip="Criterio para elegir las rutas que se comparten: las más diferentes (diversidad), al azar, o las de mejor puntaje." />}
                   data={[
-                    { value: 'crowding', label: 'Crowding (diversidad)' },
-                    { value: 'random', label: 'Aleatoria' },
-                    { value: 'fitness', label: 'Mejor fitness' },
+                    { value: 'crowding', label: 'Las más diferentes' },
+                    { value: 'random', label: 'Al azar' },
+                    { value: 'fitness', label: 'Las de mejor puntaje' },
                   ]}
                   value={islandParams.migrant_policy ?? 'crowding'}
                   onChange={(v) => patch({ island_params: { ...islandParams, migrant_policy: (v as IslandParams['migrant_policy']) ?? 'crowding' } })}
                   disabled={disabled} allowDeselect={false}
                 />
                 <Select
-                  label="Reference divisions (p)"
-                  description="Solo NSGA-III: H = C(M+p-1, p-1) puntos de referencia."
+                  label={<FieldLabel label="Divisiones de referencia (p)" tooltip="Solo NSGA-III: más divisiones = opciones más repartidas en el espectro de criterios, pero exige una población mayor para aprovecharlas." />}
                   data={['3', '4', '5', '6'].map((d) => ({ value: d, label: `p = ${d}` }))}
                   value={String(params.nsga_params?.reference_divisions ?? 4)}
                   onChange={(v) => patch({ nsga_params: { reference_divisions: Number(v) || 4 } })}
                   disabled={disabled || mode !== 'nsga3'} allowDeselect={false}
                 />
                 <Switch
-                  label="Migración adaptativa"
+                  label={<FieldLabel label="Intercambio adaptativo" tooltip="Ajusta la frecuencia de intercambio según qué tan diferentes van quedando los grupos (menos cuando ya convergieron)." />}
                   checked={islandParams.adaptive ?? true}
                   onChange={(e) => patch({ island_params: { ...islandParams, adaptive: e.currentTarget.checked } })}
                   disabled={disabled}

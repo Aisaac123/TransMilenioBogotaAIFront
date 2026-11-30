@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Alert, Button, Group, NumberInput, Stack, Text } from '@mantine/core';
+import { Alert, Button, Group, NumberInput, Paper, SimpleGrid, Stack, Text } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 import { Scale } from 'lucide-react';
 import { notifications } from '@mantine/notifications';
 import { optimizationApi } from '../../services/api/optimizationApi';
@@ -29,6 +30,7 @@ const AhpMatrixInput = ({ objectives, labels = {}, disabled, onWeightsApplied }:
   const [rawInput, setRawInput] = useState<Record<string, string>>({});
   const [invalidCells, setInvalidCells] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
+  const isMobile = useMediaQuery('(max-width: 48em)');
 
   const matrix = useMemo<number[][]>(() => {
     const n = objectives.length;
@@ -139,6 +141,51 @@ const AhpMatrixInput = ({ objectives, labels = {}, disabled, onWeightsApplied }:
         Escribe el valor en la fila vs columna (ej: si Eficiencia es 3× más importante que Cobertura, pon 3 en su celda).
       </Text>
 
+      {isMobile ? (
+        // Layout móvil: una tarjeta por criterio comparado, con un input por
+        // cada criterio "superior". Más largo pero usable en pantallas angostas.
+        <Stack gap="sm">
+          {objectives.map((rowName, i) => {
+            const counterparts = objectives.slice(i + 1);
+            if (counterparts.length === 0) return null;
+            return (
+              <Paper key={rowName} withBorder radius="md" p="sm">
+                <Text size="xs" fw={700} mb="xs" style={{ letterSpacing: '0.04em' }}>
+                  {labelOf(rowName)} es más importante que…
+                </Text>
+                <SimpleGrid cols={1} spacing="xs">
+                  {counterparts.map((colName, offset) => {
+                    const j = i + 1 + offset;
+                    const hasError = invalidCells.has(`${rowName}|${colName}`);
+                    const reciprocal = matrix[i]?.[j];
+                    return (
+                      <NumberInput
+                        key={colName}
+                        size="sm"
+                        label={
+                          <Text size="xs" c="dimmed" truncate>
+                            {labelOf(colName)}
+                            {reciprocal != null && reciprocal !== 1 && (
+                              <Text span size="xs" c="dimmed"> · su respuesta: {reciprocal.toFixed(2)}</Text>
+                            )}
+                          </Text>
+                        }
+                        hideControls
+                        decimalScale={2}
+                        min={0}
+                        value={rawInput[`${rowName}|${colName}`] ?? matrix[i]?.[j] ?? DEFAULT_VALUE}
+                        onChange={(v) => setCell(rowName, colName, v)}
+                        error={hasError}
+                        disabled={disabled}
+                      />
+                    );
+                  })}
+                </SimpleGrid>
+              </Paper>
+            );
+          })}
+        </Stack>
+      ) : (
       <div style={{ overflowX: 'auto' }}>
         <table style={{ borderCollapse: 'separate', borderSpacing: 4 }}>
           <thead>
@@ -207,6 +254,7 @@ const AhpMatrixInput = ({ objectives, labels = {}, disabled, onWeightsApplied }:
           </tbody>
         </table>
       </div>
+      )}
 
       {invalidCells.size > 0 && (
         <Text size="xs" c="red">

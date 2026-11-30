@@ -57,7 +57,7 @@ const OptimizationEngine = () => {
           <Stack gap="lg">
             <SectionHeader
               title="Modo de Optimización"
-              description="Define cómo se agrupan las rutas a generar"
+              description="Elige si las rutas se generan por separado o todas juntas"
               icon={<Settings2 size={18} />}
             />
             <OptionCards
@@ -69,14 +69,14 @@ const OptimizationEngine = () => {
                   value: 'individual',
                   label: 'Ruta individual',
                   description:
-                    'Genera rutas independientes por franja horaria, optimizadas de forma aislada.',
+                    'Una ruta independiente por cada franja del día (mañana, tarde, noche).',
                   icon: <RouteIcon size={17} />,
                 },
                 {
                   value: 'map',
                   label: 'Por mapa',
                   description:
-                    'Optimiza el conjunto completo de rutas como un mapa coordinado, priorizando cobertura y transferencias.',
+                    'Todas las rutas se optimizan juntas como un solo sistema, cuidando que se conecten bien entre sí.',
                   icon: <MapIcon size={17} />,
                 },
               ]}

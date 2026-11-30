@@ -24,7 +24,7 @@ interface LabeledProps {
   tooltip?: string;
 }
 
-const FieldLabel = ({ label, tooltip }: LabeledProps) => (
+export const FieldLabel = ({ label, tooltip }: LabeledProps) => (
   <Group gap={4} wrap="nowrap">
     <Text size="xs" fw={600} tt="uppercase" style={{ letterSpacing: '0.05em' }}>
       {label}
