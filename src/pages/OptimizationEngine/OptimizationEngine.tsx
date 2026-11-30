@@ -6,7 +6,7 @@ import SectionHeader from '../../components/ui/SectionHeader';
 import OptionCards from '../../components/ui/OptionCards';
 import OperationalParams from './OperationalParams';
 import GAParams from './GAParams';
-import FitnessSliders from './FitnessSliders';
+import WeightsSection from './WeightsSection';
 import AlgorithmConfig from './AlgorithmConfig';
 import VisualizationParams from './VisualizationParams';
 import BusinessParams from './BusinessParams';
@@ -28,7 +28,9 @@ const OptimizationEngine = () => {
   } = useOptimization();
 
   const totalFitness = Object.values(params.fitness_weights).reduce((sum, val) => sum + val, 0);
-  const hasPositiveWeight = totalFitness > 0;
+  const isNsgaMode = params.algorithm_mode === 'nsga2' || params.algorithm_mode === 'nsga3';
+  // En NSGA los pesos no intervienen: el gate de "peso positivo" solo aplica a weighted.
+  const canStart = isNsgaMode || totalFitness > 0;
 
   return (
     <Stack gap="xl">
@@ -88,6 +90,13 @@ const OptimizationEngine = () => {
           disabled={isRunning}
         />
 
+        <WeightsSection
+          weights={params.fitness_weights}
+          onChange={(fitness_weights) => updateParams({ ...params, fitness_weights })}
+          disabled={isRunning}
+          algorithmMode={params.algorithm_mode}
+        />
+
         <SimpleGrid cols={{ base: 1, xl: 2 }} spacing="lg">
           <OperationalParams
             params={params.operational}
@@ -103,13 +112,6 @@ const OptimizationEngine = () => {
             <GAParams
               params={params.parameters}
               onChange={(parameters) => updateParams({ ...params, parameters })}
-              disabled={isRunning}
-            />
-          </div>
-          <div className="span-full">
-            <FitnessSliders
-              weights={params.fitness_weights}
-              onChange={(fitness_weights) => updateParams({ ...params, fitness_weights })}
               disabled={isRunning}
             />
           </div>
@@ -152,7 +154,7 @@ const OptimizationEngine = () => {
                   ? 'Optimización en ejecución…'
                   : isCompleted
                     ? 'Ejecución completada — revisa los resultados'
-                    : hasPositiveWeight
+                    : canStart
                       ? 'Todo listo para ejecutar'
                       : 'Asigna importancia a un criterio de fitness para iniciar'}
               </Text>
@@ -172,7 +174,7 @@ const OptimizationEngine = () => {
                 size="md"
                 leftSection={<Play size={16} />}
                 onClick={startOptimization}
-                disabled={isRunning || !hasPositiveWeight}
+                disabled={isRunning || !canStart}
                 loading={isRunning}
               >
                 {isRunning ? 'Ejecutando…' : 'Iniciar Optimización'}

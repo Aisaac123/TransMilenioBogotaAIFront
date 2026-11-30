@@ -7,7 +7,7 @@ import ProgressIndicator from '../../components/shared/ProgressIndicator';
 import ExecutionLogs from '../../components/shared/ExecutionLogs';
 import OperationalParams from '../OptimizationEngine/OperationalParams';
 import GAParams from '../OptimizationEngine/GAParams';
-import FitnessSliders from '../OptimizationEngine/FitnessSliders';
+import WeightsSection from '../OptimizationEngine/WeightsSection';
 import AlgorithmConfig from '../OptimizationEngine/AlgorithmConfig';
 import VisualizationParams from '../OptimizationEngine/VisualizationParams';
 import BusinessParams from '../OptimizationEngine/BusinessParams';
@@ -342,10 +342,11 @@ const RetrainEngine = () => {
                 onChange={(parameters) => setParams({ ...params, parameters })}
                 disabled={isRunning}
               />
-              <FitnessSliders
+              <WeightsSection
                 weights={params.fitness_weights}
                 onChange={(fitness_weights) => setParams({ ...params, fitness_weights })}
                 disabled={isRunning}
+                algorithmMode={params.algorithm_mode}
               />
               <AlgorithmConfig
                 params={params}

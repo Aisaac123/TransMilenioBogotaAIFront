@@ -114,7 +114,7 @@ const AhpMatrixInput = ({ objectives, labels = {}, disabled, onWeightsApplied }:
   if (objectives.length < 2) {
     return (
       <Alert color="gray" variant="light" icon={<Scale size={16} />}>
-        Selecciona al menos 2 objetivos en "Objetivos del frente" para usar el preset AHP.
+        Selecciona al menos 2 criterios en «Criterios a ponderar» para usar el preset AHP.
       </Alert>
     );
   }

@@ -1,4 +1,5 @@
 import {
+  Alert,
   MultiSelect,
   NumberInput,
   Select,
@@ -6,41 +7,16 @@ import {
   Stack,
   Switch,
 } from '@mantine/core';
-import { Brain, GitBranch, Scale, Waypoints } from 'lucide-react';
+import { Brain, GitBranch, Info, Scale, Waypoints } from 'lucide-react';
 import type {
   AlgorithmMode,
-  FitnessWeights,
   IslandParams,
   NormalizationMode,
   OptimizationParams,
 } from '../../services/types/optimization.types';
 import { SectionCard } from '../../components/ui/ParamField';
 import OptionCards from '../../components/ui/OptionCards';
-import AhpMatrixInput from './AhpMatrixInput';
-
-// Catálogo de objetivos del ParameterRegistry (backend). Los "core" son los
-// que entran al frente por defecto; el resto son implementables adicionales.
-const OBJECTIVE_OPTIONS = [
-  { value: 'efficiency', label: 'Eficiencia' },
-  { value: 'equity', label: 'Equidad' },
-  { value: 'coverage', label: 'Cobertura' },
-  { value: 'transfers', label: 'Transferencias' },
-  { value: 'travel_time_real', label: 'Tiempo de viaje real' },
-  { value: 'operating_cost', label: 'Costo operativo' },
-  { value: 'route_directness', label: 'Rectitud de ruta' },
-  { value: 'economy', label: 'Economía' },
-  { value: 'speed', label: 'Velocidad' },
-  { value: 'speed_max', label: 'Velocidad máxima' },
-  { value: 'accessibility', label: 'Accesibilidad' },
-  { value: 'population_density', label: 'Densidad poblacional' },
-  { value: 'redundancy', label: 'Redundancia' },
-  { value: 'emissions_estimate', label: 'Emisiones estimadas' },
-];
-
-const CORE_OBJECTIVES = new Set([
-  'efficiency', 'equity', 'coverage', 'transfers',
-  'travel_time_real', 'operating_cost', 'route_directness',
-]);
+import { OBJECTIVE_OPTIONS } from '../../config/objectives';
 
 interface AlgorithmConfigProps {
   params: OptimizationParams;
@@ -72,17 +48,6 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
       next.normalization_mode = 'adaptive';
     }
     patch(next);
-  };
-
-  // Los pesos AHP llegan por nombre de objetivo; se mapean a los criterios
-  // de fitness que coinciden (efficiency, equity, coverage, ...).
-  const applyAhpWeights = (weights: Partial<Record<string, number>>) => {
-    const merged: FitnessWeights = { ...params.fitness_weights };
-    const mutable = merged as unknown as Record<string, number>;
-    for (const [name, w] of Object.entries(weights)) {
-      if (typeof w === 'number' && name in merged) mutable[name] = w;
-    }
-    patch({ fitness_weights: merged });
   };
 
   return (
@@ -121,7 +86,7 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
         <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
           <MultiSelect
             label="Objetivos del frente"
-            description="Vacío = set núcleo (7 criterios). Solo aplica a NSGA y al ranking TOPSIS."
+            description="Vacío = set núcleo (7 criterios). Solo NSGA: define las dimensiones del Pareto y del ranking TOPSIS."
             placeholder="Todos los objetivos núcleo"
             data={OBJECTIVE_OPTIONS}
             value={objectives ?? []}
@@ -130,18 +95,25 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
             searchable
             clearable
           />
-          <Select
-            label="Normalización"
-            description="adaptive: rangos por generación (requerido por NSGA). static: rangos congelados (fitness comparable entre generaciones)."
-            data={[
-              { value: 'adaptive', label: 'Adaptativa por generación' },
-              { value: 'static', label: 'Estática (congelada)' },
-            ]}
-            value={normalization}
-            onChange={(v) => patch({ normalization_mode: (v as NormalizationMode) ?? 'adaptive' })}
-            disabled={disabled || isNsga}
-            allowDeselect={false}
-          />
+          {isNsga ? (
+            <Alert color="gray" variant="light" icon={<Info size={16} />}>
+              Normalización <b>adaptativa</b>: los rangos se recalculan por
+              generación (requerido por la selección de nichos NSGA).
+            </Alert>
+          ) : (
+            <Select
+              label="Normalización"
+              description="adaptive: rangos por generación. static: rangos congelados tras la 1ª población (fitness comparable entre generaciones)."
+              data={[
+                { value: 'adaptive', label: 'Adaptativa por generación' },
+                { value: 'static', label: 'Estática (congelada)' },
+              ]}
+              value={normalization}
+              onChange={(v) => patch({ normalization_mode: (v as NormalizationMode) ?? 'adaptive' })}
+              disabled={disabled}
+              allowDeselect={false}
+            />
+          )}
         </SimpleGrid>
 
         {isNsga && (
@@ -221,12 +193,6 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
             )}
           </Stack>
         )}
-
-        <AhpMatrixInput
-          objectives={objectives ?? [...CORE_OBJECTIVES]}
-          disabled={disabled}
-          onWeightsApplied={applyAhpWeights}
-        />
       </Stack>
     </SectionCard>
   );
