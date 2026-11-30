@@ -1496,3 +1496,17 @@ body::after {
 .compact-ms-option[data-selected] {
   background-color: color-mix(in srgb, var(--brand) 8%, transparent);
 }
+
+/* ── Centro de Operaciones (/sistema) ─────────────────────────────── */
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+body[data-page='sistema']::before {
+  background:
+    radial-gradient(64rem 38rem at 12% -20%, rgba(52, 211, 153, 0.24), transparent 60%),
+    radial-gradient(56rem 36rem at 108% 8%, rgba(56, 189, 248, 0.08), transparent 62%),
+    radial-gradient(58rem 40rem at 50% 122%, rgba(16, 185, 129, 0.13), transparent 62%),
+    radial-gradient(44rem 28rem at 58% 46%, rgba(110, 231, 183, 0.06), transparent 65%);
+}
