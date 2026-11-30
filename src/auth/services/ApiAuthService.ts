@@ -1,6 +1,7 @@
 import type { Credentials, AuthResult, User } from '../types/auth.types';
 import type { AuthStrategy } from './AuthService';
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
+import { apiFetch, refreshSession, scheduleSessionRefresh, stopSessionRefresh } from '../../services/api/http';
 
 export class ApiAuthStrategy implements AuthStrategy {
   async login(credentials: Credentials): Promise<AuthResult> {
@@ -27,6 +28,7 @@ export class ApiAuthStrategy implements AuthStrategy {
       localStorage.setItem('auth_token', data.access_token);
       localStorage.setItem('auth_refresh_token', data.refresh_token);
       localStorage.setItem('auth_user', JSON.stringify(user));
+      scheduleSessionRefresh();
 
       return { success: true, user, token: data.access_token };
     } catch (error) {
@@ -87,6 +89,7 @@ export class ApiAuthStrategy implements AuthStrategy {
       console.error('Error en logout:', error);
     } finally {
       // Limpiar localStorage independientemente del resultado
+      stopSessionRefresh();
       localStorage.removeItem('auth_token');
       localStorage.removeItem('auth_refresh_token');
       localStorage.removeItem('auth_user');
@@ -94,44 +97,8 @@ export class ApiAuthStrategy implements AuthStrategy {
   }
 
   async refreshToken(): Promise<string> {
-    try {
-      const refreshToken = localStorage.getItem('auth_refresh_token');
-      
-      if (!refreshToken) {
-        throw new Error('No hay refresh token disponible');
-      }
-
-      const response = await fetch(`${API_CONFIG.BASE_URL}${API_ENDPOINTS.AUTH_REFRESH}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          refresh_token: refreshToken,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Error al refrescar token');
-      }
-
-      const data = await response.json();
-
-      // El backend rota el refresh token: persistir ambos.
-      localStorage.setItem('auth_token', data.access_token);
-      if (data.refresh_token) {
-        localStorage.setItem('auth_refresh_token', data.refresh_token);
-      }
-
-      return data.access_token;
-    } catch (error) {
-      console.error('Error al refrescar token:', error);
-      // Si falla el refresh, limpiar tokens
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('auth_refresh_token');
-      localStorage.removeItem('auth_user');
-      throw error;
-    }
+    // Delega en el refresh single-flight centralizado (rota ambos tokens).
+    return refreshSession();
   }
 
   private async getCurrentUser(token: string): Promise<User> {
@@ -172,11 +139,10 @@ export class ApiAuthStrategy implements AuthStrategy {
         throw new Error('No hay token de autenticación');
       }
 
-      const response = await fetch(`${API_CONFIG.BASE_URL}${API_ENDPOINTS.AUTH_UPDATE_PROFILE}`, {
+      const response = await apiFetch(`${API_CONFIG.BASE_URL}${API_ENDPOINTS.AUTH_UPDATE_PROFILE}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify(data),
       });

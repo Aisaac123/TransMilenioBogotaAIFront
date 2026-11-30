@@ -1,4 +1,5 @@
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
+import { apiFetch } from './http';
 import type { ReportRequest } from '../types/reports.types';
 
 export class ReportsApi {
@@ -9,13 +10,12 @@ export class ReportsApi {
   }
 
   async generatePdfReport(request: ReportRequest): Promise<Blob> {
-    const response = await fetch(
+    const response = await apiFetch(
       `${this.baseUrl}${API_ENDPOINTS.REPORTS_PDF}`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
         },
         body: JSON.stringify(request),
       }
@@ -29,13 +29,12 @@ export class ReportsApi {
   }
 
   async generateExcelReport(request: ReportRequest): Promise<Blob> {
-    const response = await fetch(
+    const response = await apiFetch(
       `${this.baseUrl}${API_ENDPOINTS.REPORTS_EXCEL}`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
         },
         body: JSON.stringify(request),
       }
@@ -49,13 +48,12 @@ export class ReportsApi {
   }
 
   async generateHtmlReport(request: ReportRequest): Promise<Blob> {
-    const response = await fetch(
+    const response = await apiFetch(
       `${this.baseUrl}${API_ENDPOINTS.REPORTS_HTML}`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
         },
         body: JSON.stringify(request),
       }

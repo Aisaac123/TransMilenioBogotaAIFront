@@ -1,4 +1,5 @@
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
+import { apiFetch } from './http';
 import type { OptimizationResults, ParetoResponse } from '../types/optimization.types';
 
 export class ResultsApi {
@@ -9,13 +10,8 @@ export class ResultsApi {
   }
 
   async getResults(executionId: string): Promise<OptimizationResults> {
-    const response = await fetch(
-      `${this.baseUrl}${API_ENDPOINTS.RESULTS(executionId)}`,
-      {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-        },
-      }
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.RESULTS(executionId)}`
     );
 
     if (!response.ok) {
@@ -26,13 +22,8 @@ export class ResultsApi {
   }
 
   async getVisualization(executionId: string, vizType: string): Promise<{ s3_key: string; message: string }> {
-    const response = await fetch(
-      `${this.baseUrl}${API_ENDPOINTS.RESULTS_VISUALIZATION(executionId, vizType)}`,
-      {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-        },
-      }
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.RESULTS_VISUALIZATION(executionId, vizType)}`
     );
 
     if (!response.ok) {
@@ -44,13 +35,8 @@ export class ResultsApi {
 
   /** Frente de Pareto + ranking TOPSIS de la ejecución (plan v2). */
   async getPareto(executionId: string): Promise<ParetoResponse> {
-    const response = await fetch(
-      `${this.baseUrl}${API_ENDPOINTS.RESULTS_PARETO(executionId)}`,
-      {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-        },
-      }
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.RESULTS_PARETO(executionId)}`
     );
 
     if (!response.ok) {

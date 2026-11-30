@@ -2,6 +2,7 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import type { OptimizationParams, OptimizationStatus } from '../services/types/optimization.types';
 import { optimizationApi } from '../services/api/optimizationApi';
 import { authenticatedWsUrl } from '../services/api/authenticatedWsUrl';
+import { ensureFreshToken } from '../services/api/http';
 import { defaultOptimizationParams } from '../config/defaultOptimizationParams';
 
 interface WebSocketLog {
@@ -95,8 +96,10 @@ export const useOptimization = () => {
     }, 1000);
   }, [addLog, stopPolling]);
 
-  const connectWebSocket = useCallback((websocketUrl: string, execId: string) => {
+  const connectWebSocket = useCallback(async (websocketUrl: string, execId: string) => {
     try {
+      // El WS autentica por ?token= en el handshake: asegurar token fresco.
+      await ensureFreshToken().catch(() => {});
       const ws = new WebSocket(authenticatedWsUrl(websocketUrl));
       wsRef.current = ws;
 

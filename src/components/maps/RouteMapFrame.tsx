@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Center, Skeleton, Text } from '@mantine/core';
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
+import { apiFetch } from '../../services/api/http';
 
 interface RouteMapFrameProps {
   executionId: string;
@@ -28,13 +29,8 @@ const RouteMapFrame = ({ executionId, height = 500 }: RouteMapFrameProps) => {
       try {
         setIsLoading(true);
         setError(null);
-        const response = await fetch(
-          `${API_CONFIG.BASE_URL}${API_ENDPOINTS.RESULTS_VISUALIZATION(executionId, 'routes_map_interactive')}`,
-          {
-            headers: {
-              'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-            },
-          }
+        const response = await apiFetch(
+          `${API_CONFIG.BASE_URL}${API_ENDPOINTS.RESULTS_VISUALIZATION(executionId, 'routes_map_interactive')}`
         );
         if (!response.ok) {
           throw new Error('Error al cargar el mapa de rutas');

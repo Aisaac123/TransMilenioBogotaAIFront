@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import type { User, Credentials } from '../types/auth.types';
 import { ApiAuthStrategy } from '../services/ApiAuthService';
+import { ensureFreshToken, scheduleSessionRefresh } from '../../services/api/http';
 import { AuthContext } from './auth-context';
 import type { AuthContextValue } from './auth-context';
 
@@ -15,13 +16,24 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const authStrategy = useMemo(() => new ApiAuthStrategy(), []);
   
   useEffect(() => {
+    const SESSION_EXPIRED_EVENT = 'auth:session-expired';
+
+    const onSessionExpired = () => setUser(null);
+    window.addEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
+
     const loadSession = async () => {
       try {
         const token = localStorage.getItem('auth_token');
         const userStr = localStorage.getItem('auth_user');
-        
+
         if (token && userStr) {
-          setUser(JSON.parse(userStr));
+          // Si el access token expiró con la app cerrada, intentar
+          // refrescar antes de restaurar la sesión.
+          await ensureFreshToken().catch(() => {});
+          if (localStorage.getItem('auth_token')) {
+            setUser(JSON.parse(userStr));
+            scheduleSessionRefresh();
+          }
         }
       } catch (error) {
         console.error('Error cargando sesión:', error);
@@ -29,8 +41,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setIsLoading(false);
       }
     };
-    
+
     loadSession();
+
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
   }, []);
   
   const login = useCallback(async (credentials: Credentials) => {

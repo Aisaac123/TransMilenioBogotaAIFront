@@ -1,4 +1,5 @@
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
+import { apiFetch } from './http';
 import type {
   OptimizationParams,
   OptimizationStartResponseV2,
@@ -56,13 +57,12 @@ export class OptimizationApi {
 
   /** Arranque v2: union discriminada weighted|nsga2|nsga3 + eje cromosoma. */
   async startOptimizationV2(params: OptimizationParams): Promise<OptimizationStartResponseV2> {
-    const response = await fetch(
+    const response = await apiFetch(
       `${this.baseUrl}${API_ENDPOINTS.OPTIMIZATION_V2}`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
         },
         body: JSON.stringify(buildV2Body(params)),
       }
@@ -78,13 +78,12 @@ export class OptimizationApi {
 
   /** Toolbox AHP: pesos por comparación pareada + ratio de consistencia. */
   async ahpWeights(matrix: number[][], criteria?: string[]): Promise<AhpResponse> {
-    const response = await fetch(
+    const response = await apiFetch(
       `${this.baseUrl}${API_ENDPOINTS.OPTIMIZATION_AHP}`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
         },
         body: JSON.stringify({ matrix, criteria }),
       }
@@ -99,13 +98,8 @@ export class OptimizationApi {
   }
 
   async getOptimizationStatus(executionId: string): Promise<OptimizationStatus> {
-    const response = await fetch(
-      `${this.baseUrl}${API_ENDPOINTS.OPTIMIZATION_STATUS(executionId)}`,
-      {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-        },
-      }
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.OPTIMIZATION_STATUS(executionId)}`
     );
 
     if (!response.ok) {
@@ -116,14 +110,9 @@ export class OptimizationApi {
   }
 
   async cancelOptimization(executionId: string): Promise<void> {
-    const response = await fetch(
+    const response = await apiFetch(
       `${this.baseUrl}${API_ENDPOINTS.OPTIMIZATION_CANCEL(executionId)}`,
-      {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-        },
-      }
+      { method: 'POST' }
     );
 
     if (!response.ok) {
@@ -132,13 +121,12 @@ export class OptimizationApi {
   }
 
   async retrainOptimization(request: RetrainRequest): Promise<RetrainResponse> {
-    const response = await fetch(
+    const response = await apiFetch(
       `${this.baseUrl}${API_ENDPOINTS.OPTIMIZATION_RETRAIN}`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
         },
         body: JSON.stringify(request),
       }
