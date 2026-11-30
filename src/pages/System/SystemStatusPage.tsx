@@ -627,31 +627,31 @@ const SystemStatusPage = () => {
                     />
                   </Box>
 
-                  {boolVal('enable_monitoring') && (
-                    <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} mb="md">
-                      <NumField
-                        label="Intervalo de monitoreo (s)"
-                        value={numVal('monitoring_interval')}
-                        overridden={isOverridden('monitoring_interval')}
-                        onChange={(v) => setField('monitoring_interval', v)}
-                        min={1} max={3600}
-                      />
-                      <NumField
-                        label="Cooldown de ajuste (s)"
-                        value={numVal('adjustment_cooldown')}
-                        overridden={isOverridden('adjustment_cooldown')}
-                        onChange={(v) => setField('adjustment_cooldown', v)}
-                        min={0} max={3600}
-                      />
-                    </SimpleGrid>
-                  )}
+                  {/* Una sola grilla: los campos visibles fluyen y se
+                      redistribuyen solos — sin filas con espacio muerto
+                      cuando un switch apaga su subgrupo. */}
+                  <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="md">
+                    {boolVal('enable_monitoring') && (
+                      <>
+                        <NumField
+                          label="Intervalo de monitoreo (s)"
+                          value={numVal('monitoring_interval')}
+                          overridden={isOverridden('monitoring_interval')}
+                          onChange={(v) => setField('monitoring_interval', v)}
+                          min={1} max={3600}
+                        />
+                        <NumField
+                          label="Cooldown de ajuste (s)"
+                          value={numVal('adjustment_cooldown')}
+                          overridden={isOverridden('adjustment_cooldown')}
+                          onChange={(v) => setField('adjustment_cooldown', v)}
+                          min={0} max={3600}
+                        />
+                      </>
+                    )}
 
-                  {boolVal('enable_dynamic_workers') && (
-                    <>
-                      <Text size="xs" c="dimmed" tt="uppercase" lts={0.8} mb={6}>
-                        Ajuste dinámico de workers
-                      </Text>
-                      <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} mb="md">
+                    {boolVal('enable_dynamic_workers') && (
+                      <>
                         <NumField
                           label="Workers mínimos"
                           value={numVal('min_workers')}
@@ -735,31 +735,29 @@ const SystemStatusPage = () => {
                             />
                           )}
                         </Field>
-                      </SimpleGrid>
-                    </>
-                  )}
+                      </>
+                    )}
 
-                  {boolVal('throttle_on_limit') && (
-                    <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} mb="md">
-                      <NumField
-                        label="Factor de throttle"
-                        value={numVal('throttle_factor')}
-                        overridden={isOverridden('throttle_factor')}
-                        onChange={(v) => setField('throttle_factor', v)}
-                        min={0.01} max={1} step={0.05}
-                      />
-                      <NumField
-                        label="Umbral uso prolongado (s)"
-                        value={numVal('prolonged_usage_threshold')}
-                        overridden={isOverridden('prolonged_usage_threshold')}
-                        onChange={(v) => setField('prolonged_usage_threshold', v)}
-                        min={0} max={86400}
-                      />
-                    </SimpleGrid>
-                  )}
+                    {boolVal('throttle_on_limit') && (
+                      <>
+                        <NumField
+                          label="Factor de throttle"
+                          value={numVal('throttle_factor')}
+                          overridden={isOverridden('throttle_factor')}
+                          onChange={(v) => setField('throttle_factor', v)}
+                          min={0.01} max={1} step={0.05}
+                        />
+                        <NumField
+                          label="Umbral uso prolongado (s)"
+                          value={numVal('prolonged_usage_threshold')}
+                          overridden={isOverridden('prolonged_usage_threshold')}
+                          onChange={(v) => setField('prolonged_usage_threshold', v)}
+                          min={0} max={86400}
+                        />
+                      </>
+                    )}
 
-                  {boolVal('log_resource_usage') && (
-                    <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }}>
+                    {boolVal('log_resource_usage') && (
                       <NumField
                         label="Intervalo de log (s)"
                         value={numVal('log_interval')}
@@ -767,8 +765,8 @@ const SystemStatusPage = () => {
                         onChange={(v) => setField('log_interval', v)}
                         min={1} max={86400}
                       />
-                    </SimpleGrid>
-                  )}
+                    )}
+                  </SimpleGrid>
                 </div>
               </Stack>
             )}
