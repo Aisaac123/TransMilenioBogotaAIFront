@@ -27,8 +27,8 @@ interface UseWebSocketResult {
  * WebSocket autenticado con reconexión automática.
  *
  * - Agrega `?token=<JWT>` fresco en cada intento (ensureFreshToken).
- * - No reconecta tras un cierre limpio (code 1000): el servidor usa ese
- *   código para "stream terminado" (ejecución finalizada / sin logs en vivo).
+ * - No reconecta tras un cierre limpio (code 1000 = stream terminado) ni
+ *   tras 1008 (auth inválida / ejecución ajena): reintentar no los cura.
  * - Los callbacks se leen por ref: cambiarlos no reinicia la conexión.
  */
 export function useWebSocket({
@@ -71,7 +71,11 @@ export function useWebSocket({
       ws.onerror = () => ws.close();
       ws.onclose = (event) => {
         wsRef.current = null;
-        if (closedByUserRef.current || event.code === 1000) {
+        // 1000 = "stream terminado" (estado terminal / sin logs en vivo) y
+        // 1008 = violación de política (token inválido o ejecución ajena):
+        // en ambos casos reintentar no aporta — el primero ya terminó y el
+        // segundo no se cura con el mismo token/URL.
+        if (closedByUserRef.current || event.code === 1000 || event.code === 1008) {
           setConnected(false);
           return;
         }

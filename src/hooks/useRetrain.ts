@@ -56,13 +56,7 @@ export const useRetrain = () => {
     if (log.message.includes('[progreso]')) {
       const match = log.message.match(/\[progreso\]\s*(\d+)%/);
       if (match) {
-        const progressValue = parseInt(match[1]);
-        setProgress(progressValue);
-        if (progressValue === 100) {
-          runningRef.current = false;
-          setIsCompleted(true);
-          setIsRunning(false);
-        }
+        setProgress(parseInt(match[1]));
       }
     }
 
@@ -70,21 +64,14 @@ export const useRetrain = () => {
     setLogs(prev => [...prev.slice(-(MAX_LOG_LINES - 1)), `[${timestamp}] [${log.level.toUpperCase()}] ${log.message}`]);
   }, []);
 
-  // Canal 1: logs en vivo.
+  // Canal 1: logs en vivo. El estado terminal lo resuelve /ws/status.
   const handleLogsMessage = useCallback((raw: string) => {
     try {
-      const log = JSON.parse(raw) as WebSocketLog;
-      processLog(log);
-      if (log.message.includes('100%') && log.message.includes('completada')) {
-        runningRef.current = false;
-        setIsRunning(false);
-        setIsCompleted(true);
-        addLog('Reentrenamiento completado exitosamente');
-      }
+      processLog(JSON.parse(raw) as WebSocketLog);
     } catch (error) {
       console.error('Error al procesar mensaje WebSocket:', error);
     }
-  }, [processLog, addLog]);
+  }, [processLog]);
 
   useWebSocket({
     url: logsWsUrl,

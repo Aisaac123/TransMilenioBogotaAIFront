@@ -56,18 +56,11 @@ export const useOptimization = () => {
   }, [addLog]);
 
   const processLog = useCallback((log: WebSocketLog) => {
-    // Extraer progreso del mensaje
+    // Extraer progreso del mensaje (la barra); el cierre lo da /ws/status.
     if (log.message.includes('[progreso]')) {
       const match = log.message.match(/\[progreso\]\s*(\d+)%/);
       if (match) {
-        const progressValue = parseInt(match[1]);
-        setProgress(progressValue);
-
-        if (progressValue === 100) {
-          setIsCompleted(true);
-          runningRef.current = false;
-          setIsRunning(false);
-        }
+        setProgress(parseInt(match[1]));
       }
     }
 
@@ -76,21 +69,15 @@ export const useOptimization = () => {
   }, []);
 
   // Canal 1: logs en vivo (WS /ws/logs/{id} — lo provee el backend en el start).
+  // El estado terminal lo resuelve el canal /ws/status (autoritativo): aquí
+  // solo se formatean líneas de log, sin heurísticas sobre su texto.
   const handleLogsMessage = useCallback((raw: string) => {
     try {
-      const log = JSON.parse(raw) as WebSocketLog;
-      processLog(log);
-
-      if (log.message.includes('100%') && log.message.includes('completada')) {
-        runningRef.current = false;
-        setIsRunning(false);
-        setIsCompleted(true);
-        addLog('Optimización completada exitosamente');
-      }
+      processLog(JSON.parse(raw) as WebSocketLog);
     } catch (error) {
       console.error('Error al procesar mensaje WebSocket:', error);
     }
-  }, [processLog, addLog]);
+  }, [processLog]);
 
   useWebSocket({
     url: logsWsUrl,
