@@ -37,7 +37,7 @@ const Reports = () => {
     }
   };
 
-  const MODE_SHORT: Record<string, string> = { individual: 'Rutas individuales', map: 'Mapa de rutas', mapa: 'Mapa de rutas' };
+  const MODE_SHORT: Record<string, string> = { individual: 'Rutas individuales', weighted: 'Rutas individuales', map: 'Mapa de rutas', mapa: 'Mapa de rutas' };
   const executionOptions = history.map((execution) => ({
     value: execution.execution_id,
     label: `${execution.execution_id} · ${MODE_SHORT[execution.mode] ?? execution.mode} · ${new Date(execution.timestamp).toLocaleString('es-CO')}`,

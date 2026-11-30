@@ -21,18 +21,6 @@ export class ResultsApi {
     return response.json();
   }
 
-  async getVisualization(executionId: string, vizType: string): Promise<{ s3_key: string; message: string }> {
-    const response = await apiFetch(
-      `${this.baseUrl}${API_ENDPOINTS.RESULTS_VISUALIZATION(executionId, vizType)}`
-    );
-
-    if (!response.ok) {
-      throw new Error('Error al obtener la visualización');
-    }
-
-    return response.json();
-  }
-
   /** Frente de Pareto + ranking TOPSIS de la ejecución (plan v2). */
   async getPareto(executionId: string): Promise<ParetoResponse> {
     const response = await apiFetch(

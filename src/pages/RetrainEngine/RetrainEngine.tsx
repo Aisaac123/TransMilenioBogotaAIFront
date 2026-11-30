@@ -62,16 +62,16 @@ const RetrainEngine = () => {
             ...prev,
             parameters: {
               ...prev.parameters,
-              population_size: gaConfig.population_size || prev.parameters.population_size,
-              generations: gaConfig.generations || prev.parameters.generations,
-              mutation_rate: gaConfig.mutation_rate || prev.parameters.mutation_rate,
-              crossover_rate: gaConfig.crossover_rate || prev.parameters.crossover_rate,
-              elitism_count: gaConfig.elitism_count || prev.parameters.elitism_count,
-              tournament_size: gaConfig.tournament_size || prev.parameters.tournament_size,
-              min_route_length: gaConfig.min_route_length || prev.parameters.min_route_length,
-              max_route_length: gaConfig.max_route_length || prev.parameters.max_route_length,
+              population_size: gaConfig.population_size ?? prev.parameters.population_size,
+              generations: gaConfig.generations ?? prev.parameters.generations,
+              mutation_rate: gaConfig.mutation_rate ?? prev.parameters.mutation_rate,
+              crossover_rate: gaConfig.crossover_rate ?? prev.parameters.crossover_rate,
+              elitism_count: gaConfig.elitism_count ?? prev.parameters.elitism_count,
+              tournament_size: gaConfig.tournament_size ?? prev.parameters.tournament_size,
+              min_route_length: gaConfig.min_route_length ?? prev.parameters.min_route_length,
+              max_route_length: gaConfig.max_route_length ?? prev.parameters.max_route_length,
               distance_bias_km: distanceBias,
-              max_travel_time_min: gaConfig.max_travel_time_min || prev.parameters.max_travel_time_min
+              max_travel_time_min: gaConfig.max_travel_time_min ?? prev.parameters.max_travel_time_min
             }
           };
         });
@@ -82,15 +82,15 @@ const RetrainEngine = () => {
         setParams(prev => ({
           ...prev,
           operational: {
-            service_hours_start: operationalConfig.service_hours_start || prev.operational.service_hours_start,
-            service_hours_end: operationalConfig.service_hours_end || prev.operational.service_hours_end,
-            time_slot_interval: operationalConfig.time_slot_interval || prev.operational.time_slot_interval,
-            num_routes_per_slot: operationalConfig.num_routes_per_slot || prev.operational.num_routes_per_slot,
+            service_hours_start: operationalConfig.service_hours_start ?? prev.operational.service_hours_start,
+            service_hours_end: operationalConfig.service_hours_end ?? prev.operational.service_hours_end,
+            time_slot_interval: operationalConfig.time_slot_interval ?? prev.operational.time_slot_interval,
+            num_routes_per_slot: operationalConfig.num_routes_per_slot ?? prev.operational.num_routes_per_slot,
             enable_time_slots: operationalConfig.enable_time_slots ?? prev.operational.enable_time_slots
           },
           parameters: {
             ...prev.parameters,
-            bus_capacity: operationalConfig.bus_capacity || prev.parameters.bus_capacity
+            bus_capacity: operationalConfig.bus_capacity ?? prev.parameters.bus_capacity
           }
         }));
       }
@@ -101,10 +101,10 @@ const RetrainEngine = () => {
           ...prev,
           parameters: {
             ...prev.parameters,
-            checkpoint_interval: technicalConfig.checkpoint_interval || prev.parameters.checkpoint_interval,
-            log_interval: technicalConfig.log_interval || prev.parameters.log_interval,
-            demand_sample_ratio: technicalConfig.demand_sample_ratio || prev.parameters.demand_sample_ratio,
-            demand_filter_threshold: technicalConfig.demand_filter_threshold || prev.parameters.demand_filter_threshold,
+            checkpoint_interval: technicalConfig.checkpoint_interval ?? prev.parameters.checkpoint_interval,
+            log_interval: technicalConfig.log_interval ?? prev.parameters.log_interval,
+            demand_sample_ratio: technicalConfig.demand_sample_ratio ?? prev.parameters.demand_sample_ratio,
+            demand_filter_threshold: technicalConfig.demand_filter_threshold ?? prev.parameters.demand_filter_threshold,
             enable_numpy_vectorization: technicalConfig.enable_numpy_vectorization ?? prev.parameters.enable_numpy_vectorization,
             enable_spatial_index: technicalConfig.enable_spatial_index ?? prev.parameters.enable_spatial_index,
             enable_performance_timer: technicalConfig.enable_performance_timer ?? prev.parameters.enable_performance_timer

@@ -159,10 +159,13 @@ export interface OptimizationParams {
   island_params?: IslandParams | null;
 }
 
-export interface OptimizationStartResponseV2 extends OptimizationStartResponse {
+export type OptimizationStartResponseV2 = Omit<OptimizationStartResponse, 'websocket_url'> & {
   config_resolved?: Record<string, unknown>;
   warnings?: string[];
-}
+  /** v2 devuelve `ws_url` (no `websocket_url` como v1). */
+  ws_url?: string;
+  websocket_url?: string;
+};
 
 export interface ParetoSolution {
   rank: number;
@@ -236,25 +239,6 @@ export interface AhpResponse {
   consistent: boolean;
   lambda_max: number;
   warnings: string[];
-}
-
-export interface Stop {
-  id: string;
-  name: string;
-  lat: number;
-  lng: number;
-  demand: number;
-  stratum: number;
-}
-
-export interface Route {
-  id: string;
-  name: string;
-  stops: Stop[];
-  total_distance_km: number;
-  total_travel_time_min: number;
-  demand_served: number;
-  fitness_score: number;
 }
 
 export interface KPIs {
@@ -382,7 +366,8 @@ export interface TechnicalConfig {
   enable_performance_timer: boolean;
   visualization_graph: string;
   enable_visualization: boolean;
-  num_workers: number;
+  /** Null cuando la ejecución no tiene config paralela asociada. */
+  num_workers: number | null;
 }
 
 export interface OptimizationResults {

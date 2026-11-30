@@ -36,11 +36,19 @@ const MODE_LABELS: Record<string, string> = {
   weighted: 'Rutas individuales',
 };
 
-// Opciones del filtro: solo valores que realmente puede tener `mode`.
+// Opciones del filtro: el modo en BD mezcla eje cromosoma ('individual' |
+// 'map') con el alias 'weighted' (ponderado + cromosoma individual). El
+// filtro agrupa por eje cromosoma: "Rutas individuales" incluye weighted.
+const MODE_GROUPS: Record<string, string> = {
+  individual: 'individual',
+  weighted: 'individual',
+  map: 'map',
+  mapa: 'map',
+};
+
 const MODE_FILTER_OPTIONS = [
   { value: 'individual', label: 'Rutas individuales' },
   { value: 'map', label: 'Mapa de rutas' },
-  { value: 'weighted', label: 'Rutas individuales (ponderado)' },
 ];
 
 const ALGORITHM_LABELS: Record<string, string> = {
@@ -65,7 +73,7 @@ const History = () => {
     const q = search.trim().toLowerCase();
     return history.filter((e) => {
       if (statusFilter && e.status !== statusFilter) return false;
-      if (modeFilter && e.mode !== modeFilter) return false;
+      if (modeFilter && (MODE_GROUPS[e.mode] ?? e.mode) !== modeFilter) return false;
       if (q && !e.execution_id.toLowerCase().includes(q)) return false;
       return true;
     });
