@@ -73,7 +73,7 @@ const OperationalParams = ({ params, onChange, disabled, mode = 'individual' }: 
       <Stack gap="md">
         {/* Switch + rutas por franja en la misma fila: el input ocupa el
             espacio restante a la derecha y es visible con o sin franjas. */}
-        <Group gap="xl" align="flex-end" wrap="nowrap">
+        <Group gap="lg" align="flex-end" wrap="wrap">
           <BoolField
             label="Analizar por franjas horarias"
             tooltip="Divide el horario del servicio en franjas (ej. cada 2 horas) y optimiza rutas independientes por franja. Actívalo si la demanda cambia entre la mañana y la tarde."
@@ -81,7 +81,7 @@ const OperationalParams = ({ params, onChange, disabled, mode = 'individual' }: 
             onChange={(v) => handleChange('enable_time_slots', v)}
             disabled={disabled}
           />
-          <Box style={{ flex: 1, maxWidth: 340, minWidth: 180 }}>
+          <Box style={{ flex: '1 1 260px', maxWidth: 340, minWidth: 0 }}>
             <NumField
               label={isMap ? 'Rutas por mapa' : 'Rutas por franja'}
               tooltip={
