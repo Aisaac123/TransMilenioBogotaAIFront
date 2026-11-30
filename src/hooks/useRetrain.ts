@@ -3,6 +3,7 @@ import type { OptimizationParams, OptimizationStatus } from '../services/types/o
 import { optimizationApi } from '../services/api/optimizationApi';
 import { API_CONFIG, API_ENDPOINTS } from '../config/api';
 import { useWebSocket } from './useWebSocket';
+import { executionStageLabel } from '../utils/executionStage';
 
 interface WebSocketLog {
   timestamp: string;
@@ -29,10 +30,12 @@ export const useRetrain = () => {
   const [isCompleted, setIsCompleted] = useState(false);
   const [logs, setLogs] = useState<string[]>([]);
   const [progress, setProgress] = useState(0);
+  const [stage, setStage] = useState<string | null>(null);
   const [executionId, setExecutionId] = useState<string | null>(null);
   const [logsWsUrl, setLogsWsUrl] = useState<string | null>(null);
   const runningRef = useRef(false);
   const lastGenerationRef = useRef<number | null>(null);
+  const lastStageRef = useRef<string | null>(null);
 
   const addLog = useCallback((message: string) => {
     const timestamp = new Date().toLocaleTimeString();
@@ -91,6 +94,15 @@ export const useRetrain = () => {
       if (status.type !== 'status' || !status.execution_id) return;
       if (typeof status.progress === 'number') setProgress(status.progress);
 
+      // Etapa de arranque (efímera): se limpia cuando ya corre la gen 0.
+      const nextStage = status.stage ?? null;
+      if (nextStage !== lastStageRef.current) {
+        lastStageRef.current = nextStage;
+        setStage(nextStage);
+        const label = executionStageLabel(nextStage);
+        if (label) addLog(label);
+      }
+
       const gen = status.current_generation;
       if (gen != null && gen !== lastGenerationRef.current) {
         lastGenerationRef.current = gen;
@@ -117,10 +129,12 @@ export const useRetrain = () => {
       runningRef.current = true;
       setIsCompleted(false);
       setProgress(0);
+      setStage(null);
       setLogs([]);
       setExecutionId(null);
       setLogsWsUrl(null);
       lastGenerationRef.current = null;
+      lastStageRef.current = null;
 
       addLog('Iniciando reentrenamiento...');
       addLog(`Ejecución base: ${params.source_execution_id ?? params.checkpoint_path ?? 'N/A'}`);
@@ -189,6 +203,7 @@ export const useRetrain = () => {
     isCompleted,
     logs,
     progress,
+    stage,
     executionId,
     startRetrain,
     stopRetrain

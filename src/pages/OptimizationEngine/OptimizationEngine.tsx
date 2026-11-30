@@ -24,6 +24,7 @@ const OptimizationEngine = () => {
     terminalStatus,
     logs,
     progress,
+    stage,
     updateParams,
     startOptimization,
     stopOptimization
@@ -242,7 +243,7 @@ const OptimizationEngine = () => {
           </Stack>
         </Paper>
 
-        <ProgressIndicator progress={progress} isRunning={isRunning} isCompleted={isCompleted} terminalStatus={terminalStatus} />
+        <ProgressIndicator progress={progress} isRunning={isRunning} isCompleted={isCompleted} terminalStatus={terminalStatus} stage={stage} />
         <ExecutionLogs logs={logs} />
       </Stack>
     </Stack>

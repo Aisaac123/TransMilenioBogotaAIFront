@@ -434,6 +434,8 @@ export interface OptimizationStatus {
   best_fitness?: number;
   started_at?: string;
   estimated_completion?: string;
+  /** Etapa de arranque del motor (efímera: solo mientras inicializa). */
+  stage?: string;
 }
 
 export interface RetrainRequest {

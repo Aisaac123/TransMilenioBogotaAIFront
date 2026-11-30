@@ -21,7 +21,7 @@ import { defaultOptimizationParams } from '../../config/defaultOptimizationParam
 const RetrainEngine = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isRunning, isCompleted, logs, progress, startRetrain, stopRetrain, executionId: retrainExecutionId } = useRetrain();
+  const { isRunning, isCompleted, logs, progress, stage, startRetrain, stopRetrain, executionId: retrainExecutionId } = useRetrain();
   const historyParams = useMemo(() => ({ status: 'completed' }), []);
   const { history: executions } = useHistory(historyParams);
   const [searchParams] = useSearchParams();
@@ -394,7 +394,7 @@ const RetrainEngine = () => {
             </Button>
           </Group>
 
-          <ProgressIndicator progress={progress} isRunning={isRunning} isCompleted={isCompleted} />
+          <ProgressIndicator progress={progress} isRunning={isRunning} isCompleted={isCompleted} stage={stage} />
           <ExecutionLogs logs={logs} />
         </>
       )}

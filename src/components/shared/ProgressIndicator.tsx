@@ -1,6 +1,7 @@
 import { Alert, Badge, Card, Group, Stack, Text } from '@mantine/core';
 import { Activity, CheckCircle2, CircleDashed, Loader2, OctagonX, XCircle } from 'lucide-react';
 import SectionHeader from '../ui/SectionHeader';
+import { executionStageLabel } from '../../utils/executionStage';
 
 interface ProgressIndicatorProps {
   progress: number;
@@ -8,6 +9,8 @@ interface ProgressIndicatorProps {
   isCompleted: boolean;
   /** Estado terminal reportado por el backend (completed/failed/cancelled). */
   terminalStatus?: string | null;
+  /** Etapa de arranque del motor (boot/seeding/…); efímera, solo en inicio. */
+  stage?: string | null;
 }
 
 const STATUS_META = {
@@ -19,7 +22,7 @@ const STATUS_META = {
   pending: { label: 'Pendiente', color: 'gray', icon: <CircleDashed size={14} /> },
 } as const;
 
-const ProgressIndicator = ({ progress, isRunning, isCompleted, terminalStatus }: ProgressIndicatorProps) => {
+const ProgressIndicator = ({ progress, isRunning, isCompleted, terminalStatus, stage }: ProgressIndicatorProps) => {
   const status = isRunning
     ? 'running'
     : terminalStatus && terminalStatus in STATUS_META
@@ -28,6 +31,7 @@ const ProgressIndicator = ({ progress, isRunning, isCompleted, terminalStatus }:
         ? 'completed'
         : 'pending';
   const meta = STATUS_META[status];
+  const stageLabel = isRunning ? executionStageLabel(stage) : null;
 
   return (
     <Card withBorder padding="lg" radius="lg" className="section-card">
@@ -64,6 +68,13 @@ const ProgressIndicator = ({ progress, isRunning, isCompleted, terminalStatus }:
             style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
           />
         </div>
+
+        {stageLabel && (
+          <Group gap={6} wrap="nowrap">
+            <Loader2 size={13} className="icon-spin" style={{ color: 'var(--brand)', flexShrink: 0 }} />
+            <Text size="xs" c="dimmed">{stageLabel}</Text>
+          </Group>
+        )}
 
         {status === 'completed' && (
           <Alert color="green" variant="light">
