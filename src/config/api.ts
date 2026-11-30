@@ -44,4 +44,8 @@ export const API_ENDPOINTS = {
   WS_LOGS: (id: string) => `/ws/logs/${id}`,
   WS_STATUS: (id: string) => `/ws/status/${id}`,
   WS_EXECUTIONS: '/ws/executions',
+  WS_SYSTEM: '/ws/system',
+
+  // System
+  SYSTEM_WORKERS: '/system/workers',
 } as const;

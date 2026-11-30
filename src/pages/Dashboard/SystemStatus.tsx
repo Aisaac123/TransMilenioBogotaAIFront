@@ -1,9 +1,12 @@
-import { Card, Group, Progress, Stack, Text } from '@mantine/core';
-import { Cpu, HardDrive, MemoryStick } from 'lucide-react';
+import { Button, Card, Group, Progress, Stack, Text } from '@mantine/core';
+import { ArrowRight, Cpu, HardDrive, MemoryStick } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { SystemStatus } from '../../services/types/dashboard.types';
+import { useSystemStatus } from '../../hooks/useSystemStatus';
 import SectionHeader from '../../components/ui/SectionHeader';
 
 interface SystemStatusCardProps {
+  /** Snapshot REST inicial del dashboard; el WS /ws/system lo refresca ~10s. */
   status?: SystemStatus;
 }
 
@@ -37,7 +40,17 @@ const UsageRow = ({
 };
 
 const SystemStatusCard = ({ status }: SystemStatusCardProps) => {
-  const safe = status ?? { cpu_usage: 0, memory_usage: 0, disk_usage: 0 };
+  const { snapshot, connected } = useSystemStatus();
+
+  // El WS manda cada ~10s; hasta el primer mensaje se usa el REST del dashboard.
+  const live = snapshot?.resources;
+  const safe = live
+    ? {
+        cpu_usage: live.cpu_usage,
+        memory_usage: live.memory_usage,
+        disk_usage: live.disk_usage,
+      }
+    : status ?? { cpu_usage: 0, memory_usage: 0, disk_usage: 0 };
 
   return (
     <Card withBorder padding="lg" radius="lg" h="100%">
@@ -52,9 +65,22 @@ const SystemStatusCard = ({ status }: SystemStatusCardProps) => {
           <UsageRow icon={<MemoryStick size={14} />} label="Memoria" value={safe.memory_usage} />
           <UsageRow icon={<HardDrive size={14} />} label="Disco" value={safe.disk_usage} />
         </Stack>
-        <Text size="xs" c="dimmed">
-          Valores reportados por el servidor en la última consulta.
-        </Text>
+        <Group justify="space-between" wrap="nowrap">
+          <Text size="xs" c="dimmed">
+            {connected
+              ? 'En vivo · actualización cada ~10s'
+              : 'Conectando al stream en vivo…'}
+          </Text>
+          <Button
+            component={Link}
+            to="/sistema"
+            size="compact-xs"
+            variant="light"
+            rightSection={<ArrowRight size={12} />}
+          >
+            Ver detalle
+          </Button>
+        </Group>
       </Stack>
     </Card>
   );

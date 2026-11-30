@@ -15,6 +15,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ChevronsUpDown,
+  Activity,
 } from 'lucide-react';
 import { NavLink as RouterNavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../auth/context/useAuth';
@@ -28,6 +29,7 @@ const navItems = [
   { to: '/optimization', label: 'Motor de Optimización', icon: Settings },
   { to: '/history', label: 'Historial', icon: History },
   { to: '/reports', label: 'Informes', icon: FileText },
+  { to: '/sistema', label: 'Estado del Sistema', icon: Activity },
 ];
 
 const pageTitles: Record<string, string> = {
@@ -38,6 +40,7 @@ const pageTitles: Record<string, string> = {
   '/results': 'Resultados',
   '/history': 'Historial',
   '/reports': 'Informes',
+  '/sistema': 'Estado del Sistema',
 };
 
 /** Fija data-page en <body> para que el fondo ambiental varíe por ruta. */
