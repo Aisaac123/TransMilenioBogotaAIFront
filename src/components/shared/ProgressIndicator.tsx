@@ -1,17 +1,33 @@
 import { Alert, Badge, Card, Group, Stack, Text } from '@mantine/core';
-import { Activity, CheckCircle2, CircleDashed, Loader2 } from 'lucide-react';
+import { Activity, CheckCircle2, CircleDashed, Loader2, OctagonX, XCircle } from 'lucide-react';
 import SectionHeader from '../ui/SectionHeader';
 
 interface ProgressIndicatorProps {
   progress: number;
   isRunning: boolean;
   isCompleted: boolean;
+  /** Estado terminal reportado por el backend (completed/failed/cancelled). */
+  terminalStatus?: string | null;
 }
 
-const ProgressIndicator = ({ progress, isRunning, isCompleted }: ProgressIndicatorProps) => {
-  const status = isRunning ? 'running' : isCompleted ? 'completed' : 'pending';
-  const statusLabel = { running: 'En Progreso', completed: 'Completado', pending: 'Pendiente' }[status];
-  const statusColor = { running: 'brand', completed: 'green', pending: 'gray' }[status];
+const STATUS_META = {
+  running: { label: 'En progreso', color: 'brand', icon: <Loader2 size={14} className="icon-spin" /> },
+  completed: { label: 'Completado', color: 'green', icon: <CheckCircle2 size={14} /> },
+  failed: { label: 'Fallida', color: 'red', icon: <XCircle size={14} /> },
+  cancelled: { label: 'Detenida', color: 'orange', icon: <OctagonX size={14} /> },
+  canceled: { label: 'Detenida', color: 'orange', icon: <OctagonX size={14} /> },
+  pending: { label: 'Pendiente', color: 'gray', icon: <CircleDashed size={14} /> },
+} as const;
+
+const ProgressIndicator = ({ progress, isRunning, isCompleted, terminalStatus }: ProgressIndicatorProps) => {
+  const status = isRunning
+    ? 'running'
+    : terminalStatus && terminalStatus in STATUS_META
+      ? (terminalStatus as keyof typeof STATUS_META)
+      : isCompleted
+        ? 'completed'
+        : 'pending';
+  const meta = STATUS_META[status];
 
   return (
     <Card withBorder padding="lg" radius="lg" className="section-card">
@@ -19,20 +35,12 @@ const ProgressIndicator = ({ progress, isRunning, isCompleted }: ProgressIndicat
         <Group justify="space-between" wrap="nowrap">
           <SectionHeader title="Progreso de Ejecución" icon={<Activity size={18} />} />
           <Badge
-            color={statusColor}
+            color={meta.color}
             variant="light"
             size="lg"
-            leftSection={
-              status === 'running' ? (
-                <Loader2 size={14} className="icon-spin" />
-              ) : status === 'completed' ? (
-                <CheckCircle2 size={14} />
-              ) : (
-                <CircleDashed size={14} />
-              )
-            }
+            leftSection={meta.icon}
           >
-            {statusLabel}
+            {meta.label}
           </Badge>
         </Group>
 
@@ -57,11 +65,21 @@ const ProgressIndicator = ({ progress, isRunning, isCompleted }: ProgressIndicat
           />
         </div>
 
-        {isCompleted && (
+        {status === 'completed' && (
           <Alert color="green" variant="light">
             El proceso se ha completado. Puede ver los resultados en la sección de Resultados.
           </Alert>
         )}
+        {status === 'failed' && (
+          <Alert color="red" variant="light">
+            La ejecución falló. Revisa los logs para más detalle.
+          </Alert>
+        )}
+        {status === 'cancelled' || status === 'canceled' ? (
+          <Alert color="orange" variant="light">
+            La ejecución fue detenida antes de completarse.
+          </Alert>
+        ) : null}
       </Stack>
     </Card>
   );

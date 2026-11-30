@@ -54,10 +54,13 @@ export const countEvolutionTasks = (
     // routes_per_slot>1 sin franjas → el backend activa una franja de 24 h.
     return isMap ? 1 : routesPerTask;
   }
-  const franjas = computeFranjas(
-    params.service_hours_start,
-    params.service_hours_end,
-    params.time_slot_interval,
-  ).length;
+  const franjas = Math.max(
+    1,
+    computeFranjas(
+      params.service_hours_start,
+      params.service_hours_end,
+      params.time_slot_interval,
+    ).length,
+  );
   return isMap ? franjas : franjas * routesPerTask;
 };

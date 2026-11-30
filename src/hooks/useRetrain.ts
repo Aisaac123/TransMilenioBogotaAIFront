@@ -20,6 +20,7 @@ interface RetrainParams {
 }
 
 const TERMINAL_STATUSES = ['completed', 'failed', 'cancelled', 'canceled'];
+const MAX_LOG_LINES = 2000;
 
 const wsBase = () => API_CONFIG.BASE_URL.replace(/^http/, 'ws');
 
@@ -35,7 +36,7 @@ export const useRetrain = () => {
 
   const addLog = useCallback((message: string) => {
     const timestamp = new Date().toLocaleTimeString();
-    setLogs(prev => [...prev, `[${timestamp}] ${message}`]);
+    setLogs(prev => [...prev.slice(-(MAX_LOG_LINES - 1)), `[${timestamp}] ${message}`]);
   }, []);
 
   const finishIfTerminal = useCallback((statusValue: string) => {
@@ -66,7 +67,7 @@ export const useRetrain = () => {
     }
 
     const timestamp = new Date(log.timestamp).toLocaleTimeString();
-    setLogs(prev => [...prev, `[${timestamp}] [${log.level.toUpperCase()}] ${log.message}`]);
+    setLogs(prev => [...prev.slice(-(MAX_LOG_LINES - 1)), `[${timestamp}] [${log.level.toUpperCase()}] ${log.message}`]);
   }, []);
 
   // Canal 1: logs en vivo.
@@ -130,6 +131,8 @@ export const useRetrain = () => {
       setIsCompleted(false);
       setProgress(0);
       setLogs([]);
+      setExecutionId(null);
+      setLogsWsUrl(null);
       lastGenerationRef.current = null;
 
       addLog('Iniciando reentrenamiento...');
@@ -155,6 +158,7 @@ export const useRetrain = () => {
       }
 
       const data = await optimizationApi.retrainOptimization({
+        source_execution_id: params.source_execution_id,
         checkpoint_path: params.checkpoint_path,
         additional_generations: params.additional_generations,
         config,

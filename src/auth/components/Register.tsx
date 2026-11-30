@@ -41,8 +41,8 @@ const Register = () => {
     try {
       await register(name, username, email, password);
       navigate('/dashboard');
-    } catch {
-      setError('Error al registrar usuario');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error al registrar usuario');
     }
   };
 

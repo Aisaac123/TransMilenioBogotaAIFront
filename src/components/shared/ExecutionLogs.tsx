@@ -11,8 +11,13 @@ const ExecutionLogs = ({ logs }: ExecutionLogsProps) => {
   const logsContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (logsContainerRef.current) {
-      logsContainerRef.current.scrollTop = logsContainerRef.current.scrollHeight;
+    const el = logsContainerRef.current;
+    if (!el) return;
+    // Solo bajar al final si el usuario ya estaba cerca del final;
+    // si está leyendo arriba no se le mueve el scroll.
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+    if (nearBottom) {
+      el.scrollTop = el.scrollHeight;
     }
   }, [logs]);
 

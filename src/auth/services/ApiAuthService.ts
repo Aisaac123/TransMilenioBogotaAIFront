@@ -16,7 +16,12 @@ export class ApiAuthStrategy implements AuthStrategy {
       });
 
       if (!response.ok) {
-        throw new Error('Credenciales inválidas');
+        const detail = await response.json().catch(() => null);
+        throw new Error(
+          typeof detail?.detail === 'string' && detail.detail
+            ? detail.detail
+            : 'Credenciales inválidas'
+        );
       }
 
       const data = await response.json();
@@ -56,7 +61,12 @@ export class ApiAuthStrategy implements AuthStrategy {
       });
 
       if (!response.ok) {
-        throw new Error('Error al registrar usuario');
+        const detail = await response.json().catch(() => null);
+        throw new Error(
+          typeof detail?.detail === 'string' && detail.detail
+            ? detail.detail
+            : 'Error al registrar usuario'
+        );
       }
 
       // Hacer login automático después del registro

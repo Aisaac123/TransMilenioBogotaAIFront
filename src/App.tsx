@@ -40,7 +40,8 @@ const AppRoutes = () => {
         <Route path="reports" element={<Reports />} />
       </Route>
 
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      {/* Ruta desconocida → home: ProtectedRoute decide login vs dashboard. */}
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 };

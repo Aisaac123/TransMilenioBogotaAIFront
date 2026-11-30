@@ -24,8 +24,8 @@ const DashboardMap = ({ executions }: DashboardMapProps) => {
     <Card withBorder padding="lg" radius="lg">
       <Stack gap="md">
         <SectionHeader
-          title="Mapa de Rutas Activas"
-          description="Visualización geográfica de la última optimización"
+          title="Mapa de Rutas"
+          description="Visualización geográfica de la ejecución seleccionada"
           icon={<MapIcon size={18} />}
           action={
             <Select

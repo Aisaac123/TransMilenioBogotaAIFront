@@ -14,6 +14,7 @@ interface WebSocketLog {
 }
 
 const TERMINAL_STATUSES = ['completed', 'failed', 'cancelled', 'canceled'];
+const MAX_LOG_LINES = 2000;
 
 const wsBase = () => API_CONFIG.BASE_URL.replace(/^http/, 'ws');
 
@@ -21,6 +22,9 @@ export const useOptimization = () => {
   const [params, setParams] = useState<OptimizationParams>(defaultOptimizationParams);
   const [isRunning, setIsRunning] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
+  // Estado terminal real reportado por el backend (completed/failed/cancelled).
+  // Distingue "detenida"/"fallida" de "pendiente" en la UI.
+  const [terminalStatus, setTerminalStatus] = useState<string | null>(null);
   const [logs, setLogs] = useState<string[]>([]);
   const [progress, setProgress] = useState(0);
   const [executionId, setExecutionId] = useState<string | null>(null);
@@ -30,7 +34,7 @@ export const useOptimization = () => {
 
   const addLog = useCallback((message: string) => {
     const timestamp = new Date().toLocaleTimeString();
-    setLogs(prev => [...prev, `[${timestamp}] ${message}`]);
+    setLogs(prev => [...prev.slice(-(MAX_LOG_LINES - 1)), `[${timestamp}] ${message}`]);
   }, []);
 
   const updateParams = useCallback((newParams: Partial<OptimizationParams>) => {
@@ -41,6 +45,7 @@ export const useOptimization = () => {
     if (!TERMINAL_STATUSES.includes(statusValue)) return false;
     runningRef.current = false;
     setIsRunning(false);
+    setTerminalStatus(statusValue);
     if (statusValue === 'completed') {
       setIsCompleted(true);
       addLog('Optimización completada exitosamente');
@@ -67,7 +72,7 @@ export const useOptimization = () => {
     }
 
     const timestamp = new Date(log.timestamp).toLocaleTimeString();
-    setLogs(prev => [...prev, `[${timestamp}] [${log.level.toUpperCase()}] ${log.message}`]);
+    setLogs(prev => [...prev.slice(-(MAX_LOG_LINES - 1)), `[${timestamp}] [${log.level.toUpperCase()}] ${log.message}`]);
   }, []);
 
   // Canal 1: logs en vivo (WS /ws/logs/{id} — lo provee el backend en el start).
@@ -130,8 +135,11 @@ export const useOptimization = () => {
       setIsRunning(true);
       runningRef.current = true;
       setIsCompleted(false);
+      setTerminalStatus(null);
       setProgress(0);
       setLogs([]);
+      setExecutionId(null);
+      setLogsWsUrl(null);
       lastGenerationRef.current = null;
       addLog('Iniciando optimización...');
       addLog(`Parámetros operativos: ${JSON.stringify(params.operational).substring(0, 50)}...`);
@@ -174,6 +182,7 @@ export const useOptimization = () => {
     }
     runningRef.current = false;
     setIsRunning(false);
+    setTerminalStatus('cancelled');
     setLogsWsUrl(null);
   }, [executionId, addLog]);
 
@@ -181,6 +190,7 @@ export const useOptimization = () => {
     params,
     isRunning,
     isCompleted,
+    terminalStatus,
     logs,
     progress,
     executionId,
