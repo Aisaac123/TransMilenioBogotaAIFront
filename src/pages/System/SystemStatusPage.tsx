@@ -61,6 +61,21 @@ const STATUS_LABELS: Record<string, string> = {
   canceled: 'Cancelada',
 };
 
+// Mismo criterio que History: 'weighted' es el alias del algoritmo ponderado
+// sobre cromosoma individual; 'map'/'mapa' es el modo mapa de rutas.
+const MODE_LABELS: Record<string, string> = {
+  individual: 'Individual',
+  weighted: 'Individual',
+  map: 'Mapa',
+  mapa: 'Mapa',
+};
+
+const ALGORITHM_LABELS: Record<string, string> = {
+  weighted: 'Ponderado',
+  nsga2: 'NSGA-II',
+  nsga3: 'NSGA-III',
+};
+
 /** Punto pulsante para el indicador "en vivo". */
 const LiveDot = ({ on }: { on: boolean }) => (
   <span
@@ -445,6 +460,7 @@ const SystemStatusPage = () => {
                   <Table.Tr>
                     <Table.Th>Ejecución</Table.Th>
                     <Table.Th>Modo</Table.Th>
+                    <Table.Th>Algoritmo</Table.Th>
                     <Table.Th>Estado</Table.Th>
                     <Table.Th>Progreso</Table.Th>
                     <Table.Th>Generación</Table.Th>
@@ -463,7 +479,22 @@ const SystemStatusPage = () => {
                         <Text size="sm" ff="monospace" fw={600}>{e.execution_id.slice(0, 8)}…</Text>
                       </Table.Td>
                       <Table.Td>
-                        <Text size="sm" c="dimmed">{e.mode ?? '—'}</Text>
+                        {e.mode ? (
+                          <Badge size="sm" variant="light" color="gray" radius="sm">
+                            {MODE_LABELS[e.mode] ?? e.mode}
+                          </Badge>
+                        ) : (
+                          <Text size="sm" c="dimmed">—</Text>
+                        )}
+                      </Table.Td>
+                      <Table.Td>
+                        {e.algorithm_mode ? (
+                          <Badge size="sm" variant="outline" color="gray" radius="sm">
+                            {ALGORITHM_LABELS[e.algorithm_mode] ?? e.algorithm_mode}
+                          </Badge>
+                        ) : (
+                          <Text size="sm" c="dimmed">—</Text>
+                        )}
                       </Table.Td>
                       <Table.Td>
                         <Badge size="sm" variant="dot" color={STATUS_COLOR[e.status] ?? 'gray'}>

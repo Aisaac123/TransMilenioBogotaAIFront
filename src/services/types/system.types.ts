@@ -28,6 +28,7 @@ export interface SystemExecution {
   execution_id: string;
   status: string;
   mode: string | null;
+  algorithm_mode: string | null;
   progress: number | null;
   current_generation: number | null;
   total_generations: number | null;
