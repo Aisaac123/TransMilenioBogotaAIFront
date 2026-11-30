@@ -279,7 +279,7 @@ const ParetoInsight = ({ executionId, improvementPotential }: ParetoInsightProps
                               display: 'inline-block',
                             }}
                           />
-                          {d.isPareto ? 'Frente de Pareto' : 'Dominada'} · rank #{d.rank}
+                          {d.isPareto ? 'No dominada' : 'Dominada'} · rank #{d.rank}
                           {sol && <span style={{ color: 'var(--mantine-color-dimmed)', fontWeight: 500 }}>· {solutionLabel(sol, d.idx)}</span>}
                         </div>
                         <div style={{ color: 'var(--mantine-color-dimmed)' }}>
@@ -292,7 +292,7 @@ const ParetoInsight = ({ executionId, improvementPotential }: ParetoInsightProps
                 />
                 <Legend wrapperStyle={{ fontSize: 11, color: chart.legendColor, paddingTop: 6 }} iconType="circle" iconSize={8} />
                 <Scatter name="Dominadas" data={scatterData.filter((d) => !d.isPareto)} fill={chart.dimmed} fillOpacity={0.45} stroke={chart.isDark ? '#0b0907' : '#ffffff'} strokeWidth={1} />
-                <Scatter name="Frente de Pareto" data={scatterData.filter((d) => d.isPareto && !d.isPeak)} fill={chart.brand} fillOpacity={0.9} stroke={chart.isDark ? '#0b0907' : '#ffffff'} strokeWidth={1.5} />
+                <Scatter name="No dominadas" data={scatterData.filter((d) => d.isPareto && !d.isPeak)} fill={chart.brand} fillOpacity={0.9} stroke={chart.isDark ? '#0b0907' : '#ffffff'} strokeWidth={1.5} />
                 <Scatter
                   name="Picos del frente"
                   data={scatterData.filter((d) => d.isPeak)}
@@ -338,6 +338,9 @@ const ParetoInsight = ({ executionId, improvementPotential }: ParetoInsightProps
                       <Text size="xl" fw={800} ff="monospace" style={{ color: PEAK_COLOR, lineHeight: 1.1 }}>
                         {p.value.toFixed(2)}
                       </Text>
+                      <div className="fitness-meter" style={{ marginTop: 6 }}>
+                        <span style={{ width: `${Math.min(100, Math.max(0, p.value * 100))}%`, background: PEAK_COLOR }} />
+                      </div>
                       <Text size="xs" c="dimmed" mt={2} truncate>
                         {sol ? solutionLabel(sol, p.solutionIndex) : `#${p.solutionIndex}`}
                       </Text>
@@ -399,7 +402,7 @@ const ParetoInsight = ({ executionId, improvementPotential }: ParetoInsightProps
                   <Table.Thead>
                     <Table.Tr>
                       <Table.Th>Solución</Table.Th>
-                      <Table.Th>Frente</Table.Th>
+                      <Table.Th>No dominada</Table.Th>
                       <Table.Th>TOPSIS</Table.Th>
                       {objectiveNames.map((n) => (
                         <Table.Th key={n} ta="center">{objectiveLabel(n)}</Table.Th>
@@ -483,7 +486,7 @@ const ParetoInsight = ({ executionId, improvementPotential }: ParetoInsightProps
                     color={selected.is_pareto ? 'brand' : 'gray'}
                     radius="sm"
                   >
-                    {selected.is_pareto ? 'Frente Pareto' : 'Dominada'}
+                    {selected.is_pareto ? 'No dominada' : 'Dominada'}
                   </Badge>
                 </Group>
                 <Stack gap={8}>

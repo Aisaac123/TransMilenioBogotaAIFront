@@ -112,7 +112,7 @@ const ParetoEvolutionChart = ({ executionId }: ParetoEvolutionChartProps) => {
         <Group justify="space-between" wrap="wrap">
           <SectionHeader
             title="Evolución del frente por generación"
-            description="Barras: soluciones no dominadas vs dominadas (top-12). Línea: fitness medio del frente. Click en una generación para ver el detalle."
+            description="Barras apiladas: composición de la población por generación. Líneas: fitness medio del frente (oro) vs dominadas (gris). Click en una generación para ver el detalle."
             icon={<GitCommitHorizontal size={18} />}
           />
           {workers.length > 1 && (
@@ -127,7 +127,7 @@ const ParetoEvolutionChart = ({ executionId }: ParetoEvolutionChartProps) => {
           )}
         </Group>
 
-        <ResponsiveContainer width="100%" height={280}>
+        <ResponsiveContainer width="100%" height={300}>
           <ComposedChart
             data={points}
             margin={{ top: 8, right: 8, bottom: 4, left: 0 }}
@@ -148,8 +148,11 @@ const ParetoEvolutionChart = ({ executionId }: ParetoEvolutionChartProps) => {
               tickLine={false} axisLine={false} width={32}
             />
             <YAxis
-              yAxisId="fitness" orientation="right" hide
+              yAxisId="fitness" orientation="right"
+              tick={{ fontSize: 10, fill: chart.axisColor }}
+              tickLine={false} axisLine={false} width={44}
               domain={['auto', 'auto']}
+              tickFormatter={(v: number) => v.toFixed(2)}
             />
             <Tooltip
               cursor={{ fill: chart.cursorFill }}
@@ -169,10 +172,17 @@ const ParetoEvolutionChart = ({ executionId }: ParetoEvolutionChartProps) => {
                     }}
                   >
                     <div style={{ fontWeight: 700, marginBottom: 4 }}>Generación {label}</div>
-                    <div>No dominadas: <b>{p.front}</b> · Dominadas: <b>{p.dominated}</b></div>
+                    <div>
+                      <span style={{ color: chart.brand }}>■</span> No dominadas: <b>{p.front}</b>
+                      {' · '}
+                      <span style={{ color: chart.dimmed }}>■</span> Dominadas: <b>{p.dominated}</b>
+                    </div>
                     {p.frontFitness != null && (
                       <div style={{ color: 'var(--mantine-color-dimmed)' }}>
-                        Fitness medio frente: <b>{p.frontFitness.toFixed(3)}</b>
+                        Fitness medio frente: <b style={{ color: PEAK_COLOR }}>{p.frontFitness.toFixed(3)}</b>
+                        {p.dominatedFitness != null && (
+                          <> · dominadas: <b>{p.dominatedFitness.toFixed(3)}</b></>
+                        )}
                       </div>
                     )}
                   </div>
@@ -180,11 +190,17 @@ const ParetoEvolutionChart = ({ executionId }: ParetoEvolutionChartProps) => {
               }}
             />
             <Legend wrapperStyle={{ fontSize: 11, color: chart.legendColor, paddingTop: 6 }} iconType="circle" iconSize={8} />
-            <Bar yAxisId="count" dataKey="dominated" name="Dominadas (top 12)" fill={chart.dimmed} fillOpacity={0.5} radius={[3, 3, 0, 0]} />
-            <Bar yAxisId="count" dataKey="front" name="No dominadas" fill={chart.brand} fillOpacity={0.9} radius={[3, 3, 0, 0]} />
+            {/* Barras apiladas: dominadas abajo (gris), no dominadas arriba (esmeralda) */}
+            <Bar yAxisId="count" dataKey="dominated" name="Dominadas" stackId="pop" fill={chart.dimmed} fillOpacity={0.35} radius={[0, 0, 0, 0]} />
+            <Bar yAxisId="count" dataKey="front" name="No dominadas" stackId="pop" fill={chart.brand} fillOpacity={0.9} radius={[3, 3, 0, 0]} />
+            {/* Evolución del fitness medio: frente (oro) vs dominadas (gris) */}
             <Line
-              yAxisId="fitness" dataKey="frontFitness" name="Fitness medio frente"
-              stroke={PEAK_COLOR} strokeWidth={2} dot={false} connectNulls
+              yAxisId="fitness" dataKey="frontFitness" name="Fitness medio — no dominadas"
+              stroke={PEAK_COLOR} strokeWidth={2.5} dot={{ r: 2.5, fill: PEAK_COLOR, strokeWidth: 0 }} connectNulls
+            />
+            <Line
+              yAxisId="fitness" dataKey="dominatedFitness" name="Fitness medio — dominadas"
+              stroke={chart.dimmed} strokeWidth={1.5} strokeDasharray="4 3" dot={false} connectNulls
             />
           </ComposedChart>
         </ResponsiveContainer>
@@ -212,7 +228,7 @@ const ParetoEvolutionChart = ({ executionId }: ParetoEvolutionChartProps) => {
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>Solución</Table.Th>
-                  <Table.Th>Frente</Table.Th>
+                  <Table.Th>No dominada</Table.Th>
                   <Table.Th>Fitness</Table.Th>
                   {objectiveNames.map((n) => (
                     <Table.Th key={n} ta="center">{objectiveLabel(n)}</Table.Th>

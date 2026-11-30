@@ -236,7 +236,7 @@ const ParetoExplorer = () => {
                             display: 'inline-block',
                           }}
                         />
-                        {d.isPareto ? 'Frente de Pareto' : 'Dominada'} · rank #{d.rank}
+                        {d.isPareto ? 'No dominada' : 'Dominada'} · rank #{d.rank}
                         {d.isPeak && <span style={{ color: PEAK_COLOR }}> · ★ pico</span>}
                       </div>
                       <div style={{ color: 'var(--mantine-color-dimmed)', display: 'grid', gap: 3 }}>
@@ -255,7 +255,7 @@ const ParetoExplorer = () => {
                 iconSize={8}
               />
               <Scatter
-                name="Frente de Pareto"
+                name="No dominadas"
                 data={scatterData.filter((d) => d.isPareto && !d.isPeak)}
                 fill={chart.brand}
                 fillOpacity={0.9}
@@ -288,17 +288,23 @@ const ParetoExplorer = () => {
         </Stack>
       </Card>
 
-      {/* Tabla de trade-offs */}
+      {/* Comparativa de soluciones */}
       <Card withBorder padding="lg" radius="lg">
         <Stack gap="md">
-          <Title order={4}>Tabla de trade-offs</Title>
+          <div>
+            <Title order={4}>Comparativa de soluciones</Title>
+            <Text size="sm" c="dimmed" mt={2}>
+              Todas las soluciones evaluadas con su puntaje en cada objetivo. Las no dominadas
+              (esmeralda) no están superadas en ningún criterio; las demás quedan dominadas.
+            </Text>
+          </div>
           <Table.ScrollContainer minWidth={900}>
           <Table striped highlightOnHover>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>Rank</Table.Th>
-                <Table.Th>Frente</Table.Th>
-                <Table.Th>Slot</Table.Th>
+                <Table.Th>No dominada</Table.Th>
+                <Table.Th>Franja</Table.Th>
                 <Table.Th>Paradas</Table.Th>
                 <Table.Th>Fitness</Table.Th>
                 <Table.Th>Distancia (km)</Table.Th>
@@ -323,9 +329,9 @@ const ParetoExplorer = () => {
                   </Table.Td>
                   <Table.Td>
                     {s.is_pareto ? (
-                      <Badge size="sm" color="brand" variant="filled" radius="sm">Pareto</Badge>
+                      <Badge size="sm" color="brand" variant="filled" radius="sm">No dominada</Badge>
                     ) : (
-                      <Text size="xs" c="dimmed">—</Text>
+                      <Badge size="sm" color="gray" variant="light" radius="sm">Dominada</Badge>
                     )}
                   </Table.Td>
                   <Table.Td>{s.slot != null ? slotLabel(s.slot) : '—'}</Table.Td>
@@ -377,7 +383,7 @@ const ParetoExplorer = () => {
             <Group gap="sm">
               <Text fw={700}>Solución #{selected.rank}</Text>
               {selected.is_pareto ? (
-                <Badge size="sm" color="brand" variant="filled" radius="sm">Frente Pareto</Badge>
+                <Badge size="sm" color="brand" variant="filled" radius="sm">No dominada</Badge>
               ) : (
                 <Badge size="sm" color="gray" variant="light" radius="sm">Dominada</Badge>
               )}
@@ -473,7 +479,7 @@ const ParetoExplorer = () => {
               <SimpleGrid cols={2} spacing="sm">
                 <div className="spec-tile">
                   <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }}>
-                    Slot
+                    Franja
                   </Text>
                   <Text size="sm" fw={600} ff="monospace">{selected.slot != null ? slotLabel(selected.slot) : '—'}</Text>
                 </div>

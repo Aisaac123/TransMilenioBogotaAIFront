@@ -120,13 +120,8 @@ const Results = () => {
         />
       )}
 
-      <ImprovementProbabilityCard
-        mode={data.execution.mode}
-        algorithmMode={data.execution.algorithm_mode}
-      />
-
-      {showCharts && (
-        <SimpleGrid cols={{ base: 1, xl: populationHistory ? 2 : 1 }} spacing="lg">
+      {showCharts ? (
+        <SimpleGrid cols={{ base: 1, xl: 2 }} spacing="lg">
           {populationHistory && (
             <Card withBorder padding="lg" radius="lg" className="section-card">
               <Stack gap="md">
@@ -139,6 +134,10 @@ const Results = () => {
               </Stack>
             </Card>
           )}
+          <ImprovementProbabilityCard
+            mode={data.execution.mode}
+            algorithmMode={data.execution.algorithm_mode}
+          />
           {hasWeights && (
             <Card withBorder padding="lg" radius="lg" className="section-card">
               <Stack gap="md">
@@ -152,6 +151,11 @@ const Results = () => {
             </Card>
           )}
         </SimpleGrid>
+      ) : (
+        <ImprovementProbabilityCard
+          mode={data.execution.mode}
+          algorithmMode={data.execution.algorithm_mode}
+        />
       )}
 
       <RouteDetailsTable resultsBySlot={data.results_by_slot} />

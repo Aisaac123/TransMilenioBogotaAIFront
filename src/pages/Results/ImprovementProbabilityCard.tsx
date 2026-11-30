@@ -87,7 +87,20 @@ const ImprovementProbabilityCard = ({ mode, algorithmMode }: ImprovementProbabil
         </SimpleGrid>
 
         <div>
-          <Progress value={pctValue} size="lg" radius="xl" color="brand" />
+          <Group justify="space-between" mb={4} wrap="nowrap">
+            <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }}>
+              Probabilidad de mejora
+            </Text>
+            <Text size="sm" fw={800} ff="monospace" c="brand">
+              {pct(pMain) ?? '—'}
+            </Text>
+          </Group>
+          <Progress
+            value={pctValue}
+            size="lg"
+            radius="xl"
+            color={data.reliable ? 'brand' : 'yellow'}
+          />
         </div>
 
         <Text size="xs" c="dimmed">

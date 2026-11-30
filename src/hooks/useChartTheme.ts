@@ -35,7 +35,9 @@ export const useChartTheme = (): ChartTheme => {
     axisColor: isDark ? '#8f8f9a' : '#52525b',
     gridColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)',
     brand: isDark ? '#34d399' : '#059669',
-    dimmed: isDark ? '#5f5a4f' : '#a8a294',
+    // En oscuro el gris debe ser claramente más claro que la superficie
+    // (#14120e) para que las series "dominadas" no desaparezcan.
+    dimmed: isDark ? '#9a9484' : '#a8a294',
     tooltipBg: isDark ? '#14120e' : '#ffffff',
     surface: isDark ? '#14120e' : '#ffffff',
     tooltipBorder: isDark ? 'rgba(242,239,232,0.1)' : 'rgba(28,25,23,0.1)',
