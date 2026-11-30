@@ -103,6 +103,7 @@ const OptimizationEngine = () => {
             params={params.operational}
             onChange={(operational) => updateParams({ ...params, operational })}
             disabled={isRunning}
+            mode={params.mode}
           />
           <VisualizationParams
             params={params.visualization_config || { visualization_graph: 'integrated_osm', enable_visualization: true }}

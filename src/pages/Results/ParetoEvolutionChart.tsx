@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Badge, Card, Center, Group, Loader, Select, Stack, Table, Text } from '@mantine/core';
+import { Badge, Button, Card, Center, Group, Loader, Select, Stack, Table, Text } from '@mantine/core';
 import {
   Bar,
   CartesianGrid,
@@ -33,6 +33,21 @@ interface GenPoint {
 const mean = (vals: number[]): number | null =>
   vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
 
+/** "slot0_route7" → { slot: 0, route: 7 }; null si no calza. */
+const parseWorker = (worker: string): { slot: number; route: number | null } | null => {
+  const m = worker.match(/^slot(\d+)(?:_route(\d+))?$/);
+  if (!m) return null;
+  return { slot: Number(m[1]), route: m[2] != null ? Number(m[2]) : null };
+};
+
+/** Etiqueta completa: "Franja 0 · R7" (mapa: solo "Franja 0"). */
+const workerLabel = (worker: string, showRoute: boolean): string => {
+  const parsed = parseWorker(worker);
+  if (!parsed) return worker;
+  const base = `Franja ${parsed.slot}`;
+  return showRoute && parsed.route != null ? `${base} · R${parsed.route}` : base;
+};
+
 /**
  * Evolución del frente de Pareto generación a generación: barras con el
  * conteo de soluciones no dominadas vs dominadas (top-12) y línea con el
@@ -48,6 +63,12 @@ const ParetoEvolutionChart = ({ executionId }: ParetoEvolutionChartProps) => {
     if (!data?.generations?.length) return [];
     return [...new Set(data.generations.map((g) => g.worker).filter((w): w is string => !!w))].sort();
   }, [data]);
+
+  // En modo mapa todos los workers son route0: la ruta no distingue nada.
+  const showRouteInLabel = useMemo(
+    () => workers.some((w) => parseWorker(w)?.route !== 0 && parseWorker(w)?.route != null),
+    [workers],
+  );
 
   const generations = useMemo(() => {
     if (!data?.generations?.length) return [];
@@ -112,19 +133,55 @@ const ParetoEvolutionChart = ({ executionId }: ParetoEvolutionChartProps) => {
         <Group justify="space-between" wrap="wrap">
           <SectionHeader
             title="Evolución del frente por generación"
-            description="Barras apiladas: composición de la población por generación. Líneas: fitness medio del frente (oro) vs dominadas (gris). Click en una generación para ver el detalle."
+            description="Elige una ruta o mapa para ver cómo evoluciona generación a generación: composición de la población (barras) y fitness medio del frente vs dominadas (líneas). Click en una generación para el detalle."
             icon={<GitCommitHorizontal size={18} />}
           />
-          {workers.length > 1 && (
-            <Select
-              size="xs"
-              data={[{ value: '', label: 'Todos los workers' }, ...workers.map((w) => ({ value: w, label: `Franja ${w.replace('slot', '').replace('_route', ' · ruta ')}` }))]}
-              value={worker}
-              onChange={(v) => { setWorker(v ?? ''); setSelectedGen(null); }}
-              w={220}
-              allowDeselect={false}
-            />
-          )}
+          {workers.length > 1 &&
+            (workers.length <= 16 ? (
+              <Group gap={6} wrap="wrap" justify="flex-end">
+                <Button
+                  size="compact-xs"
+                  variant={!worker ? 'filled' : 'light'}
+                  color={!worker ? 'brand' : 'gray'}
+                  radius="sm"
+                  onClick={() => { setWorker(''); setSelectedGen(null); }}
+                >
+                  Todas
+                </Button>
+                {workers.map((w) => {
+                  const parsed = parseWorker(w);
+                  const active = worker === w;
+                  const chip = parsed
+                    ? (showRouteInLabel && parsed.route != null ? `F${parsed.slot}·R${parsed.route}` : `F${parsed.slot}`)
+                    : w;
+                  return (
+                    <Button
+                      key={w}
+                      size="compact-xs"
+                      variant={active ? 'filled' : 'light'}
+                      color={active ? 'brand' : 'gray'}
+                      radius="sm"
+                      title={workerLabel(w, showRouteInLabel)}
+                      onClick={() => { setWorker(active ? '' : w); setSelectedGen(null); }}
+                    >
+                      {chip}
+                    </Button>
+                  );
+                })}
+              </Group>
+            ) : (
+              <Select
+                size="xs"
+                data={[
+                  { value: '', label: 'Todas las rutas' },
+                  ...workers.map((w) => ({ value: w, label: workerLabel(w, showRouteInLabel) })),
+                ]}
+                value={worker}
+                onChange={(v) => { setWorker(v ?? ''); setSelectedGen(null); }}
+                w={220}
+                allowDeselect={false}
+              />
+            ))}
         </Group>
 
         <ResponsiveContainer width="100%" height={300}>

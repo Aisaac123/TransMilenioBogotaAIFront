@@ -90,6 +90,36 @@ export const SelectField = ({ label, tooltip, value, onChange, options, disabled
   />
 );
 
+interface IntSliderFieldProps extends LabeledProps {
+  value: number;
+  onChange: (value: number) => void;
+  disabled?: boolean;
+  min: number;
+  max: number;
+  step?: number;
+  /** Texto junto al valor (ej. "10", "0.10"). Default: el número tal cual. */
+  format?: (value: number) => string;
+}
+
+/** Slider entero con etiqueta y valor visible — más intuitivo que NumberInput para rangos amplios. */
+export const IntSliderField = ({ label, tooltip, value, onChange, disabled, min, max, step = 1, format }: IntSliderFieldProps) => (
+  <Stack gap={4}>
+    <Group justify="space-between">
+      <FieldLabel label={label} tooltip={tooltip} />
+      <Text size="sm" fw={700} ff="monospace" c="brand">{format ? format(value) : value}</Text>
+    </Group>
+    <Slider
+      min={min}
+      max={max}
+      step={step}
+      value={value}
+      onChange={onChange}
+      disabled={disabled}
+      size="sm"
+    />
+  </Stack>
+);
+
 interface SliderFieldProps extends LabeledProps {
   value: number;
   onChange: (value: number) => void;

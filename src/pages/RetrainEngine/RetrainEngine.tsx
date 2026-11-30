@@ -328,6 +328,7 @@ const RetrainEngine = () => {
                 params={params.operational}
                 onChange={(operational) => setParams({ ...params, operational })}
                 disabled={isRunning}
+                mode={params.mode}
               />
               <GAParams
                 params={params.parameters}

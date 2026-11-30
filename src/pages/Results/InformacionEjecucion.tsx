@@ -119,7 +119,7 @@ const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) =>
           ),
         },
         { label: 'Generación Actual', value: execution.current_generation != null ? `${execution.current_generation} / ${execution.total_generations || 'N/A'}` : 'N/A' },
-        { label: 'Time Slot Actual', value: execution.current_time_slot != null ? `${execution.current_time_slot} / ${execution.total_time_slots || 'N/A'}` : 'N/A' },
+        { label: 'Franja actual', value: execution.current_time_slot != null ? `${execution.current_time_slot} / ${execution.total_time_slots || 'N/A'}` : 'N/A' },
         { label: 'Fecha de Inicio', value: formatDate(execution.started_at) },
         { label: 'Fecha de Finalización', value: formatDate(execution.completed_at) },
         { label: 'Duración (segundos)', value: formatNumber(execution.duration_seconds, 0) },
@@ -137,7 +137,7 @@ const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) =>
         { label: 'Fitness Promedio de Población', value: formatNumber(kpis.avg_fitness_population, 6), mono: true },
         { label: 'Peor Fitness', value: formatNumber(kpis.worst_fitness, 6), mono: true },
         { label: 'Diversidad de Población', value: formatNumber(kpis.population_diversity, 4) },
-        { label: 'Fitness Promedio por Time Slot', value: formatNumber(kpis.avg_fitness_per_slot, 6), mono: true },
+        { label: 'Fitness promedio por franja', value: formatNumber(kpis.avg_fitness_per_slot, 6), mono: true },
       ],
     },
     {
@@ -145,7 +145,7 @@ const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) =>
       items: [
         { label: 'Número de Rutas Generadas', value: kpis.num_routes_generated != null ? kpis.num_routes_generated : 'N/A' },
         { label: 'Promedio de Paradas por Ruta', value: formatNumber(kpis.avg_stops_per_route, 1) },
-        { label: 'Time Slots Completados', value: kpis.completed_time_slots != null ? kpis.completed_time_slots : 'N/A' },
+        { label: 'Franjas completadas', value: kpis.completed_time_slots != null ? kpis.completed_time_slots : 'N/A' },
       ],
     },
     {
