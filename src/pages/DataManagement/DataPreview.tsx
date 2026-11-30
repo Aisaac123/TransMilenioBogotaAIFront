@@ -9,18 +9,6 @@ interface DataPreviewProps {
   onDelete: (fileId: string) => void;
 }
 
-const STATUS_COLOR: Record<UploadedFile['status'], string> = {
-  valid: 'green',
-  invalid: 'red',
-  validating: 'yellow',
-};
-
-const STATUS_LABEL: Record<UploadedFile['status'], string> = {
-  valid: 'Válido',
-  invalid: 'Inválido',
-  validating: 'Validando...',
-};
-
 const formatFileSize = (bytes: number) => {
   if (bytes === 0) return '0 Bytes';
   const k = 1024;
@@ -37,16 +25,16 @@ const DataPreview = ({ files, onDelete }: DataPreviewProps) => {
     <Card withBorder padding="lg" radius="lg" className="section-card">
       <Stack gap="lg">
         <SectionHeader
-          title="Archivos Cargados"
-          description={files.length > 0 ? `${files.length} archivo${files.length === 1 ? '' : 's'} en la sesión` : undefined}
+          title="Archivos en sesión"
+          description={files.length > 0 ? `${files.length} archivo${files.length === 1 ? '' : 's'} verificado${files.length === 1 ? '' : 's'} localmente` : 'Verificación local de formato y tamaño'}
           icon={<FileText size={18} />}
         />
 
         {files.length === 0 ? (
           <EmptyState
             icon={<FileText size={22} />}
-            title="Sin archivos cargados"
-            description="Sube los datos GTFS y la matriz de demanda para comenzar."
+            title="Sin archivos en sesión"
+            description="Arrastra un GTFS .zip o una matriz de demanda para verificarlo."
           />
         ) : (
           <Stack gap="xs">
@@ -54,7 +42,13 @@ const DataPreview = ({ files, onDelete }: DataPreviewProps) => {
               <div key={file.id} className="file-row" style={{ padding: '10px 14px' }}>
                 <Group justify="space-between" wrap="nowrap" gap="sm">
                   <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
-                    <ThemeIcon variant="default" radius="md" size="md" className="icon-tile-accent">
+                    <ThemeIcon
+                      variant="default"
+                      radius="md"
+                      size="md"
+                      className="icon-tile-accent"
+                      style={file.status === 'invalid' ? { color: 'var(--mantine-color-red-6)' } : undefined}
+                    >
                       {fileIcon(file.type)}
                     </ThemeIcon>
                     <div style={{ minWidth: 0 }}>
@@ -64,25 +58,28 @@ const DataPreview = ({ files, onDelete }: DataPreviewProps) => {
                       <Text size="xs" c="dimmed">
                         {formatFileSize(file.size)} · {file.type === 'gtfs' ? 'GTFS' : 'Matriz de demanda'}
                       </Text>
+                      {file.error && (
+                        <Text size="xs" c="red">{file.error}</Text>
+                      )}
                     </div>
                   </Group>
                   <Group gap="xs" wrap="nowrap">
                     <Badge
                       size="sm"
                       variant="light"
-                      color={STATUS_COLOR[file.status]}
+                      color={file.status === 'valid' ? 'green' : 'red'}
                       radius="sm"
                     >
-                      {STATUS_LABEL[file.status]}
+                      {file.status === 'valid' ? 'Válido' : 'No válido'}
                     </Badge>
-                    <Tooltip label="Eliminar archivo">
+                    <Tooltip label="Quitar de la sesión">
                       <ActionIcon
                         variant="subtle"
                         color="red"
                         size="md"
                         radius="md"
                         onClick={() => onDelete(file.id)}
-                        aria-label={`Eliminar ${file.name}`}
+                        aria-label={`Quitar ${file.name}`}
                       >
                         <Trash2 size={15} />
                       </ActionIcon>

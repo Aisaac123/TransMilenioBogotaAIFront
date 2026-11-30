@@ -11,11 +11,13 @@ interface DashboardMapProps {
 
 const DashboardMap = ({ executions }: DashboardMapProps) => {
   const [selectedExecutionId, setSelectedExecutionId] = useState<string>('');
-  const effectiveExecutionId = selectedExecutionId || executions[0]?.execution_id || '';
+  // Solo ejecuciones completadas tienen mapa generado; las demás darían 404.
+  const completed = executions.filter((e) => e.status === 'completed');
+  const effectiveExecutionId = selectedExecutionId || completed[0]?.execution_id || '';
 
-  const executionOptions = executions.map((e) => ({
+  const executionOptions = completed.map((e) => ({
     value: e.execution_id,
-    label: `${e.execution_id} — ${new Date(e.timestamp).toLocaleString()}`,
+    label: `${e.execution_id} — ${new Date(e.timestamp).toLocaleString('es-CO')}`,
   }));
 
   return (

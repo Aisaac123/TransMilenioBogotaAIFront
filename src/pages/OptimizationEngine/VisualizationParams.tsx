@@ -9,10 +9,10 @@ interface VisualizationParamsProps {
 }
 
 const GRAPH_OPTIONS = [
-  { value: 'integrated_osm', label: 'Integrated OSM' },
-  { value: 'networkx', label: 'NetworkX' },
-  { value: 'geopandas', label: 'GeoPandas' },
-  { value: 'folium', label: 'Folium' },
+  { value: 'integrated_osm', label: 'Mapa integrado (OpenStreetMap)' },
+  { value: 'networkx', label: 'Grafo de red (NetworkX)' },
+  { value: 'geopandas', label: 'Análisis geoespacial (GeoPandas)' },
+  { value: 'folium', label: 'Mapa interactivo (Folium)' },
 ];
 
 const VisualizationParams = ({ params, onChange, disabled }: VisualizationParamsProps) => {

@@ -31,7 +31,7 @@ export class HistoryApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error fetching history');
+      throw new Error('Error al obtener el historial');
     }
 
     return response.json();
@@ -43,7 +43,7 @@ export class HistoryApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error fetching execution detail');
+      throw new Error('Error al obtener el detalle de la ejecución');
     }
 
     return response.json();
@@ -56,7 +56,7 @@ export class HistoryApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error deleting execution');
+      throw new Error('Error al eliminar la ejecución');
     }
   }
 }

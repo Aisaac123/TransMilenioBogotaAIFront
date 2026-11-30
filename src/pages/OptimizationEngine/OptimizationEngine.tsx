@@ -13,6 +13,7 @@ import BusinessParams from './BusinessParams';
 import ExecutionLogs from '../../components/shared/ExecutionLogs';
 import ProgressIndicator from '../../components/shared/ProgressIndicator';
 import PageHeader from '../../components/ui/PageHeader';
+import { countEvolutionTasks, computeFranjas } from '../../utils/slots';
 
 const OptimizationEngine = () => {
   const navigate = useNavigate();
@@ -31,6 +32,26 @@ const OptimizationEngine = () => {
   const isNsgaMode = params.algorithm_mode === 'nsga2' || params.algorithm_mode === 'nsga3';
   // En NSGA los pesos no intervienen: el gate de "peso positivo" solo aplica a weighted.
   const canStart = isNsgaMode || totalFitness > 0;
+
+  // Resumen del plan: franjas/rutas → tareas → evaluaciones totales estimadas.
+  const tasks = countEvolutionTasks({
+    mode: params.mode,
+    enable_time_slots: params.operational.enable_time_slots,
+    service_hours_start: params.operational.service_hours_start,
+    service_hours_end: params.operational.service_hours_end,
+    time_slot_interval: params.operational.time_slot_interval,
+    num_routes_per_slot: params.operational.num_routes_per_slot,
+  });
+  const effectiveFranjas = params.operational.enable_time_slots
+    ? computeFranjas(
+        params.operational.service_hours_start,
+        params.operational.service_hours_end,
+        params.operational.time_slot_interval,
+      ).length
+    : 1; // sin franjas el backend corre una sola franja de 24 h
+  const evaluations = tasks * params.parameters.population_size * params.parameters.generations;
+  const algorithmLabel =
+    params.algorithm_mode === 'nsga2' ? 'NSGA-II' : params.algorithm_mode === 'nsga3' ? 'NSGA-III' : 'Ponderado';
 
   return (
     <Stack gap="xl">
@@ -142,6 +163,24 @@ const OptimizationEngine = () => {
         </Group>
 
         <Paper className="run-bar" radius="lg" px="md" py="sm" withBorder>
+          <Stack gap={6}>
+          {/* Plan calculado: lo que el motor va a ejecutar, en números */}
+          <Group gap={6} wrap="wrap">
+            <Text size="xs" fw={700} c="dimmed" tt="uppercase" style={{ letterSpacing: '0.06em' }}>
+              Plan:
+            </Text>
+            <span className="status-chip">
+              {params.mode === 'map' ? 'Mapa de rutas' : 'Rutas individuales'}
+            </span>
+            <span className="status-chip">{algorithmLabel}</span>
+            <span className="status-chip">
+              {effectiveFranjas} {effectiveFranjas === 1 ? 'franja' : 'franjas'} ×{' '}
+              {params.operational.num_routes_per_slot} {params.operational.num_routes_per_slot === 1 ? 'ruta' : 'rutas'}
+            </span>
+            <span className="status-chip">
+              {tasks} {tasks === 1 ? 'tarea' : 'tareas'} · ~{evaluations.toLocaleString('es-CO')} evaluaciones
+            </span>
+          </Group>
           <Group justify="space-between" gap="sm">
             <Group gap="sm" wrap="wrap" style={{ minWidth: 0, flex: 1 }}>
               {isRunning ? (
@@ -195,6 +234,7 @@ const OptimizationEngine = () => {
               </Button>
             </Group>
           </Group>
+          </Stack>
         </Paper>
 
         <ProgressIndicator progress={progress} isRunning={isRunning} isCompleted={isCompleted} />

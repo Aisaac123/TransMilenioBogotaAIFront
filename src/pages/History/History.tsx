@@ -28,10 +28,11 @@ const ACTIVE_STATUSES = new Set(['pending', 'running']);
 const MODE_LABELS: Record<string, string> = {
   individual: 'Rutas individuales',
   map: 'Mapa de rutas',
+  mapa: 'Mapa de rutas',
 };
 
 const ALGORITHM_LABELS: Record<string, string> = {
-  weighted: 'Weighted',
+  weighted: 'Ponderado',
   nsga2: 'NSGA-II',
   nsga3: 'NSGA-III',
 };
@@ -44,6 +45,7 @@ const History = () => {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
+  const [modeFilter, setModeFilter] = useState<string | null>(null);
   const [logsExecutionId, setLogsExecutionId] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
 
@@ -51,10 +53,11 @@ const History = () => {
     const q = search.trim().toLowerCase();
     return history.filter((e) => {
       if (statusFilter && e.status !== statusFilter) return false;
+      if (modeFilter && e.mode !== modeFilter) return false;
       if (q && !e.execution_id.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [history, search, statusFilter]);
+  }, [history, search, statusFilter, modeFilter]);
 
   const handleCancel = async (executionId: string) => {
     setCancellingId(executionId);
@@ -115,6 +118,15 @@ const History = () => {
                 data={Object.entries(STATUS_META).map(([value, m]) => ({ value, label: m.label }))}
                 value={statusFilter}
                 onChange={setStatusFilter}
+                clearable
+                w={{ base: '100%', sm: 200 }}
+                size="sm"
+              />
+              <Select
+                placeholder="Todos los modos"
+                data={Object.entries(MODE_LABELS).map(([value, label]) => ({ value, label }))}
+                value={modeFilter}
+                onChange={setModeFilter}
                 clearable
                 w={{ base: '100%', sm: 200 }}
                 size="sm"

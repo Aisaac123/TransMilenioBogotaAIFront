@@ -363,7 +363,7 @@ const ParetoInsight = ({ executionId, improvementPotential }: ParetoInsightProps
               <Group justify="space-between" wrap="wrap" mb={6}>
                 <Group gap="xs">
                   <Sparkles size={16} color="var(--brand)" />
-                  <Text size="sm" fw={700}>¿Qué tan probable es encontrar una solución mejor?</Text>
+                  <Text size="sm" fw={700}>Brecha del frente de Pareto</Text>
                 </Group>
                 <Badge size="lg" variant="light" color={potential.color} radius="sm">
                   {potential.label}
@@ -376,8 +376,8 @@ const ParetoInsight = ({ executionId, improvementPotential }: ParetoInsightProps
                 color={potential.color}
               />
               <Text size="xs" c="dimmed" mt={6}>
-                {potential.hint} Basado en la brecha del frente (distancia entre soluciones vecinas:
-                {' '}{improvementPotential?.toFixed(2)}× la media).
+                {potential.hint} Mide qué tan "huecos" quedan entre soluciones vecinas del frente
+                (distancia: {improvementPotential?.toFixed(2)}× la media — menor es mejor).
               </Text>
             </div>
           )}

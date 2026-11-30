@@ -5,16 +5,21 @@ import SectionHeader from '../../components/ui/SectionHeader';
 
 interface GTFSUploadProps {
   onUpload: (file: File) => void;
-  isUploading: boolean;
   accept?: string;
   title?: string;
   description?: string;
 }
 
-const GTFSUpload = ({ onUpload, isUploading, accept, title = 'Cargar Archivos', description = 'Formatos: .zip, .txt, .kmz, ...' }: GTFSUploadProps) => {
+const EXTENSION_CHIPS: Record<string, string[]> = {
+  '.zip': ['.zip'],
+  '.csv,.xlsx': ['.csv', '.xlsx'],
+};
+
+const GTFSUpload = ({ onUpload, accept, title = 'Cargar Archivos', description = 'Formatos: .zip' }: GTFSUploadProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const isDemand = accept === '.csv,.xlsx';
+  const chips = EXTENSION_CHIPS[accept ?? ''] ?? ['.zip', '.txt', '.kmz'];
 
   const handleFiles = (files: FileList | null) => {
     const file = files?.[0];
@@ -37,16 +42,16 @@ const GTFSUpload = ({ onUpload, isUploading, accept, title = 'Cargar Archivos', 
           onDrop={(e) => {
             e.preventDefault();
             setIsDragging(false);
-            if (!isUploading) handleFiles(e.dataTransfer.files);
+            handleFiles(e.dataTransfer.files);
           }}
           style={{
             border: '1.5px dashed var(--mantine-color-default-border)',
             borderRadius: 'var(--mantine-radius-lg)',
             padding: 'var(--mantine-spacing-xl)',
             textAlign: 'center',
-            cursor: isUploading ? 'default' : 'pointer',
+            cursor: 'pointer',
           }}
-          onClick={() => !isUploading && inputRef.current?.click()}
+          onClick={() => inputRef.current?.click()}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputRef.current?.click(); } }}
@@ -65,20 +70,19 @@ const GTFSUpload = ({ onUpload, isUploading, accept, title = 'Cargar Archivos', 
                 {isDragging ? 'Suelta el archivo aquí' : 'Arrastra tu archivo o haz clic'}
               </Text>
               <Text size="xs" c="dimmed" mt={2}>
-                {isDemand ? 'CSV o XLSX · máx. 50MB' : 'GTFS zip o archivos individuales'}
+                {isDemand ? 'CSV o XLSX · máx. 50MB' : 'GTFS en .zip · máx. 50MB'}
               </Text>
             </div>
             <Button
-              loading={isUploading}
               onClick={(e) => { e.stopPropagation(); inputRef.current?.click(); }}
               mt="xs"
               size="sm"
               variant={isDragging ? 'filled' : 'default'}
             >
-              {isUploading ? 'Subiendo...' : 'Seleccionar Archivo'}
+              Seleccionar archivo
             </Button>
             <Group gap={6} justify="center" mt={4}>
-              {(isDemand ? ['.csv', '.xlsx'] : ['.zip', '.txt', '.kmz']).map((ext) => (
+              {chips.map((ext) => (
                 <span
                   key={ext}
                   className="status-chip"
@@ -91,10 +95,8 @@ const GTFSUpload = ({ onUpload, isUploading, accept, title = 'Cargar Archivos', 
             <input
               ref={inputRef}
               type="file"
-              multiple={!accept}
               accept={accept}
               onChange={(e) => handleFiles(e.currentTarget.files)}
-              disabled={isUploading}
               style={{ display: 'none' }}
             />
           </Stack>

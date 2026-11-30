@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useState } from 'react';
 
 export interface UploadedFile {
   id: string;
@@ -6,45 +6,61 @@ export interface UploadedFile {
   size: number;
   type: 'gtfs' | 'demand';
   uploadedAt: string;
-  status: 'validating' | 'valid' | 'invalid';
+  status: 'valid' | 'invalid';
+  /** Motivo del rechazo cuando status === 'invalid'. */
+  error?: string;
 }
 
+const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
+
+const ALLOWED_EXTENSIONS: Record<UploadedFile['type'], string[]> = {
+  gtfs: ['.zip'],
+  demand: ['.csv', '.xlsx'],
+};
+
+const extensionOf = (name: string) => {
+  const dot = name.lastIndexOf('.');
+  return dot >= 0 ? name.slice(dot).toLowerCase() : '';
+};
+
+/**
+ * Verificación local de archivos de datos. Los archivos NO se envían al
+ * servidor: el motor usa el dataset GTFS/demanda ya cargado en él. Esta
+ * página solo valida formato y tamaño para que el usuario verifique sus
+ * archivos antes de pedir una recarga del dataset al equipo.
+ */
 export const useDataManagement = () => {
   const [files, setFiles] = useState<UploadedFile[]>([]);
-  const [isUploading, setIsUploading] = useState(false);
-  
-  const uploadFile = useCallback(async (file: File, type: 'gtfs' | 'demand') => {
-    setIsUploading(true);
-    
+
+  const uploadFile = useCallback(async (file: File, type: UploadedFile['type']) => {
+    const ext = extensionOf(file.name);
+    const allowed = ALLOWED_EXTENSIONS[type];
+
+    let error: string | undefined;
+    if (!allowed.includes(ext)) {
+      error = `Formato no admitido (${ext || 'sin extensión'}). Usa: ${allowed.join(', ')}`;
+    } else if (file.size > MAX_FILE_SIZE) {
+      error = 'El archivo supera el máximo de 50 MB';
+    } else if (file.size === 0) {
+      error = 'El archivo está vacío';
+    }
+
     const newFile: UploadedFile = {
-      id: Date.now().toString(),
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       name: file.name,
       size: file.size,
       type,
       uploadedAt: new Date().toISOString(),
-      status: 'validating'
+      status: error ? 'invalid' : 'valid',
+      error,
     };
-    
-    setFiles(prev => [...prev, newFile]);
-    
-    return new Promise<void>((resolve) => {
-      setTimeout(() => {
-        setFiles(prev => 
-          prev.map(f => 
-            f.id === newFile.id 
-              ? { ...f, status: 'valid' } 
-              : f
-          )
-        );
-        setIsUploading(false);
-        resolve();
-      }, 1500);
-    });
+
+    setFiles((prev) => [...prev.filter((f) => f.name !== file.name), newFile]);
   }, []);
-  
+
   const deleteFile = useCallback((fileId: string) => {
-    setFiles(prev => prev.filter(f => f.id !== fileId));
+    setFiles((prev) => prev.filter((f) => f.id !== fileId));
   }, []);
-  
-  return { files, isUploading, uploadFile, deleteFile };
+
+  return { files, uploadFile, deleteFile };
 };

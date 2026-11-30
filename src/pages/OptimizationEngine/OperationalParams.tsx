@@ -3,6 +3,7 @@ import { Clock, TriangleAlert } from 'lucide-react';
 import { Badge, Group, NumberInput, Paper, Select, Stack, Text } from '@mantine/core';
 import type { OperationalParams as OperationalParamsData } from '../../services/types/optimization.types';
 import { BoolField, FieldGrid, NumField, SectionCard } from '../../components/ui/ParamField';
+import { computeFranjas, formatHour } from '../../utils/slots';
 
 interface OperationalParamsProps {
   params: OperationalParamsData;
@@ -28,38 +29,6 @@ const DURATION_PRESETS = [
 const CUSTOM_DURATION = '__custom__';
 /** Máximo de chips de franja renderizados (el resto se resume en "+N"). */
 const MAX_CHIPS = 24;
-
-/** 6.5 → "06:30"; 24 → "24:00". Acepta fracciones de hora. */
-const formatHour = (hour: number): string => {
-  const totalMin = Math.round(hour * 60);
-  const h = Math.floor(totalMin / 60);
-  const m = totalMin % 60;
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-};
-
-interface FranjaWindow {
-  start: number;
-  end: number;
-}
-
-/**
- * Replica de ``num_time_slots`` del backend (ceil sobre horas totales).
- * La última franja puede exceder ``service_hours_end`` — igual que el motor.
- */
-const computeFranjas = (
-  start: number,
-  end: number,
-  intervalMin: number,
-): FranjaWindow[] => {
-  const intervalHours = (intervalMin || 60) / 60;
-  const totalHours = end - start;
-  if (intervalHours <= 0 || totalHours <= 0) return [];
-  const count = Math.max(1, Math.ceil(totalHours / intervalHours));
-  return Array.from({ length: count }, (_, i) => ({
-    start: start + i * intervalHours,
-    end: start + (i + 1) * intervalHours,
-  }));
-};
 
 const OperationalParams = ({ params, onChange, disabled, mode = 'individual' }: OperationalParamsProps) => {
   const handleChange = (field: keyof OperationalParamsData, value: number | boolean) => {

@@ -19,7 +19,7 @@ export const useResults = (executionId?: string) => {
         const results = await resultsApi.getResults(executionId);
         setData(results);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Error loading results');
+        setError(err instanceof Error ? err.message : 'Error al cargar los resultados');
       } finally {
         setIsLoading(false);
       }

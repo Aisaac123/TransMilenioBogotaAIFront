@@ -29,7 +29,7 @@ export const useHistory = (params?: {
       setHistory(data.executions);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error loading history');
+      setError(err instanceof Error ? err.message : 'Error al cargar el historial');
     } finally {
       setIsLoading(false);
     }

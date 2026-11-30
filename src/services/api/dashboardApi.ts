@@ -13,7 +13,7 @@ export class DashboardApi {
     const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.DASHBOARD}`);
 
     if (!response.ok) {
-      throw new Error('Error fetching dashboard data');
+      throw new Error('Error al obtener los datos del panel');
     }
 
     return response.json();

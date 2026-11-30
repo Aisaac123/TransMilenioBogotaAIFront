@@ -22,7 +22,7 @@ export class ReportsApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error generating PDF report');
+      throw new Error('Error al generar el informe PDF');
     }
 
     return response.blob();
@@ -41,7 +41,7 @@ export class ReportsApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error generating Excel report');
+      throw new Error('Error al generar el informe Excel');
     }
 
     return response.blob();
@@ -60,7 +60,7 @@ export class ReportsApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error generating HTML report');
+      throw new Error('Error al generar el informe HTML');
     }
 
     return response.blob();

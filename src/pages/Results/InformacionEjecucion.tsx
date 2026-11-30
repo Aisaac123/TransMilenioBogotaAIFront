@@ -27,10 +27,24 @@ const formatDate = (dateString?: string) => {
   return new Date(dateString).toLocaleString('es-CO');
 };
 
+/** 146 → "2 min 26 s"; 45 → "45 s". */
+const formatDuration = (seconds?: number | null) => {
+  if (seconds == null) return 'N/A';
+  const total = Math.round(seconds);
+  if (total < 60) return `${total} s`;
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  return secs > 0 ? `${mins} min ${secs} s` : `${mins} min`;
+};
+
 const STATUS_META: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
   completed: { label: 'Completada', color: 'green', icon: <CheckCircle2 size={13} /> },
   failed: { label: 'Fallida', color: 'red', icon: <Info size={13} /> },
+  error: { label: 'Fallida', color: 'red', icon: <Info size={13} /> },
   running: { label: 'En curso', color: 'yellow', icon: <Loader2 size={13} /> },
+  pending: { label: 'En cola', color: 'blue', icon: <Loader2 size={13} /> },
+  cancelled: { label: 'Detenida', color: 'orange', icon: <Info size={13} /> },
+  canceled: { label: 'Detenida', color: 'orange', icon: <Info size={13} /> },
 };
 
 const ALGORITHM_LABELS: Record<string, string> = {
@@ -42,6 +56,7 @@ const ALGORITHM_LABELS: Record<string, string> = {
 const MODE_LABELS: Record<string, string> = {
   individual: 'Rutas individuales',
   map: 'Mapa de rutas',
+  mapa: 'Mapa de rutas',
 };
 
 /** Interpretación de la brecha del frente (mejor cuanto más bajo, ~1 = uniforme). */
@@ -122,7 +137,7 @@ const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) =>
         { label: 'Franja actual', value: execution.current_time_slot != null ? `${execution.current_time_slot} / ${execution.total_time_slots || 'N/A'}` : 'N/A' },
         { label: 'Fecha de Inicio', value: formatDate(execution.started_at) },
         { label: 'Fecha de Finalización', value: formatDate(execution.completed_at) },
-        { label: 'Duración (segundos)', value: formatNumber(execution.duration_seconds, 0) },
+        { label: 'Duración', value: formatDuration(execution.duration_seconds) },
         { label: 'Tamaño de Población', value: execution.population_size != null ? execution.population_size : 'N/A' },
       ],
     },

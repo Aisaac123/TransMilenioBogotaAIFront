@@ -234,9 +234,17 @@ const RetrainEngine = () => {
     }
   };
 
+  const STATUS_LABELS: Record<string, string> = {
+    completed: 'Completada',
+    failed: 'Fallida',
+    running: 'En curso',
+    pending: 'En cola',
+    cancelled: 'Detenida',
+    canceled: 'Detenida',
+  };
   const executionOptions = executions.map((exec) => ({
     value: exec.execution_id,
-    label: `${exec.execution_id} - ${exec.status}`,
+    label: `${exec.execution_id} — ${STATUS_LABELS[exec.status] ?? exec.status}`,
   }));
 
   return (
@@ -283,7 +291,7 @@ const RetrainEngine = () => {
                         color={selectedExecution.status === 'completed' ? 'green' : selectedExecution.status === 'failed' ? 'red' : 'yellow'}
                         leftSection={selectedExecution.status === 'completed' ? <CheckCircle2 size={12} /> : selectedExecution.status === 'failed' ? <XCircle size={12} /> : undefined}
                       >
-                        {selectedExecution.status}
+                        {STATUS_LABELS[selectedExecution.status] ?? selectedExecution.status}
                       </Badge>
                     </div>
                     <div className="spec-tile">

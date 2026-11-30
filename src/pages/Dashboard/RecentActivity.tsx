@@ -24,6 +24,11 @@ const statusMeta = (status: string) => {
     case 'running':
     case 'in_progress':
       return { label: 'En curso', color: 'yellow', icon: <Zap size={12} /> };
+    case 'pending':
+      return { label: 'En cola', color: 'blue', icon: <Clock size={12} /> };
+    case 'cancelled':
+    case 'canceled':
+      return { label: 'Detenida', color: 'orange', icon: <Clock size={12} /> };
     default:
       return { label: status, color: 'gray', icon: <Clock size={12} /> };
   }

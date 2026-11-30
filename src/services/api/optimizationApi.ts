@@ -70,7 +70,7 @@ export class OptimizationApi {
 
     if (!response.ok) {
       const detail = await response.text().catch(() => '');
-      throw new Error(`Error starting optimization (v2): ${response.status} ${detail.slice(0, 300)}`);
+      throw new Error(`Error al iniciar la optimización: ${response.status} ${detail.slice(0, 300)}`);
     }
 
     return response.json();
@@ -91,7 +91,7 @@ export class OptimizationApi {
 
     if (!response.ok) {
       const detail = await response.text().catch(() => '');
-      throw new Error(`Error AHP (${response.status}): ${detail.slice(0, 300) || 'petición rechazada'}`);
+      throw new Error(`Error en el cálculo AHP (${response.status}): ${detail.slice(0, 300) || 'petición rechazada'}`);
     }
 
     return response.json();
@@ -103,7 +103,7 @@ export class OptimizationApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error fetching optimization status');
+      throw new Error('Error al obtener el estado de la optimización');
     }
 
     return response.json();
@@ -116,7 +116,7 @@ export class OptimizationApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error canceling optimization');
+      throw new Error('Error al detener la optimización');
     }
   }
 
@@ -133,7 +133,7 @@ export class OptimizationApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error retraining optimization');
+      throw new Error('Error al reentrenar el modelo');
     }
 
     return response.json();

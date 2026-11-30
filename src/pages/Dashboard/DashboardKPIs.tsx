@@ -92,7 +92,11 @@ const DashboardKPIs = ({ kpis }: DashboardKPIsProps) => {
       <KPICard title="Completadas" value={(safe.completed_executions ?? 0).toLocaleString()} icon={<CheckCircle2 size={16} />} />
       <KPICard title="Fallidas" value={(safe.failed_executions ?? 0).toLocaleString()} icon={<XCircle size={16} />} />
       <KPICard title="Duración Promedio" value={`${(safe.avg_duration_seconds ?? 0).toFixed(0)}s`} icon={<Timer size={16} />} />
-      <KPICard title="Mejor Fitness" value={(safe.best_fitness_all_time ?? 0).toFixed(4)} icon={<TrendingUp size={16} />} />
+      <KPICard
+        title="Mejor Fitness"
+        value={safe.best_fitness_all_time != null ? safe.best_fitness_all_time.toFixed(4) : '—'}
+        icon={<TrendingUp size={16} />}
+      />
     </div>
   );
 };

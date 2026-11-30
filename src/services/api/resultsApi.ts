@@ -15,7 +15,7 @@ export class ResultsApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error fetching results');
+      throw new Error('Error al obtener los resultados');
     }
 
     return response.json();
@@ -27,7 +27,7 @@ export class ResultsApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error fetching visualization');
+      throw new Error('Error al obtener la visualización');
     }
 
     return response.json();
@@ -40,7 +40,7 @@ export class ResultsApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error fetching pareto solutions');
+      throw new Error('Error al obtener las soluciones de Pareto');
     }
 
     return response.json();
@@ -53,7 +53,7 @@ export class ResultsApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error fetching pareto history');
+      throw new Error('Error al obtener el historial de Pareto');
     }
 
     return response.json();
@@ -70,7 +70,7 @@ export class ResultsApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error fetching improvement probability');
+      throw new Error('Error al obtener la probabilidad de mejora');
     }
 
     return response.json();
