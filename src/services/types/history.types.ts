@@ -11,6 +11,12 @@ export interface ExecutionSummary {
   duration_seconds?: number;
   best_fitness?: number;
   parameters?: Record<string, unknown>;
+  /** Algoritmo usado: 'weighted' | 'nsga2' | 'nsga3' (si el backend lo expone). */
+  algorithm_mode?: string | null;
+  /** Pool compartido de workers (solo mientras corre). */
+  workers?: Array<{ slot?: number; route?: number }> | null;
+  workers_held?: number | null;
+  workers_desired?: number | null;
 }
 
 export interface HistoryListResponse {
@@ -40,4 +46,5 @@ export interface ExecutionDetail {
   kpis?: Record<string, unknown>;
   duration_seconds?: number;
   population_size?: number;
+  algorithm_mode?: string | null;
 }

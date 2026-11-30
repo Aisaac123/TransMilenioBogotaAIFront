@@ -25,6 +25,17 @@ const STATUS_META: Record<string, { label: string; color: string; icon: React.Re
 
 const ACTIVE_STATUSES = new Set(['pending', 'running']);
 
+const MODE_LABELS: Record<string, string> = {
+  individual: 'Rutas individuales',
+  map: 'Mapa de rutas',
+};
+
+const ALGORITHM_LABELS: Record<string, string> = {
+  weighted: 'Weighted',
+  nsga2: 'NSGA-II',
+  nsga3: 'NSGA-III',
+};
+
 const getStatusMeta = (status: ExecutionSummary['status']) =>
   STATUS_META[status] ?? { label: status, color: 'gray', icon: <CircleDashed size={13} /> };
 
@@ -128,6 +139,7 @@ const History = () => {
                 <Table.Th>ID</Table.Th>
                 <Table.Th>Fecha</Table.Th>
                 <Table.Th>Modo</Table.Th>
+                <Table.Th>Algoritmo</Table.Th>
                 <Table.Th>Estado</Table.Th>
                 <Table.Th>Progreso</Table.Th>
                 <Table.Th>Duración</Table.Th>
@@ -163,8 +175,15 @@ const History = () => {
                     </Table.Td>
                     <Table.Td>
                       <Badge variant="light" color="gray" size="sm" radius="sm">
-                        {execution.mode}
+                        {MODE_LABELS[execution.mode] ?? execution.mode}
                       </Badge>
+                    </Table.Td>
+                    <Table.Td>
+                      <Text size="sm" c="dimmed">
+                        {execution.algorithm_mode
+                          ? (ALGORITHM_LABELS[execution.algorithm_mode] ?? execution.algorithm_mode)
+                          : '—'}
+                      </Text>
                     </Table.Td>
                     <Table.Td>
                       <Badge color={status.color} variant="light" size="sm" radius="sm" leftSection={status.icon}>

@@ -42,4 +42,6 @@ export const API_ENDPOINTS = {
   
   // WebSocket
   WS_LOGS: (id: string) => `/ws/logs/${id}`,
+  WS_STATUS: (id: string) => `/ws/status/${id}`,
+  WS_EXECUTIONS: '/ws/executions',
 } as const;

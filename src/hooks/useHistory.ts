@@ -1,9 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { ExecutionSummary } from '../services/types/history.types';
 import { historyApi } from '../services/api/historyApi';
+import { API_CONFIG, API_ENDPOINTS } from '../config/api';
+import { useWebSocket } from './useWebSocket';
 
-const ACTIVE_STATUSES = new Set(['pending', 'running']);
-const POLL_MS = 3000;
+interface WsExecutionUpdate extends Partial<ExecutionSummary> {
+  type?: string;
+  execution_id?: string;
+}
 
 export const useHistory = (params?: {
   status?: string;
@@ -16,7 +20,8 @@ export const useHistory = (params?: {
   const [history, setHistory] = useState<ExecutionSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // La lista inicial viene de REST; los cambios llegan por WS.
+  const wsUrl = `${API_CONFIG.BASE_URL.replace(/^http/, 'ws')}${API_ENDPOINTS.WS_EXECUTIONS}`;
 
   const load = useCallback(async () => {
     try {
@@ -36,25 +41,34 @@ export const useHistory = (params?: {
     return () => clearTimeout(id);
   }, [load]);
 
-  // Refresco en vivo mientras haya ejecuciones en cola o corriendo.
-  useEffect(() => {
-    const hasActive = history.some((e) => ACTIVE_STATUSES.has(e.status));
-    if (!hasActive) {
-      if (pollRef.current) {
-        clearInterval(pollRef.current);
-        pollRef.current = null;
-      }
-      return;
+  const handleWsMessage = useCallback((raw: string) => {
+    try {
+      const update = JSON.parse(raw) as WsExecutionUpdate;
+      if (update.type !== 'execution' || !update.execution_id) return;
+      setHistory((prev) => {
+        const idx = prev.findIndex((e) => e.execution_id === update.execution_id);
+        const merged: ExecutionSummary = {
+          ...(idx >= 0 ? prev[idx] : ({} as ExecutionSummary)),
+          ...update,
+        } as ExecutionSummary;
+        if (idx < 0) {
+          // Ejecución activa que no estaba en la página cargada: recargar
+          // para respetar filtros/orden/paginación del REST.
+          void load();
+          return prev;
+        }
+        const next = [...prev];
+        next[idx] = merged;
+        return next;
+      });
+    } catch {
+      // Mensaje no-JSON del WS: ignorar (el canal solo emite resúmenes).
     }
-    if (pollRef.current) return;
-    pollRef.current = setInterval(() => { void load(); }, POLL_MS);
-    return () => {
-      if (pollRef.current) {
-        clearInterval(pollRef.current);
-        pollRef.current = null;
-      }
-    };
-  }, [history, load]);
+  }, [load]);
+
+  // Stream único por usuario: estado/progreso/fitness de ejecuciones
+  // activas y aviso de transición a estado terminal. Sin polling.
+  useWebSocket({ url: wsUrl, onMessage: handleWsMessage });
 
   return { history, isLoading, error, refresh: () => load() };
 };

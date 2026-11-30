@@ -1,8 +1,8 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
-import type { OptimizationParams } from '../services/types/optimization.types';
+import { useState, useCallback, useRef } from 'react';
+import type { OptimizationParams, OptimizationStatus } from '../services/types/optimization.types';
 import { optimizationApi } from '../services/api/optimizationApi';
-import { authenticatedWsUrl } from '../services/api/authenticatedWsUrl';
-import { ensureFreshToken } from '../services/api/http';
+import { API_CONFIG, API_ENDPOINTS } from '../config/api';
+import { useWebSocket } from './useWebSocket';
 
 interface WebSocketLog {
   timestamp: string;
@@ -19,30 +19,44 @@ interface RetrainParams {
   config?: OptimizationParams;
 }
 
+const TERMINAL_STATUSES = ['completed', 'failed', 'cancelled', 'canceled'];
+
+const wsBase = () => API_CONFIG.BASE_URL.replace(/^http/, 'ws');
+
 export const useRetrain = () => {
   const [isRunning, setIsRunning] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
   const [logs, setLogs] = useState<string[]>([]);
   const [progress, setProgress] = useState(0);
   const [executionId, setExecutionId] = useState<string | null>(null);
-  const wsRef = useRef<WebSocket | null>(null);
+  const [logsWsUrl, setLogsWsUrl] = useState<string | null>(null);
   const runningRef = useRef(false);
-  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  
+  const lastGenerationRef = useRef<number | null>(null);
+
   const addLog = useCallback((message: string) => {
     const timestamp = new Date().toLocaleTimeString();
     setLogs(prev => [...prev, `[${timestamp}] ${message}`]);
   }, []);
-  
+
+  const finishIfTerminal = useCallback((statusValue: string) => {
+    if (!TERMINAL_STATUSES.includes(statusValue)) return false;
+    runningRef.current = false;
+    setIsRunning(false);
+    if (statusValue === 'completed') {
+      setIsCompleted(true);
+      addLog('Reentrenamiento completado exitosamente');
+    } else {
+      addLog(`Reentrenamiento finalizado: ${statusValue}`);
+    }
+    return true;
+  }, [addLog]);
+
   const processLog = useCallback((log: WebSocketLog) => {
-    // Extraer progreso del mensaje
     if (log.message.includes('[progreso]')) {
       const match = log.message.match(/\[progreso\]\s*(\d+)%/);
       if (match) {
         const progressValue = parseInt(match[1]);
         setProgress(progressValue);
-        
-        // Si el progreso llega a 100%, marcar como completado
         if (progressValue === 100) {
           runningRef.current = false;
           setIsCompleted(true);
@@ -51,93 +65,63 @@ export const useRetrain = () => {
       }
     }
 
-    // Agregar log a la lista
     const timestamp = new Date(log.timestamp).toLocaleTimeString();
     setLogs(prev => [...prev, `[${timestamp}] [${log.level.toUpperCase()}] ${log.message}`]);
   }, []);
-  
-  const stopPolling = useCallback(() => {
-    if (pollIntervalRef.current) {
-      clearInterval(pollIntervalRef.current);
-      pollIntervalRef.current = null;
-    }
-  }, []);
 
-  const pollStatus = useCallback((id: string) => {
-    // Un solo intervalo activo: onerror y onclose del WS pueden disparar
-    // pollStatus en la misma caída.
-    stopPolling();
-    pollIntervalRef.current = setInterval(async () => {
-      try {
-        const status = await optimizationApi.getOptimizationStatus(id);
-        setProgress(status.progress);
-        if (['completed', 'failed', 'cancelled', 'canceled'].includes(status.status)) {
-          stopPolling();
-          runningRef.current = false;
-          setIsRunning(false);
-          if (status.status === 'completed') {
-            setIsCompleted(true);
-            addLog('Reentrenamiento completado exitosamente');
-          } else {
-            addLog('Reentrenamiento fallido');
-          }
-        }
-      } catch {
-        stopPolling();
+  // Canal 1: logs en vivo.
+  const handleLogsMessage = useCallback((raw: string) => {
+    try {
+      const log = JSON.parse(raw) as WebSocketLog;
+      processLog(log);
+      if (log.message.includes('100%') && log.message.includes('completada')) {
         runningRef.current = false;
         setIsRunning(false);
-        addLog('Error al obtener estado del reentrenamiento');
+        setIsCompleted(true);
+        addLog('Reentrenamiento completado exitosamente');
       }
-    }, 2000);
-  }, [addLog, stopPolling]);
-
-  const connectWebSocket = useCallback(async (websocketUrl: string, execId: string) => {
-    try {
-      // El WS autentica por ?token= en el handshake: asegurar token fresco.
-      await ensureFreshToken().catch(() => {});
-      const ws = new WebSocket(authenticatedWsUrl(websocketUrl));
-      wsRef.current = ws;
-
-      ws.onopen = () => {
-        addLog('Conectado al streaming de logs en tiempo real');
-      };
-
-      ws.onmessage = (event) => {
-        try {
-          const log: WebSocketLog = JSON.parse(event.data);
-          processLog(log);
-
-          // Verificar si la optimización se completó
-          if (log.message.includes('100%') && log.message.includes('completada')) {
-            runningRef.current = false;
-            setIsRunning(false);
-            setIsCompleted(true);
-            addLog('Reentrenamiento completado exitosamente');
-            ws.close();
-          }
-        } catch (error) {
-          console.error('Error al procesar mensaje WebSocket:', error);
-        }
-      };
-
-      ws.onerror = (error) => {
-        console.error('WebSocket error:', error);
-        addLog('Error en conexión WebSocket, cambiando a polling...');
-        ws.close();
-        pollStatus(execId);
-      };
-
-      ws.onclose = () => {
-        // Si el socket cae antes de completar (y no fue cierre intencional),
-        // seguir por polling HTTP.
-        if (runningRef.current) pollStatus(execId);
-      };
     } catch (error) {
-      console.error('Error al conectar WebSocket:', error);
-      addLog('Error al conectar WebSocket, usando polling...');
-      pollStatus(execId);
+      console.error('Error al procesar mensaje WebSocket:', error);
     }
-  }, [addLog, processLog, pollStatus]);
+  }, [processLog, addLog]);
+
+  useWebSocket({
+    url: logsWsUrl,
+    enabled: isRunning && !!logsWsUrl,
+    onMessage: handleLogsMessage,
+    onOpen: () => addLog('Conectado al streaming de logs en tiempo real'),
+  });
+
+  // Canal 2: estado/progreso (WS, sin polling).
+  const statusWsUrl = executionId
+    ? `${wsBase()}${API_ENDPOINTS.WS_STATUS(executionId)}`
+    : null;
+
+  const handleStatusMessage = useCallback((raw: string) => {
+    try {
+      const status = JSON.parse(raw) as OptimizationStatus & { type?: string };
+      if (status.type !== 'status' || !status.execution_id) return;
+      if (typeof status.progress === 'number') setProgress(status.progress);
+
+      const gen = status.current_generation;
+      if (gen != null && gen !== lastGenerationRef.current) {
+        lastGenerationRef.current = gen;
+        addLog(
+          `Generación ${gen}/${status.total_generations ?? '?'} — ` +
+          `mejor fitness: ${status.best_fitness != null ? status.best_fitness.toFixed(4) : 'N/A'}`
+        );
+      }
+      finishIfTerminal(status.status);
+    } catch {
+      // Mensaje no-JSON: ignorar.
+    }
+  }, [addLog, finishIfTerminal]);
+
+  useWebSocket({
+    url: statusWsUrl,
+    enabled: isRunning && !!executionId,
+    onMessage: handleStatusMessage,
+  });
 
   const startRetrain = useCallback(async (params: RetrainParams) => {
     try {
@@ -146,11 +130,12 @@ export const useRetrain = () => {
       setIsCompleted(false);
       setProgress(0);
       setLogs([]);
+      lastGenerationRef.current = null;
 
       addLog('Iniciando reentrenamiento...');
       addLog(`Ejecución base: ${params.source_execution_id ?? params.checkpoint_path ?? 'N/A'}`);
       addLog(`Generaciones adicionales: ${params.additional_generations}`);
-      
+
       // El contrato v1 de retrain espera el bloque MO anidado en
       // `config.multi_objective` (no los campos planos de OptimizationParams).
       let config: OptimizationParams | undefined;
@@ -174,29 +159,27 @@ export const useRetrain = () => {
         additional_generations: params.additional_generations,
         config,
       });
-      
-      
+
       setExecutionId(data.execution_id);
       localStorage.setItem('last_execution_id', data.execution_id);
       addLog(`Reentrenamiento iniciado con ID: ${data.execution_id}`);
-      
-      // Conectar al WebSocket
-      connectWebSocket(data.websocket_url, data.execution_id);
-      
+
+      // Canal de logs: el backend devuelve la URL WS lista.
+      const wsUrl = (data as { ws_url?: string; websocket_url?: string }).ws_url
+        ?? (data as { websocket_url?: string }).websocket_url;
+      if (wsUrl) {
+        setLogsWsUrl(wsUrl);
+      } else {
+        addLog('El servidor no devolvió URL de logs; el progreso llega por estado.');
+      }
     } catch (error) {
       addLog(`Error: ${error instanceof Error ? error.message : 'Error desconocido'}`);
       runningRef.current = false;
       setIsRunning(false);
     }
-  }, [addLog, connectWebSocket]);
+  }, [addLog]);
 
   const stopRetrain = useCallback(async () => {
-    // Cerrar WebSocket si está conectado
-    if (wsRef.current) {
-      wsRef.current.close();
-      wsRef.current = null;
-    }
-
     if (executionId) {
       try {
         await optimizationApi.cancelOptimization(executionId);
@@ -206,20 +189,10 @@ export const useRetrain = () => {
       }
     }
     runningRef.current = false;
-    stopPolling();
     setIsRunning(false);
-  }, [executionId, addLog, stopPolling]);
+    setLogsWsUrl(null);
+  }, [executionId, addLog]);
 
-  // Limpiar WebSocket y polling al desmontar
-  useEffect(() => {
-    return () => {
-      if (wsRef.current) {
-        wsRef.current.close();
-      }
-      stopPolling();
-    };
-  }, [stopPolling]);
-  
   return {
     isRunning,
     isCompleted,
