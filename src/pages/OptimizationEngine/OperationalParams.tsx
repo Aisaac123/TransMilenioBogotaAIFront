@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Clock, TriangleAlert } from 'lucide-react';
-import { Badge, Group, NumberInput, Paper, Select, Stack, Text } from '@mantine/core';
+import { Badge, Group, NumberInput, Paper, Select, SimpleGrid, Stack, Text } from '@mantine/core';
 import type { OperationalParams as OperationalParamsData } from '../../services/types/optimization.types';
 import { BoolField, FieldGrid, NumField, SectionCard } from '../../components/ui/ParamField';
 import { computeFranjas, formatHour } from '../../utils/slots';
@@ -71,7 +71,9 @@ const OperationalParams = ({ params, onChange, disabled, mode = 'individual' }: 
       icon={<Clock size={18} />}
     >
       <Stack gap="md">
-        <FieldGrid>
+        {/* Fila 1: switch y rutas a mitades. Fila 2 (solo con franjas):
+            horas + duración en 3 columnas. */}
+        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
           <BoolField
             label="Analizar por franjas horarias"
             tooltip="Divide el horario del servicio en franjas (ej. cada 2 horas) y optimiza rutas independientes por franja. Actívalo si la demanda cambia entre la mañana y la tarde."
@@ -96,59 +98,60 @@ const OperationalParams = ({ params, onChange, disabled, mode = 'individual' }: 
             disabled={disabled}
             min={1}
           />
-          {params.enable_time_slots && (
-            <>
-              <NumField
-                label="Hora inicio servicio"
-                tooltip="Hora (0-24, formato 24h) en la que inicia el servicio de transporte."
-                value={params.service_hours_start}
-                onChange={(v) => handleChange('service_hours_start', v)}
+        </SimpleGrid>
+
+        {params.enable_time_slots && (
+          <FieldGrid>
+            <NumField
+              label="Hora inicio servicio"
+              tooltip="Hora (0-24, formato 24h) en la que inicia el servicio de transporte."
+              value={params.service_hours_start}
+              onChange={(v) => handleChange('service_hours_start', v)}
+              disabled={disabled}
+              min={0}
+              max={24}
+            />
+            <NumField
+              label="Hora fin servicio"
+              tooltip="Hora (0-24, formato 24h) en la que termina el servicio de transporte."
+              value={params.service_hours_end}
+              onChange={(v) => handleChange('service_hours_end', v)}
+              disabled={disabled}
+              min={0}
+              max={24}
+            />
+            <div>
+              <Select
+                label={
+                  <Text size="xs" fw={600} tt="uppercase" style={{ letterSpacing: '0.05em' }}>
+                    Duración de cada franja
+                  </Text>
+                }
+                data={[
+                  ...DURATION_PRESETS.map((p) => ({ value: String(p.value), label: p.label })),
+                  { value: CUSTOM_DURATION, label: 'Personalizado…' },
+                ]}
+                value={showCustomDuration ? CUSTOM_DURATION : String(params.time_slot_interval)}
+                onChange={handleDurationChange}
                 disabled={disabled}
-                min={0}
-                max={24}
+                allowDeselect={false}
               />
-              <NumField
-                label="Hora fin servicio"
-                tooltip="Hora (0-24, formato 24h) en la que termina el servicio de transporte."
-                value={params.service_hours_end}
-                onChange={(v) => handleChange('service_hours_end', v)}
-                disabled={disabled}
-                min={0}
-                max={24}
-              />
-              <div>
-                <Select
-                  label={
-                    <Text size="xs" fw={600} tt="uppercase" style={{ letterSpacing: '0.05em' }}>
-                      Duración de cada franja
-                    </Text>
-                  }
-                  data={[
-                    ...DURATION_PRESETS.map((p) => ({ value: String(p.value), label: p.label })),
-                    { value: CUSTOM_DURATION, label: 'Personalizado…' },
-                  ]}
-                  value={showCustomDuration ? CUSTOM_DURATION : String(params.time_slot_interval)}
-                  onChange={handleDurationChange}
+              {showCustomDuration && (
+                <NumberInput
+                  mt={6}
+                  size="sm"
+                  value={params.time_slot_interval}
+                  onChange={(v) => handleChange('time_slot_interval', typeof v === 'number' ? v : Number(v) || 60)}
                   disabled={disabled}
-                  allowDeselect={false}
+                  min={5}
+                  max={1440}
+                  step={15}
+                  suffix=" min"
                 />
-                {showCustomDuration && (
-                  <NumberInput
-                    mt={6}
-                    size="sm"
-                    value={params.time_slot_interval}
-                    onChange={(v) => handleChange('time_slot_interval', typeof v === 'number' ? v : Number(v) || 60)}
-                    disabled={disabled}
-                    min={5}
-                    max={1440}
-                    step={15}
-                    suffix=" min"
-                  />
-                )}
-              </div>
-            </>
-          )}
-        </FieldGrid>
+              )}
+            </div>
+          </FieldGrid>
+        )}
 
         {params.enable_time_slots ? (
           <Paper withBorder radius="md" p="sm" bg="var(--mantine-color-body)">
