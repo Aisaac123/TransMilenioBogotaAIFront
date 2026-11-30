@@ -702,21 +702,26 @@ const SystemStatusPage = () => {
                           onChange={(v) => setField('ideal_memory_percent', v)}
                           min={1} max={100} step={0.5}
                         />
-                        <Field
-                          label="Límite de RAM"
-                          hint="El backend usa el umbral activo para ajustar y frenar workers"
-                          overridden={isOverridden('max_memory_percent') || isOverridden('max_memory_mb')}
-                        >
-                          <SegmentedControl
-                            size="xs"
-                            value={ramMode}
-                            onChange={(v) => setRamMode(v as 'percent' | 'mb')}
-                            data={[
-                              { label: 'Porcentaje %', value: 'percent' },
-                              { label: 'Megabytes', value: 'mb' },
-                            ]}
-                            style={{ marginBottom: 6 }}
-                          />
+                        <div>
+                          {/* Tabs junto al título cuando hay espacio;
+                              wrap las baja debajo en pantallas angostas. */}
+                          <Group justify="space-between" wrap="wrap" gap={6} mb={4}>
+                            <Group gap={6} wrap="nowrap">
+                              <Text size="sm" fw={600}>Límite de RAM</Text>
+                              {(isOverridden('max_memory_percent') || isOverridden('max_memory_mb')) && (
+                                <Badge size="xs" variant="light" color="brand">personalizado</Badge>
+                              )}
+                            </Group>
+                            <SegmentedControl
+                              size="xs"
+                              value={ramMode}
+                              onChange={(v) => setRamMode(v as 'percent' | 'mb')}
+                              data={[
+                                { label: 'Porcentaje %', value: 'percent' },
+                                { label: 'Megabytes', value: 'mb' },
+                              ]}
+                            />
+                          </Group>
                           {ramMode === 'percent' ? (
                             <NumberInput
                               size="sm"
@@ -734,7 +739,10 @@ const SystemStatusPage = () => {
                               hideControls
                             />
                           )}
-                        </Field>
+                          <Text size="xs" c="dimmed" mt={2}>
+                            El backend usa el umbral activo para ajustar y frenar workers
+                          </Text>
+                        </div>
                       </>
                     )}
 
