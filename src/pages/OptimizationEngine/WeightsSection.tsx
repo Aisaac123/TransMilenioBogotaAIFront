@@ -12,6 +12,8 @@ interface WeightsSectionProps {
   onChange: (weights: FitnessWeights) => void;
   disabled: boolean;
   algorithmMode?: AlgorithmMode;
+  /** 'individual' | 'map' — ajusta el lenguaje de las notas. */
+  chromosomeMode?: string;
 }
 
 const WEIGHT_FIELDS: { key: keyof FitnessWeights; label: string; tooltip: string }[] = [
@@ -40,8 +42,9 @@ const WEIGHT_FIELDS: { key: keyof FitnessWeights; label: string; tooltip: string
  * escalares) y el ranking TOPSIS es no ponderado: los pesos no intervienen,
  * así que se muestra una nota en lugar del editor.
  */
-const WeightsSection = ({ weights, onChange, disabled, algorithmMode = 'weighted' }: WeightsSectionProps) => {
+const WeightsSection = ({ weights, onChange, disabled, algorithmMode = 'weighted', chromosomeMode }: WeightsSectionProps) => {
   const isNsga = algorithmMode === 'nsga2' || algorithmMode === 'nsga3';
+  const isMap = chromosomeMode === 'map';
   const [ahpObjectives, setAhpObjectives] = useState<string[]>(CORE_OBJECTIVE_NAMES);
 
   const handleSliderChange = (field: keyof FitnessWeights, value: number) => {
@@ -68,9 +71,9 @@ const WeightsSection = ({ weights, onChange, disabled, algorithmMode = 'weighted
       >
         <Alert color="gray" variant="light" icon={<Info size={16} />}>
           En modo <b>{algorithmMode === 'nsga2' ? 'NSGA-II' : 'NSGA-III'}</b> el algoritmo compara
-          las rutas criterio por criterio (sin sumar pesos) y te devuelve un menú de opciones
-          equilibradas. Define qué criterios importan en <b>«Criterios a equilibrar»</b>
-          (sección Algoritmo de Optimización).
+          las {isMap ? 'mapas' : 'rutas'} criterio por criterio (sin sumar pesos) y te devuelve
+          un menú de opciones equilibradas. Define qué criterios importan en
+          <b> «Criterios a equilibrar»</b> (sección Algoritmo de Optimización).
         </Alert>
       </SectionCard>
     );

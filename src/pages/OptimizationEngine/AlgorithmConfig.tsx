@@ -50,10 +50,10 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
     patch(next);
   };
 
-  const description =
-    params.mode === 'map'
-      ? 'Cómo decide el sistema el mejor conjunto de rutas que funcionan bien juntas'
-      : 'Cómo decide el sistema la mejor ruta de cada franja';
+  const isMap = params.mode === 'map';
+  const description = isMap
+    ? 'Cómo decide el sistema el mejor conjunto de rutas que funcionan bien juntas'
+    : 'Cómo decide el sistema la mejor ruta de cada franja';
 
   return (
     <SectionCard
@@ -70,19 +70,25 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
             {
               value: 'weighted',
               label: 'Ponderado',
-              description: 'Elige UNA ruta: la que mejor combina tus pesos de importancia.',
+              description: isMap
+                ? 'Elige UN mapa: el conjunto de rutas que mejor combina tus pesos de importancia.'
+                : 'Elige UNA ruta: la que mejor combina tus pesos de importancia.',
               icon: <Scale size={17} />,
             },
             {
               value: 'nsga2',
               label: 'NSGA-II',
-              description: 'Te da VARIAS rutas opciones que equilibran criterios distintos, sin elegir una sola.',
+              description: isMap
+                ? 'Te da VARIOS mapas: conjuntos de rutas que equilibran criterios distintos, sin elegir uno solo.'
+                : 'Te da VARIAS rutas opciones que equilibran criterios distintos, sin elegir una sola.',
               icon: <GitBranch size={17} />,
             },
             {
               value: 'nsga3',
               label: 'NSGA-III',
-              description: 'Igual que NSGA-II, pero reparte mejor las opciones cuando hay muchos criterios.',
+              description: isMap
+                ? 'Igual que NSGA-II, pero reparte mejor los mapas cuando hay muchos criterios.'
+                : 'Igual que NSGA-II, pero reparte mejor las opciones cuando hay muchos criterios.',
               icon: <Waypoints size={17} />,
             },
           ]}

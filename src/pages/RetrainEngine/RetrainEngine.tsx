@@ -347,6 +347,7 @@ const RetrainEngine = () => {
                 onChange={(fitness_weights) => setParams({ ...params, fitness_weights })}
                 disabled={isRunning}
                 algorithmMode={params.algorithm_mode}
+                chromosomeMode={params.mode}
               />
               <AlgorithmConfig
                 params={params}

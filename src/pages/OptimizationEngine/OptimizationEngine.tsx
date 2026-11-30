@@ -95,6 +95,7 @@ const OptimizationEngine = () => {
           onChange={(fitness_weights) => updateParams({ ...params, fitness_weights })}
           disabled={isRunning}
           algorithmMode={params.algorithm_mode}
+          chromosomeMode={params.mode}
         />
 
         <SimpleGrid cols={{ base: 1, xl: 2 }} spacing="lg">
