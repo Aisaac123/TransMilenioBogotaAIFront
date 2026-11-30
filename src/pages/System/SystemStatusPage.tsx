@@ -2,11 +2,13 @@ import { useState } from 'react';
 import {
   Alert,
   Badge,
+  Box,
   Button,
   Card,
   Divider,
   Group,
   NumberInput,
+  SegmentedControl,
   SimpleGrid,
   Skeleton,
   Stack,
@@ -95,22 +97,49 @@ const Field = ({
   </div>
 );
 
-const BoolField = ({
+/** Fila-toggle compacta: texto a la izquierda, switch a la derecha. */
+const ToggleRow = ({
   label,
   hint,
-  value,
+  checked,
   overridden,
   onChange,
+  last,
 }: {
   label: string;
   hint?: string;
-  value: boolean;
+  checked: boolean;
   overridden?: boolean;
   onChange: (v: boolean) => void;
+  last?: boolean;
 }) => (
-  <Field label={label} hint={hint} overridden={overridden}>
-    <Switch checked={value} onChange={(e) => onChange(e.currentTarget.checked)} size="sm" />
-  </Field>
+  <Group
+    justify="space-between"
+    wrap="nowrap"
+    gap="md"
+    px="md"
+    py="sm"
+    style={{
+      borderBottom: last ? 'none' : '1px solid var(--mantine-color-default-border)',
+    }}
+  >
+    <div style={{ minWidth: 0 }}>
+      <Group gap={6} wrap="nowrap">
+        <Text size="sm" fw={600}>{label}</Text>
+        {overridden && <Badge size="xs" variant="light" color="brand">personalizado</Badge>}
+      </Group>
+      {hint && (
+        <Text size="xs" c="dimmed" mt={2} lh={1.5}>{hint}</Text>
+      )}
+    </div>
+    <Switch
+      checked={checked}
+      onChange={(e) => onChange(e.currentTarget.checked)}
+      size="md"
+      color="brand"
+      style={{ flexShrink: 0 }}
+    />
+  </Group>
 );
 
 const NumField = ({
@@ -161,6 +190,8 @@ const SystemStatusPage = () => {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedOk, setSavedOk] = useState(false);
+  // null = derivar del formulario (% si no hay límite en MB configurado).
+  const [ramModeOverride, setRamModeOverride] = useState<'percent' | 'mb' | null>(null);
 
   const overrides = snapshot?.config.overrides ?? {};
 
@@ -186,6 +217,7 @@ const SystemStatusPage = () => {
     try {
       const res = await saveConfig(form);
       setForm({ ...res.effective });
+      setRamModeOverride(null);
       setSavedOk(true);
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Error al guardar');
@@ -202,6 +234,7 @@ const SystemStatusPage = () => {
       const resets = Object.fromEntries(Object.keys(form).map((k) => [k, null]));
       const res = await saveConfig(resets);
       setForm({ ...res.effective });
+      setRamModeOverride(null);
       setSavedOk(true);
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Error al restablecer');
@@ -220,6 +253,14 @@ const SystemStatusPage = () => {
   const numVal = (key: string) =>
     typeof form?.[key] === 'number' ? (form[key] as number) : null;
 
+  // Límite de RAM como variante excluyente: % del total o MB absolutos.
+  // Solo una queda como override; la otra vuelve al default de .env.
+  const ramMode = ramModeOverride ?? (numVal('max_memory_mb') != null ? 'mb' : 'percent');
+  const setRamMode = (mode: 'percent' | 'mb') => {
+    setRamModeOverride(mode);
+    setField(mode === 'mb' ? 'max_memory_percent' : 'max_memory_mb', null);
+  };
+
   const dialPick = (key: 'cpu_usage' | 'memory_usage' | 'disk_usage') =>
     (r: SystemResources) => r[key];
 
@@ -227,7 +268,7 @@ const SystemStatusPage = () => {
     <Stack gap="xl">
       <PageHeader
         title="Centro de Operaciones"
-        description="Telemetría del servidor de optimización en vivo · actualiza cada ~10s por WebSocket"
+        description="Telemetría del servidor de optimización en vivo"
         actions={
           <Group gap="sm" wrap="nowrap">
             {lastUpdate && (
@@ -264,6 +305,13 @@ const SystemStatusPage = () => {
         </SimpleGrid>
       ) : (
         <>
+          {!connected && (
+            <Alert color="yellow" variant="light">
+              Conexión perdida — mostrando los últimos datos recibidos. Se
+              reconectará automáticamente.
+            </Alert>
+          )}
+
           {/* ── Telemetría: diales + sparklines ─────────────────────── */}
           <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="lg">
             <Card withBorder padding="xl" radius="lg" style={{ position: 'relative', overflow: 'hidden' }}>
@@ -532,145 +580,195 @@ const SystemStatusPage = () => {
                       onChange={(v) => setField('max_concurrent_executions', v)}
                       min={1} max={64}
                     />
-                    <NumField
-                      label="Workers mínimos (dinámico)"
-                      value={numVal('min_workers')}
-                      overridden={isOverridden('min_workers')}
-                      onChange={(v) => setField('min_workers', v)}
-                      min={1} max={1024}
-                    />
-                    <NumField
-                      label="Workers máximos (dinámico)"
-                      value={numVal('max_workers')}
-                      overridden={isOverridden('max_workers')}
-                      onChange={(v) => setField('max_workers', v)}
-                      min={1} max={1024}
-                    />
                   </SimpleGrid>
                 </div>
 
                 <div>
                   <Group gap={8} mb="sm">
-                    <Text size="sm" fw={700}>Monitor de recursos</Text>
-                    <Badge size="xs" variant="light" color="gray">ajuste automático</Badge>
+                    <Text size="sm" fw={700}>Monitor y protecciones</Text>
+                    <Badge size="xs" variant="light" color="gray">se aplica en caliente</Badge>
                   </Group>
-                  <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }}>
-                    <BoolField
+                  <Box
+                    mb="md"
+                    style={{
+                      border: '1px solid var(--mantine-color-default-border)',
+                      borderRadius: 'var(--mantine-radius-md)',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <ToggleRow
                       label="Monitoreo activo"
-                      hint="Proceso que ajusta workers según CPU/RAM"
-                      value={boolVal('enable_monitoring', true)}
+                      hint="Ajusta workers según CPU/RAM en segundo plano"
+                      checked={boolVal('enable_monitoring', true)}
                       overridden={isOverridden('enable_monitoring')}
                       onChange={(v) => setField('enable_monitoring', v)}
                     />
-                    <BoolField
+                    <ToggleRow
                       label="Workers dinámicos"
                       hint="El ajuste del monitor limita a las ejecuciones que lo activen"
-                      value={boolVal('enable_dynamic_workers')}
+                      checked={boolVal('enable_dynamic_workers')}
                       overridden={isOverridden('enable_dynamic_workers')}
                       onChange={(v) => setField('enable_dynamic_workers', v)}
                     />
-                    <NumField
-                      label="Intervalo de monitoreo (s)"
-                      value={numVal('monitoring_interval')}
-                      overridden={isOverridden('monitoring_interval')}
-                      onChange={(v) => setField('monitoring_interval', v)}
-                      min={1} max={3600}
-                    />
-                    <NumField
-                      label="Cooldown de ajuste (s)"
-                      value={numVal('adjustment_cooldown')}
-                      overridden={isOverridden('adjustment_cooldown')}
-                      onChange={(v) => setField('adjustment_cooldown', v)}
-                      min={0} max={3600}
-                    />
-                    <NumField
-                      label="CPU ideal %"
-                      value={numVal('ideal_cpu_percent')}
-                      overridden={isOverridden('ideal_cpu_percent')}
-                      onChange={(v) => setField('ideal_cpu_percent', v)}
-                      min={1} max={100} step={0.5}
-                    />
-                    <NumField
-                      label="CPU máxima %"
-                      value={numVal('max_cpu_percent')}
-                      overridden={isOverridden('max_cpu_percent')}
-                      onChange={(v) => setField('max_cpu_percent', v)}
-                      min={1} max={100} step={0.5}
-                    />
-                    <NumField
-                      label="RAM ideal %"
-                      value={numVal('ideal_memory_percent')}
-                      overridden={isOverridden('ideal_memory_percent')}
-                      onChange={(v) => setField('ideal_memory_percent', v)}
-                      min={1} max={100} step={0.5}
-                    />
-                    <NumField
-                      label="RAM máxima %"
-                      value={numVal('max_memory_percent')}
-                      overridden={isOverridden('max_memory_percent')}
-                      onChange={(v) => setField('max_memory_percent', v)}
-                      min={1} max={100} step={0.5}
-                    />
-                    <NumField
-                      label="RAM máxima (MB)"
-                      hint="Vacío = sin límite por MB"
-                      value={numVal('max_memory_mb')}
-                      overridden={isOverridden('max_memory_mb')}
-                      onChange={(v) => setField('max_memory_mb', v)}
-                      min={1}
-                    />
-                    <NumField
-                      label="Umbral consecutivo"
-                      hint="Muestras seguidas antes de ajustar"
-                      value={numVal('consecutive_threshold')}
-                      overridden={isOverridden('consecutive_threshold')}
-                      onChange={(v) => setField('consecutive_threshold', v)}
-                      min={1} max={100}
-                    />
-                  </SimpleGrid>
-                </div>
-
-                <div>
-                  <Group gap={8} mb="sm">
-                    <Text size="sm" fw={700}>Throttle y logging</Text>
-                    <Badge size="xs" variant="light" color="gray">protección</Badge>
-                  </Group>
-                  <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }}>
-                    <BoolField
+                    <ToggleRow
                       label="Throttle al límite"
                       hint="Las ejecuciones reducen ritmo si CPU/RAM superan el máximo"
-                      value={boolVal('throttle_on_limit', true)}
+                      checked={boolVal('throttle_on_limit', true)}
                       overridden={isOverridden('throttle_on_limit')}
                       onChange={(v) => setField('throttle_on_limit', v)}
                     />
-                    <NumField
-                      label="Factor de throttle"
-                      value={numVal('throttle_factor')}
-                      overridden={isOverridden('throttle_factor')}
-                      onChange={(v) => setField('throttle_factor', v)}
-                      min={0.01} max={1} step={0.05}
-                    />
-                    <NumField
-                      label="Umbral uso prolongado (s)"
-                      value={numVal('prolonged_usage_threshold')}
-                      overridden={isOverridden('prolonged_usage_threshold')}
-                      onChange={(v) => setField('prolonged_usage_threshold', v)}
-                      min={0} max={86400}
-                    />
-                    <BoolField
+                    <ToggleRow
                       label="Log de recursos"
-                      value={boolVal('log_resource_usage', true)}
+                      hint="Registra CPU/RAM periódicamente en los logs"
+                      checked={boolVal('log_resource_usage', true)}
                       overridden={isOverridden('log_resource_usage')}
                       onChange={(v) => setField('log_resource_usage', v)}
+                      last
                     />
-                    <NumField
-                      label="Intervalo de log (s)"
-                      value={numVal('log_interval')}
-                      overridden={isOverridden('log_interval')}
-                      onChange={(v) => setField('log_interval', v)}
-                      min={1} max={86400}
-                    />
-                  </SimpleGrid>
+                  </Box>
+
+                  {boolVal('enable_monitoring') && (
+                    <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} mb="md">
+                      <NumField
+                        label="Intervalo de monitoreo (s)"
+                        value={numVal('monitoring_interval')}
+                        overridden={isOverridden('monitoring_interval')}
+                        onChange={(v) => setField('monitoring_interval', v)}
+                        min={1} max={3600}
+                      />
+                      <NumField
+                        label="Cooldown de ajuste (s)"
+                        value={numVal('adjustment_cooldown')}
+                        overridden={isOverridden('adjustment_cooldown')}
+                        onChange={(v) => setField('adjustment_cooldown', v)}
+                        min={0} max={3600}
+                      />
+                    </SimpleGrid>
+                  )}
+
+                  {boolVal('enable_dynamic_workers') && (
+                    <>
+                      <Text size="xs" c="dimmed" tt="uppercase" lts={0.8} mb={6}>
+                        Ajuste dinámico de workers
+                      </Text>
+                      <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} mb="md">
+                        <NumField
+                          label="Workers mínimos"
+                          value={numVal('min_workers')}
+                          overridden={isOverridden('min_workers')}
+                          onChange={(v) => setField('min_workers', v)}
+                          min={1} max={1024}
+                        />
+                        <NumField
+                          label="Workers máximos"
+                          value={numVal('max_workers')}
+                          overridden={isOverridden('max_workers')}
+                          onChange={(v) => setField('max_workers', v)}
+                          min={1} max={1024}
+                        />
+                        <NumField
+                          label="Workers ideales"
+                          value={numVal('ideal_workers')}
+                          overridden={isOverridden('ideal_workers')}
+                          onChange={(v) => setField('ideal_workers', v)}
+                          min={1} max={1024}
+                        />
+                        <NumField
+                          label="Umbral consecutivo"
+                          hint="Muestras seguidas antes de ajustar"
+                          value={numVal('consecutive_threshold')}
+                          overridden={isOverridden('consecutive_threshold')}
+                          onChange={(v) => setField('consecutive_threshold', v)}
+                          min={1} max={100}
+                        />
+                        <NumField
+                          label="CPU ideal %"
+                          value={numVal('ideal_cpu_percent')}
+                          overridden={isOverridden('ideal_cpu_percent')}
+                          onChange={(v) => setField('ideal_cpu_percent', v)}
+                          min={1} max={100} step={0.5}
+                        />
+                        <NumField
+                          label="CPU máxima %"
+                          value={numVal('max_cpu_percent')}
+                          overridden={isOverridden('max_cpu_percent')}
+                          onChange={(v) => setField('max_cpu_percent', v)}
+                          min={1} max={100} step={0.5}
+                        />
+                        <NumField
+                          label="RAM ideal %"
+                          value={numVal('ideal_memory_percent')}
+                          overridden={isOverridden('ideal_memory_percent')}
+                          onChange={(v) => setField('ideal_memory_percent', v)}
+                          min={1} max={100} step={0.5}
+                        />
+                        <Field
+                          label="Límite de RAM"
+                          hint="El backend usa el umbral activo para ajustar y frenar workers"
+                          overridden={isOverridden('max_memory_percent') || isOverridden('max_memory_mb')}
+                        >
+                          <SegmentedControl
+                            size="xs"
+                            value={ramMode}
+                            onChange={(v) => setRamMode(v as 'percent' | 'mb')}
+                            data={[
+                              { label: 'Porcentaje %', value: 'percent' },
+                              { label: 'Megabytes', value: 'mb' },
+                            ]}
+                            style={{ marginBottom: 6 }}
+                          />
+                          {ramMode === 'percent' ? (
+                            <NumberInput
+                              size="sm"
+                              value={numVal('max_memory_percent') ?? ''}
+                              onChange={(v) => setField('max_memory_percent', v === '' ? null : Number(v))}
+                              min={1} max={100} step={0.5}
+                              hideControls
+                            />
+                          ) : (
+                            <NumberInput
+                              size="sm"
+                              value={numVal('max_memory_mb') ?? ''}
+                              onChange={(v) => setField('max_memory_mb', v === '' ? null : Number(v))}
+                              min={1}
+                              hideControls
+                            />
+                          )}
+                        </Field>
+                      </SimpleGrid>
+                    </>
+                  )}
+
+                  {boolVal('throttle_on_limit') && (
+                    <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} mb="md">
+                      <NumField
+                        label="Factor de throttle"
+                        value={numVal('throttle_factor')}
+                        overridden={isOverridden('throttle_factor')}
+                        onChange={(v) => setField('throttle_factor', v)}
+                        min={0.01} max={1} step={0.05}
+                      />
+                      <NumField
+                        label="Umbral uso prolongado (s)"
+                        value={numVal('prolonged_usage_threshold')}
+                        overridden={isOverridden('prolonged_usage_threshold')}
+                        onChange={(v) => setField('prolonged_usage_threshold', v)}
+                        min={0} max={86400}
+                      />
+                    </SimpleGrid>
+                  )}
+
+                  {boolVal('log_resource_usage') && (
+                    <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }}>
+                      <NumField
+                        label="Intervalo de log (s)"
+                        value={numVal('log_interval')}
+                        overridden={isOverridden('log_interval')}
+                        onChange={(v) => setField('log_interval', v)}
+                        min={1} max={86400}
+                      />
+                    </SimpleGrid>
+                  )}
                 </div>
               </Stack>
             )}
