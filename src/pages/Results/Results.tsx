@@ -125,7 +125,15 @@ const Results = () => {
       {showCharts ? (
         <SimpleGrid cols={{ base: 1, xl: 2 }} spacing="lg">
           {populationHistory && (
-            <Card withBorder padding="lg" radius="lg" className="section-card">
+            <Card
+              withBorder
+              padding="lg"
+              radius="lg"
+              className="section-card"
+              // En modo ponderado el chart de fitness es la vista principal:
+              // ocupa todo el ancho de la grilla en vez de media columna.
+              style={!isMultiObjective ? { gridColumn: '1 / -1' } : undefined}
+            >
               <Stack gap="md">
                 <SectionHeader
                   title="Evolución del Fitness"

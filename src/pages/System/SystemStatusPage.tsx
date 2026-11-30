@@ -17,6 +17,7 @@ import {
 import {
   Activity,
   ArrowRight,
+  Cpu,
   Gauge,
   HardDrive,
   MemoryStick,
@@ -46,6 +47,16 @@ const STATUS_COLOR: Record<string, string> = {
   completed: 'blue',
   failed: 'red',
   cancelled: 'gray',
+  canceled: 'gray',
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  running: 'En curso',
+  pending: 'En cola',
+  completed: 'Completada',
+  failed: 'Fallida',
+  cancelled: 'Cancelada',
+  canceled: 'Cancelada',
 };
 
 /** Punto pulsante para el indicador "en vivo". */
@@ -402,7 +413,7 @@ const SystemStatusPage = () => {
                       </Table.Td>
                       <Table.Td>
                         <Badge size="sm" variant="dot" color={STATUS_COLOR[e.status] ?? 'gray'}>
-                          {e.status}
+                          {STATUS_LABELS[e.status] ?? e.status}
                         </Badge>
                       </Table.Td>
                       <Table.Td>
