@@ -130,18 +130,6 @@ const OperationalParams = ({ params, onChange, disabled, mode = 'individual' }: 
                   />
                 )}
               </div>
-              <NumField
-                label={isMap ? 'Rutas por mapa' : 'Rutas por franja'}
-                tooltip={
-                  isMap
-                    ? 'Cuántas rutas conforman cada mapa de transporte por franja.'
-                    : 'Cuántas rutas independientes se generan dentro de cada franja horaria.'
-                }
-                value={params.num_routes_per_slot}
-                onChange={(v) => handleChange('num_routes_per_slot', v)}
-                disabled={disabled}
-                min={1}
-              />
             </FieldGrid>
 
             <Paper withBorder radius="md" p="sm" bg="var(--mantine-color-body)">
@@ -191,11 +179,32 @@ const OperationalParams = ({ params, onChange, disabled, mode = 'individual' }: 
             </Paper>
           </>
         ) : (
-          <Text size="xs" c="dimmed">
-            {routesPerFranja > 1
-              ? `Sin franjas: se ejecutará una sola franja de 24 h con ${routesPerFranja} ${routesPerFranja === 1 ? 'ruta' : 'rutas'} (el backend activa una franja completa cuando hay varias rutas por franja).`
-              : 'Sin franjas: se generará una sola ruta optimizada para todo el horario del servicio.'}
-          </Text>
+          <>
+            {/* Sin franjas el campo sigue aplicando: el backend convierte el
+                día en una sola franja completa y genera N rutas dentro de
+                ella (config_applier activa time slots si N > 1). */}
+            <FieldGrid>
+              <NumField
+                label={isMap ? 'Rutas por mapa' : 'Rutas por franja'}
+                tooltip={
+                  isMap
+                    ? 'Cuántas rutas conforman cada mapa de transporte por franja.'
+                    : params.enable_time_slots
+                      ? 'Cuántas rutas independientes se generan dentro de cada franja horaria.'
+                      : 'Sin franjas el día se analiza como una sola franja completa: este valor define cuántas rutas se generan en ella.'
+                }
+                value={params.num_routes_per_slot}
+                onChange={(v) => handleChange('num_routes_per_slot', v)}
+                disabled={disabled}
+                min={1}
+              />
+            </FieldGrid>
+            <Text size="xs" c="dimmed">
+              {routesPerFranja > 1
+                ? `Sin franjas: se ejecutará una sola franja de 24 h con ${routesPerFranja} ${routesPerFranja === 1 ? 'ruta' : 'rutas'}.`
+                : 'Sin franjas: se generará una sola ruta optimizada para todo el horario del servicio.'}
+            </Text>
+          </>
         )}
       </Stack>
     </SectionCard>
