@@ -53,7 +53,7 @@ const SystemStatusCard = ({ status }: SystemStatusCardProps) => {
           <UsageRow icon={<HardDrive size={14} />} label="Disco" value={safe.disk_usage} />
         </Stack>
         <Text size="xs" c="dimmed">
-          Valores reportados por el backend en la última consulta.
+          Valores reportados por el servidor en la última consulta.
         </Text>
       </Stack>
     </Card>
