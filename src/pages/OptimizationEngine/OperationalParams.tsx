@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Clock, TriangleAlert } from 'lucide-react';
-import { Badge, Group, NumberInput, Paper, Select, Stack, Text } from '@mantine/core';
+import { Badge, Box, Group, NumberInput, Paper, Select, Stack, Text } from '@mantine/core';
 import type { OperationalParams as OperationalParamsData } from '../../services/types/optimization.types';
 import { BoolField, FieldGrid, NumField, SectionCard } from '../../components/ui/ParamField';
 import { computeFranjas, formatHour } from '../../utils/slots';
@@ -71,13 +71,33 @@ const OperationalParams = ({ params, onChange, disabled, mode = 'individual' }: 
       icon={<Clock size={18} />}
     >
       <Stack gap="md">
-        <BoolField
-          label="Analizar por franjas horarias"
-          tooltip="Divide el horario del servicio en franjas (ej. cada 2 horas) y optimiza rutas independientes por franja. Actívalo si la demanda cambia entre la mañana y la tarde."
-          checked={params.enable_time_slots}
-          onChange={(v) => handleChange('enable_time_slots', v)}
-          disabled={disabled}
-        />
+        {/* Switch + rutas por franja en la misma fila: el input ocupa el
+            espacio restante a la derecha y es visible con o sin franjas. */}
+        <Group gap="xl" align="flex-end" wrap="nowrap">
+          <BoolField
+            label="Analizar por franjas horarias"
+            tooltip="Divide el horario del servicio en franjas (ej. cada 2 horas) y optimiza rutas independientes por franja. Actívalo si la demanda cambia entre la mañana y la tarde."
+            checked={params.enable_time_slots}
+            onChange={(v) => handleChange('enable_time_slots', v)}
+            disabled={disabled}
+          />
+          <Box style={{ flex: 1, maxWidth: 340, minWidth: 180 }}>
+            <NumField
+              label={isMap ? 'Rutas por mapa' : 'Rutas por franja'}
+              tooltip={
+                isMap
+                  ? 'Cuántas rutas conforman cada mapa de transporte por franja.'
+                  : params.enable_time_slots
+                    ? 'Cuántas rutas independientes se generan dentro de cada franja horaria.'
+                    : 'Sin franjas el día se analiza como una sola franja completa: este valor define cuántas rutas se generan en ella.'
+              }
+              value={params.num_routes_per_slot}
+              onChange={(v) => handleChange('num_routes_per_slot', v)}
+              disabled={disabled}
+              min={1}
+            />
+          </Box>
+        </Group>
 
         {params.enable_time_slots ? (
           <>
@@ -179,32 +199,14 @@ const OperationalParams = ({ params, onChange, disabled, mode = 'individual' }: 
             </Paper>
           </>
         ) : (
-          <>
-            {/* Sin franjas el campo sigue aplicando: el backend convierte el
-                día en una sola franja completa y genera N rutas dentro de
-                ella (config_applier activa time slots si N > 1). */}
-            <FieldGrid>
-              <NumField
-                label={isMap ? 'Rutas por mapa' : 'Rutas por franja'}
-                tooltip={
-                  isMap
-                    ? 'Cuántas rutas conforman cada mapa de transporte por franja.'
-                    : params.enable_time_slots
-                      ? 'Cuántas rutas independientes se generan dentro de cada franja horaria.'
-                      : 'Sin franjas el día se analiza como una sola franja completa: este valor define cuántas rutas se generan en ella.'
-                }
-                value={params.num_routes_per_slot}
-                onChange={(v) => handleChange('num_routes_per_slot', v)}
-                disabled={disabled}
-                min={1}
-              />
-            </FieldGrid>
-            <Text size="xs" c="dimmed">
-              {routesPerFranja > 1
-                ? `Sin franjas: se ejecutará una sola franja de 24 h con ${routesPerFranja} ${routesPerFranja === 1 ? 'ruta' : 'rutas'}.`
-                : 'Sin franjas: se generará una sola ruta optimizada para todo el horario del servicio.'}
-            </Text>
-          </>
+          // Sin franjas el campo ya está visible junto al switch; el backend
+          // convierte el día en una sola franja completa (config_applier
+          // activa time slots si num_routes_per_slot > 1).
+          <Text size="xs" c="dimmed">
+            {routesPerFranja > 1
+              ? `Sin franjas: se ejecutará una sola franja de 24 h con ${routesPerFranja} ${routesPerFranja === 1 ? 'ruta' : 'rutas'}.`
+              : 'Sin franjas: se generará una sola ruta optimizada para todo el horario del servicio.'}
+          </Text>
         )}
       </Stack>
     </SectionCard>
