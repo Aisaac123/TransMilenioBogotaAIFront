@@ -42,8 +42,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   }, [authStrategy]);
   
-  const register = useCallback(async (name: string, username: string, password: string) => {
-    const result = await authStrategy.register(name, username, password);
+  const register = useCallback(async (name: string, username: string, email: string, password: string) => {
+    const result = await authStrategy.register(name, username, email, password);
     if (result.success && result.user) {
       setUser(result.user);
     } else {

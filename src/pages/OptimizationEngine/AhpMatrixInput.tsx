@@ -3,6 +3,7 @@ import { Alert, Button, Group, NumberInput, Stack, Text } from '@mantine/core';
 import { Scale } from 'lucide-react';
 import { notifications } from '@mantine/notifications';
 import { optimizationApi } from '../../services/api/optimizationApi';
+import { objectiveLabel } from '../../components/charts/objectiveLabels';
 import type { FitnessWeights } from '../../services/types/optimization.types';
 
 interface AhpMatrixInputProps {
@@ -25,6 +26,7 @@ const AhpMatrixInput = ({ objectives, labels = {}, disabled, onWeightsApplied }:
   // Solo se guardan las celdas editadas (triángulo superior), indexadas por
   // NOMBRES de objetivo — sobreviven a reordenamientos del MultiSelect.
   const [draft, setDraft] = useState<Record<string, number>>({});
+  const [rawInput, setRawInput] = useState<Record<string, string>>({});
   const [invalidCells, setInvalidCells] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
 
@@ -47,18 +49,30 @@ const AhpMatrixInput = ({ objectives, labels = {}, disabled, onWeightsApplied }:
     return m;
   }, [objectives, draft]);
 
-  const labelOf = (name: string) => labels[name] ?? name;
+  const labelOf = (name: string) => labels[name] ?? objectiveLabel(name);
 
   const setCell = (rowName: string, colName: string, raw: string | number) => {
     const value = typeof raw === 'number' ? raw : parseFloat(raw);
     const key = `${rowName}|${colName}`;
+    // Texto crudo para que el input no "salte" mientras se escribe.
+    setRawInput((prev) => ({ ...prev, [key]: String(raw) }));
     setInvalidCells((prev) => {
       const next = new Set(prev);
       if (!Number.isFinite(value) || value <= 0) next.add(key);
       else next.delete(key);
       return next;
     });
-    if (!Number.isFinite(value) || value <= 0) return;
+    if (!Number.isFinite(value) || value <= 0) {
+      // Celda inválida: se excluye del draft para que la matriz use el
+      // valor por defecto (1) en vez de un dato obsoleto.
+      setDraft((prev) => {
+        if (!(key in prev)) return prev;
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+      return;
+    }
     setDraft((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -166,7 +180,7 @@ const AhpMatrixInput = ({ objectives, labels = {}, disabled, onWeightsApplied }:
                           hideControls
                           decimalScale={2}
                           min={0}
-                          value={matrix[i]?.[j] ?? DEFAULT_VALUE}
+                          value={rawInput[`${rowName}|${colName}`] ?? matrix[i]?.[j] ?? DEFAULT_VALUE}
                           onChange={(v) => setCell(rowName, colName, v)}
                           error={hasError}
                           disabled={disabled}
@@ -182,7 +196,7 @@ const AhpMatrixInput = ({ objectives, labels = {}, disabled, onWeightsApplied }:
                             fontFamily: 'ui-monospace, monospace', fontSize: 12,
                           }}
                         >
-                          {matrix[i]?.[j] != null ? (1 / matrix[i][j]).toFixed(2) : '—'}
+                          {matrix[i]?.[j] != null ? matrix[i][j].toFixed(2) : '—'}
                         </div>
                       )}
                     </td>

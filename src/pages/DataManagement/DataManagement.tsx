@@ -36,7 +36,11 @@ const DataManagement = () => {
       <ValidationReport
         isValid={hasValidFiles && !hasInvalidFiles}
         errors={hasInvalidFiles ? ['Algunos archivos tienen errores de validación'] : []}
-        warnings={files.length === 0 ? ['No hay archivos cargados'] : []}
+        warnings={
+          files.length === 0
+            ? ['No hay archivos cargados']
+            : ['Vista previa local: la validación real de los datos ocurre en el backend al iniciar la optimización']
+        }
       />
     </Stack>
   );

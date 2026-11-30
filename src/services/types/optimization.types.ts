@@ -350,6 +350,18 @@ export interface OptimizationResults {
   results_by_slot: Record<string, unknown>;
   kpis: KPIs;
   route_stops?: Array<Record<string, unknown>>;
+  /** Snapshot config_resolved.multi_objective del request v2 (si aplica). */
+  multi_objective?: {
+    algorithm_mode?: AlgorithmMode;
+    objectives?: string[] | null;
+    normalization_mode?: NormalizationMode | null;
+    nsga_params?: NsgaParams | null;
+    island_params?: IslandParams | null;
+    /** Flag de islas del request (true aunque island_params venga vacío). */
+    island?: boolean;
+    /** Eje cromosoma del request: 'individual' | 'map'. */
+    optimization_mode?: 'individual' | 'map';
+  } | null;
 }
 
 export interface Execution {
@@ -372,10 +384,6 @@ export interface Execution {
   kpis?: Record<string, unknown>;
   duration_seconds?: number;
   population_size?: number;
-}
-
-export interface OptimizationStartRequest {
-  config: OptimizationParams;
 }
 
 export interface OptimizationStartResponse {

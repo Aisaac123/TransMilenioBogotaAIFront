@@ -38,7 +38,7 @@ export class ApiAuthStrategy implements AuthStrategy {
     }
   }
 
-  async register(name: string, username: string, password: string): Promise<AuthResult> {
+  async register(name: string, username: string, email: string, password: string): Promise<AuthResult> {
     try {
       const response = await fetch(`${API_CONFIG.BASE_URL}${API_ENDPOINTS.AUTH_REGISTER}`, {
         method: 'POST',
@@ -47,7 +47,7 @@ export class ApiAuthStrategy implements AuthStrategy {
         },
         body: JSON.stringify({
           username: username,
-          email: `${username}@example.com`,
+          email: email,
           full_name: name,
           password: password,
         }),
@@ -116,10 +116,13 @@ export class ApiAuthStrategy implements AuthStrategy {
       }
 
       const data = await response.json();
-      
-      // Guardar nuevo access token
+
+      // El backend rota el refresh token: persistir ambos.
       localStorage.setItem('auth_token', data.access_token);
-      
+      if (data.refresh_token) {
+        localStorage.setItem('auth_refresh_token', data.refresh_token);
+      }
+
       return data.access_token;
     } catch (error) {
       console.error('Error al refrescar token:', error);
@@ -148,7 +151,7 @@ export class ApiAuthStrategy implements AuthStrategy {
 
       // Mapear respuesta del backend a User
       return {
-        id: data.id || data.username || Date.now().toString(),
+        id: data.id || data.username,
         username: data.username || '',
         name: data.full_name || data.username || 'Usuario',
         email: data.email || '',
@@ -156,16 +159,9 @@ export class ApiAuthStrategy implements AuthStrategy {
         createdAt: data.created_at || new Date().toISOString(),
       };
     } catch (error) {
+      // No fabricar un usuario falso: si /auth/me falla, el login debe fallar.
       console.error('Error al obtener usuario:', error);
-      // Retornar usuario por defecto si falla
-      return {
-        id: Date.now().toString(),
-        username: '',
-        name: 'Usuario',
-        email: '',
-        city: 'TransMilenio Bogotá',
-        createdAt: new Date().toISOString(),
-      };
+      throw error;
     }
   }
 

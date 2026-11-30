@@ -246,6 +246,7 @@ const ParetoExplorer = () => {
       <Card withBorder padding="lg" radius="lg">
         <Stack gap="md">
           <Title order={4}>Tabla de trade-offs</Title>
+          <Table.ScrollContainer minWidth={900}>
           <Table striped highlightOnHover>
             <Table.Thead>
               <Table.Tr>
@@ -309,6 +310,7 @@ const ParetoExplorer = () => {
               ))}
             </Table.Tbody>
           </Table>
+          </Table.ScrollContainer>
         </Stack>
       </Card>
 

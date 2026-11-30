@@ -57,7 +57,7 @@ const RecentActivity = ({ executions }: RecentActivityProps) => {
                   justify="space-between"
                   wrap="nowrap"
                   p="sm"
-                  onClick={() => navigate('/results', { state: { selectedExecutionId: execution.execution_id } })}
+                  onClick={() => navigate(`/results/${execution.execution_id}`)}
                   style={{
                     borderRadius: 'var(--mantine-radius-md)',
                     border: '1px solid var(--mantine-color-default-border)',

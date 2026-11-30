@@ -95,6 +95,7 @@ const History = () => {
               }
             />
           ) : (
+            <Table.ScrollContainer minWidth={860}>
             <Table highlightOnHover>
             <Table.Thead>
               <Table.Tr>
@@ -190,6 +191,7 @@ const History = () => {
               })}
             </Table.Tbody>
           </Table>
+            </Table.ScrollContainer>
           )}
         </Stack>
       </Card>

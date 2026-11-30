@@ -17,7 +17,7 @@ const Reports = () => {
   const [includeKPIs, setIncludeKPIs] = useState(true);
   const [includeRoutes, setIncludeRoutes] = useState(true);
   const [includeComparison, setIncludeComparison] = useState(true);
-  const [includeCharts, setIncludeCharts] = useState(false);
+  const [includeCharts, setIncludeCharts] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const options = {

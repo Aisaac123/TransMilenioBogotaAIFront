@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Alert, Button, Group, PasswordInput, Stack, TextInput } from '@mantine/core';
 import { useMantineColorScheme, useComputedColorScheme } from '@mantine/core';
-import { AtSign, KeyRound, Moon, Sun, User } from 'lucide-react';
+import { AtSign, KeyRound, Mail, Moon, Sun, User } from 'lucide-react';
 import PillToggle from '../../components/ui/PillToggle';
 import { useAuth } from '../context/useAuth';
 import { AuthLayout, AuthFooterLink } from './AuthLayout';
@@ -10,6 +10,7 @@ import { AuthLayout, AuthFooterLink } from './AuthLayout';
 const Register = () => {
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
@@ -27,13 +28,18 @@ const Register = () => {
       return;
     }
 
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('Ingresa un correo electrónico válido');
+      return;
+    }
+
     if (password.length < 6) {
       setError('La contraseña debe tener al menos 6 caracteres');
       return;
     }
 
     try {
-      await register(name, username, password);
+      await register(name, username, email, password);
       navigate('/dashboard');
     } catch {
       setError('Error al registrar usuario');
@@ -78,6 +84,15 @@ const Register = () => {
             onChange={(e) => setUsername(e.currentTarget.value)}
             required
             leftSection={<AtSign size={16} style={{ color: 'var(--mantine-color-dimmed)' }} />}
+          />
+          <TextInput
+            label="Correo electrónico"
+            placeholder="tucorreo@ejemplo.com"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.currentTarget.value)}
+            required
+            leftSection={<Mail size={16} style={{ color: 'var(--mantine-color-dimmed)' }} />}
           />
           <PasswordInput
             label="Contraseña"

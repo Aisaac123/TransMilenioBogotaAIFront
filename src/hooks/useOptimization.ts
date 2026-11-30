@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import type { OptimizationParams, OptimizationResults, OptimizationStatus } from '../services/types/optimization.types';
+import type { OptimizationParams, OptimizationStatus } from '../services/types/optimization.types';
 import { optimizationApi } from '../services/api/optimizationApi';
 import { authenticatedWsUrl } from '../services/api/authenticatedWsUrl';
 import { defaultOptimizationParams } from '../config/defaultOptimizationParams';
@@ -18,9 +18,10 @@ export const useOptimization = () => {
   const [isCompleted, setIsCompleted] = useState(false);
   const [logs, setLogs] = useState<string[]>([]);
   const [progress, setProgress] = useState(0);
-  const [results, setResults] = useState<OptimizationResults | null>(null);
   const [executionId, setExecutionId] = useState<string | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
+  const runningRef = useRef(false);
+  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   
   const addLog = useCallback((message: string) => {
     const timestamp = new Date().toLocaleTimeString();
@@ -42,6 +43,7 @@ export const useOptimization = () => {
         // Si el progreso llega a 100%, marcar como completado
         if (progressValue === 100) {
           setIsCompleted(true);
+          runningRef.current = false;
           setIsRunning(false);
         }
       }
@@ -52,20 +54,31 @@ export const useOptimization = () => {
     setLogs(prev => [...prev, `[${timestamp}] [${log.level.toUpperCase()}] ${log.message}`]);
   }, []);
   
-  const pollStatus = useCallback(async (id: string) => {
-    const pollInterval = setInterval(async () => {
+  const stopPolling = useCallback(() => {
+    if (pollIntervalRef.current) {
+      clearInterval(pollIntervalRef.current);
+      pollIntervalRef.current = null;
+    }
+  }, []);
+
+  const pollStatus = useCallback((id: string) => {
+    // Un solo intervalo activo: onerror y onclose del WS pueden disparar
+    // pollStatus en la misma caída.
+    stopPolling();
+    pollIntervalRef.current = setInterval(async () => {
       try {
         const status: OptimizationStatus = await optimizationApi.getOptimizationStatus(id);
         setProgress(status.progress);
-        
+
         if (status.current_generation && status.total_generations) {
           addLog(`Generación ${status.current_generation}/${status.total_generations} - Mejor fitness: ${status.best_fitness?.toFixed(4) || 'N/A'}`);
         }
-        
-        if (status.status === 'completed' || status.status === 'failed') {
-          clearInterval(pollInterval);
+
+        if (['completed', 'failed', 'cancelled', 'canceled'].includes(status.status)) {
+          stopPolling();
+          runningRef.current = false;
           setIsRunning(false);
-          
+
           if (status.status === 'completed') {
             setIsCompleted(true);
             addLog('Optimización completada exitosamente');
@@ -75,13 +88,14 @@ export const useOptimization = () => {
         }
       } catch (error) {
         addLog(`Error al obtener estado: ${error instanceof Error ? error.message : 'Error desconocido'}`);
-        clearInterval(pollInterval);
+        stopPolling();
+        runningRef.current = false;
         setIsRunning(false);
       }
     }, 1000);
-  }, [addLog]);
+  }, [addLog, stopPolling]);
 
-  const connectWebSocket = useCallback((websocketUrl: string) => {
+  const connectWebSocket = useCallback((websocketUrl: string, execId: string) => {
     try {
       const ws = new WebSocket(authenticatedWsUrl(websocketUrl));
       wsRef.current = ws;
@@ -97,6 +111,7 @@ export const useOptimization = () => {
 
           // Verificar si la optimización se completó
           if (log.message.includes('100%') && log.message.includes('completada')) {
+            runningRef.current = false;
             setIsRunning(false);
             setIsCompleted(true);
             addLog('Optimización completada exitosamente');
@@ -112,37 +127,30 @@ export const useOptimization = () => {
         addLog('Error en conexión WebSocket, cambiando a polling...');
         ws.close();
         // Fallback a polling
-        if (executionId) {
-          pollStatus(executionId);
-        }
+        pollStatus(execId);
       };
 
       ws.onclose = () => {
-        if (isRunning && progress < 100) {
+        if (runningRef.current) {
           addLog('Conexión WebSocket cerrada, cambiando a polling...');
-          if (executionId) {
-            pollStatus(executionId);
-          }
+          pollStatus(execId);
         }
       };
     } catch (error) {
       console.error('Error al conectar WebSocket:', error);
       addLog('Error al conectar WebSocket, usando polling...');
-      if (executionId) {
-        pollStatus(executionId);
-      }
+      pollStatus(execId);
     }
-  }, [addLog, processLog, executionId, isRunning, progress, pollStatus]);
+  }, [addLog, processLog, pollStatus]);
 
   const startOptimization = useCallback(async () => {
     try {
       setIsRunning(true);
+      runningRef.current = true;
       setIsCompleted(false);
       setProgress(0);
       setLogs([]);
-      setResults(null);
-      
-      addLog('Iniciando optimización...');
+            addLog('Iniciando optimización...');
       addLog(`Parámetros operativos: ${JSON.stringify(params.operational).substring(0, 50)}...`);
       addLog(`Parámetros AG: población=${params.parameters.population_size}, generaciones=${params.parameters.generations}`);
       
@@ -161,7 +169,7 @@ export const useOptimization = () => {
       const wsUrl = (response as { ws_url?: string; websocket_url?: string }).ws_url
         ?? (response as { websocket_url?: string }).websocket_url;
       if (wsUrl) {
-        connectWebSocket(wsUrl);
+        connectWebSocket(wsUrl, response.execution_id);
       } else {
         // Fallback a polling si no hay WebSocket
         pollStatus(response.execution_id);
@@ -169,6 +177,7 @@ export const useOptimization = () => {
       
     } catch (error) {
       addLog(`Error: ${error instanceof Error ? error.message : 'Error desconocido'}`);
+      runningRef.current = false;
       setIsRunning(false);
     }
   }, [params, addLog, connectWebSocket, pollStatus]);
@@ -188,17 +197,20 @@ export const useOptimization = () => {
         addLog(`Error al detener: ${error instanceof Error ? error.message : 'Error desconocido'}`);
       }
     }
+    runningRef.current = false;
+    stopPolling();
     setIsRunning(false);
-  }, [executionId, addLog]);
+  }, [executionId, addLog, stopPolling]);
 
-  // Limpiar WebSocket al desmontar
+  // Limpiar WebSocket y polling al desmontar
   useEffect(() => {
     return () => {
       if (wsRef.current) {
         wsRef.current.close();
       }
+      stopPolling();
     };
-  }, []);
+  }, [stopPolling]);
   
   return {
     params,
@@ -206,7 +218,6 @@ export const useOptimization = () => {
     isCompleted,
     logs,
     progress,
-    results,
     executionId,
     updateParams,
     startOptimization,

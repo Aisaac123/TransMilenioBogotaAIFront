@@ -159,13 +159,57 @@ const RetrainEngine = () => {
         });
       }
 
+      // `results.parameters` mezcla campos GA/operacionales: solo se
+      // rescatan las claves que realmente pertenecen a BusinessConfig.
       if (results.parameters) {
+        const businessKeys = Object.keys(defaultOptimizationParams.business_config ?? {});
+        const businessPatch = Object.fromEntries(
+          Object.entries(results.parameters).filter(([k]) => businessKeys.includes(k))
+        );
+        if (Object.keys(businessPatch).length > 0) {
+          setParams(prev => ({
+            ...prev,
+            business_config: { ...prev.business_config, ...businessPatch } as BusinessConfig,
+          }));
+        }
+      }
+
+      // Restaurar modo cromosoma + bloque multi-objetivo del snapshot
+      // (request v2). Sin esto, reentrenar una ejecución 'map' o NSGA
+      // degradaría a 'individual'/'weighted' porque `mode` del config
+      // sobreescribe optimization_mode en apply_config_dict.
+      const chromosomeMode = results.multi_objective?.optimization_mode
+        ?? (results.execution?.mode === 'map' ? 'map' : results.execution?.mode === 'mapa' ? 'map' : 'individual');
+      const mo = results.multi_objective;
+      if (mo) {
+        const isNsga = mo.algorithm_mode === 'nsga2' || mo.algorithm_mode === 'nsga3';
+        // `island` viaja como flag booleano; island_params puede venir {}.
+        // Si venía vacío, el backend aplicó los defaults de IslandParams
+        // (num_islands=4, ring, ...): hay que reenviarlos o el retrain
+        // resolvería num_islands=1 y apagaría las islas.
+        // El backend enciende islas con `island OR island_params` (OR
+        // inclusivo), así que el flag solo no basta para apagarlas.
+        const islandEnabled = isNsga && (mo.island === true || mo.island_params != null);
+        const ISLAND_DEFAULTS = {
+          num_islands: 4, topology: 'ring' as const, migration_interval: 5,
+          migrants_count: 1, migrant_policy: 'crowding' as const, adaptive: true,
+        };
         setParams(prev => ({
           ...prev,
-          business_config: {
-            ...prev.business_config,
-            ...(results.parameters as Partial<BusinessConfig> | undefined)
-          }
+          mode: chromosomeMode,
+          algorithm_mode: mo.algorithm_mode ?? prev.algorithm_mode,
+          objectives: mo.objectives ?? prev.objectives,
+          normalization_mode: mo.normalization_mode ?? prev.normalization_mode,
+          nsga_params: mo.nsga_params ?? prev.nsga_params,
+          island_params: islandEnabled ? { ...ISLAND_DEFAULTS, ...(mo.island_params ?? {}) } : null,
+        }));
+      } else {
+        setParams(prev => ({
+          ...prev,
+          mode: chromosomeMode,
+          ...(results.execution?.algorithm_mode
+            ? { algorithm_mode: results.execution.algorithm_mode }
+            : {}),
         }));
       }
 
@@ -256,7 +300,7 @@ const RetrainEngine = () => {
                     </div>
                     <div className="spec-tile">
                       <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }} mb={2}>Checkpoint</Text>
-                      <Text size="sm" ff="monospace" lineClamp={1} c="dimmed">{checkpointPath ?? `exec-${selectedExecution.execution_id}`}</Text>
+                      <Text size="sm" ff="monospace" lineClamp={1} c="dimmed">{checkpointPath ?? 'Checkpoint del modelo'}</Text>
                     </div>
                   </SimpleGrid>
                 </Card>

@@ -153,7 +153,11 @@ const AppLayout = () => {
   const computedScheme = useComputedColorScheme('light');
   const isDark = computedScheme === 'dark';
   const location = useLocation();
-  const pageTitle = pageTitles[location.pathname] ?? 'TransMind DSS';
+  // Rutas parametrizadas (/results/:id, /pareto/:id) resuelven por prefijo.
+  const pageTitle =
+    pageTitles[location.pathname] ??
+    pageTitles[`/${location.pathname.split('/')[1]}`] ??
+    'TransMind DSS';
   usePageBackdrop(location.pathname);
 
   useEffect(() => {
