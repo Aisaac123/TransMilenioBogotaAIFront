@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useHistory } from '../../hooks/useHistory';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { notifications } from '@mantine/notifications';
 import { Badge, Button, Card, Center, Group, Loader, Progress, Select, Stack, Table, Text, TextInput } from '@mantine/core';
 import { CheckCircle2, CircleDashed, Clock, Eye, FileText, History as HistoryIcon, ListTree, RefreshCw, Search, Square, XCircle } from 'lucide-react';
@@ -63,6 +63,11 @@ const getStatusMeta = (status: ExecutionSummary['status']) =>
 const History = () => {
   const { history, isLoading, error, refresh } = useHistory();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  // Deep-link ?exec=<id>: resalta y hace scroll a esa ejecución (ej. desde /sistema).
+  const focusId = searchParams.get('exec');
+  const rowRefs = useRef<Record<string, HTMLTableRowElement | null>>({});
+  const scrolledRef = useRef<string | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [modeFilter, setModeFilter] = useState<string | null>(null);
@@ -78,6 +83,16 @@ const History = () => {
       return true;
     });
   }, [history, search, statusFilter, modeFilter]);
+
+  // Scroll a la fila enfocada una sola vez por focusId (no en cada push WS).
+  useEffect(() => {
+    if (!focusId || isLoading || scrolledRef.current === focusId) return;
+    const row = rowRefs.current[focusId];
+    if (row) {
+      scrolledRef.current = focusId;
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [focusId, isLoading, filtered]);
 
   const handleCancel = async (executionId: string) => {
     setCancellingId(executionId);
@@ -188,8 +203,17 @@ const History = () => {
                 const genLabel = execution.current_generation != null && execution.total_generations != null
                   ? ` · gen ${execution.current_generation}/${execution.total_generations}`
                   : '';
+                const isFocused = focusId != null && execution.execution_id === focusId;
                 return (
-                  <Table.Tr key={execution.execution_id}>
+                  <Table.Tr
+                    key={execution.execution_id}
+                    ref={(el) => { rowRefs.current[execution.execution_id] = el; }}
+                    style={
+                      isFocused
+                        ? { background: 'var(--brand-soft)', boxShadow: 'inset 3px 0 0 var(--brand)' }
+                        : undefined
+                    }
+                  >
                     <Table.Td>
                       <Text size="sm" fw={600} ff="monospace">
                         {execution.execution_id.slice(0, 13)}

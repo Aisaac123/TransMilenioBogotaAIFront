@@ -28,7 +28,7 @@ import {
   Server,
   Zap,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import PageHeader from '../../components/ui/PageHeader';
 import SectionHeader from '../../components/ui/SectionHeader';
 import { useSystemStatus } from '../../hooks/useSystemStatus';
@@ -186,6 +186,7 @@ const Stat = ({ label, value, accent }: { label: string; value: React.ReactNode;
 
 const SystemStatusPage = () => {
   const { snapshot, history, connected, attempt, lastUpdate, saveConfig } = useSystemStatus();
+  const navigate = useNavigate();
   const [form, setForm] = useState<ConfigForm | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -452,7 +453,12 @@ const SystemStatusPage = () => {
                 </Table.Thead>
                 <Table.Tbody>
                   {executions.map((e) => (
-                    <Table.Tr key={e.execution_id}>
+                    <Table.Tr
+                      key={e.execution_id}
+                      onClick={() => navigate(`/history?exec=${e.execution_id}`)}
+                      style={{ cursor: 'pointer' }}
+                      title="Ver en el historial"
+                    >
                       <Table.Td>
                         <Text size="sm" ff="monospace" fw={600}>{e.execution_id.slice(0, 8)}…</Text>
                       </Table.Td>
