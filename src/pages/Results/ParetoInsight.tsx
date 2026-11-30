@@ -28,6 +28,7 @@ import {
 import { Crosshair, Crown, GitFork, Sparkles, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { usePareto } from '../../hooks/usePareto';
+import ParetoEvolutionChart from './ParetoEvolutionChart';
 import { useChartTheme } from '../../hooks/useChartTheme';
 import ObjectiveRadarChart from '../../components/charts/ObjectiveRadarChart';
 import { OBJECTIVE_LABELS, objectiveLabel } from '../../components/charts/objectiveLabels';
@@ -309,31 +310,41 @@ const ParetoInsight = ({ executionId, improvementPotential }: ParetoInsightProps
             </Text>
           </div>
 
-          {/* Picos por objetivo: dato + referencia visual */}
+          {/* Picos por objetivo: mejor valor de cada criterio del frente */}
           {peaks.length > 0 && (
             <div>
               <Text size="xs" fw={700} c="dimmed" tt="uppercase" mb="xs" style={{ letterSpacing: '0.08em' }}>
                 Picos del frente — mejor valor por criterio
               </Text>
-              <Group gap="xs" wrap="wrap">
+              <SimpleGrid cols={{ base: 2, sm: 3, lg: 4 }} spacing="sm">
                 {peaks.map((p) => {
                   const sol = data.solutions[p.solutionIndex];
                   return (
-                    <Badge
+                    <div
                       key={p.objective}
-                      size="lg"
-                      variant="light"
-                      color="yellow"
-                      radius="sm"
-                      leftSection={<Crown size={12} />}
-                      style={{ cursor: sol ? 'pointer' : 'default' }}
+                      className="spec-tile"
+                      style={{
+                        cursor: sol ? 'pointer' : 'default',
+                        borderColor: 'color-mix(in srgb, var(--mantine-color-yellow-6) 45%, transparent)',
+                      }}
                       onClick={() => sol && setSelectedIdx(p.solutionIndex)}
                     >
-                      {objectiveLabel(p.objective)}: {p.value.toFixed(2)} · {sol ? solutionLabel(sol, p.solutionIndex) : ''}
-                    </Badge>
+                      <Group gap={6} wrap="nowrap" mb={4}>
+                        <Crown size={14} color={PEAK_COLOR} />
+                        <Text size="xs" fw={700} c="dimmed" tt="uppercase" style={{ letterSpacing: '0.04em' }}>
+                          {objectiveLabel(p.objective)}
+                        </Text>
+                      </Group>
+                      <Text size="xl" fw={800} ff="monospace" style={{ color: PEAK_COLOR, lineHeight: 1.1 }}>
+                        {p.value.toFixed(2)}
+                      </Text>
+                      <Text size="xs" c="dimmed" mt={2} truncate>
+                        {sol ? solutionLabel(sol, p.solutionIndex) : `#${p.solutionIndex}`}
+                      </Text>
+                    </div>
                   );
                 })}
-              </Group>
+              </SimpleGrid>
             </div>
           )}
 
@@ -369,6 +380,9 @@ const ParetoInsight = ({ executionId, improvementPotential }: ParetoInsightProps
           )}
         </Stack>
       </Card>
+
+      {/* --- Tarjeta 1b: evolución del frente por generación --- */}
+      <ParetoEvolutionChart executionId={executionId} />
 
       {/* --- Tarjeta 2: matriz de objetivos + perfil de la solución --- */}
       <Card withBorder padding="lg" radius="lg" className="section-card">
@@ -458,7 +472,7 @@ const ParetoInsight = ({ executionId, improvementPotential }: ParetoInsightProps
             </div>
 
             {selected && (
-              <div>
+              <div style={{ gridColumn: 'span 2', minWidth: 0 }}>
                 <Group justify="space-between" mb="sm" wrap="wrap">
                   <Text size="sm" fw={700}>
                     Perfil — {solutionLabel(selected, selectedIdx ?? 0)}

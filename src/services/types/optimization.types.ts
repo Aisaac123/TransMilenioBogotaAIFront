@@ -185,6 +185,31 @@ export interface ParetoResponse {
   solutions: ParetoSolution[];
 }
 
+/** Snapshot del frente en una generación (pareto_history.jsonl/json). */
+export interface ParetoHistoryEntry {
+  /** Id estable de la solución (crc32 de su clave). */
+  k: number;
+  /** Fitness escalar en esa generación. */
+  f: number | null;
+  /** true = no dominada en esa generación. */
+  p: boolean;
+  /** Vector de objetivos normalizado. */
+  ov: Record<string, number>;
+}
+
+export interface ParetoHistoryGeneration {
+  gen: number;
+  entries: ParetoHistoryEntry[];
+  /** Solo modo franjas: "slot{n}_route{m}". */
+  worker?: string;
+}
+
+export interface ParetoHistoryResponse {
+  execution_id: string;
+  mode: 'flat' | 'slots';
+  generations: ParetoHistoryGeneration[];
+}
+
 /**
  * Estimación (Julstrom GECCO 2004) de la probabilidad de que la próxima
  * ejecución supere el mejor resultado hasta ahora, sobre las corridas

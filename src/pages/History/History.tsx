@@ -1,30 +1,40 @@
 import { useMemo, useState } from 'react';
 import { useHistory } from '../../hooks/useHistory';
 import { useNavigate } from 'react-router-dom';
-import { Badge, Button, Card, Center, Group, Loader, Select, Stack, Table, Text, TextInput } from '@mantine/core';
-import { CheckCircle2, CircleDashed, Clock, Eye, FileText, History as HistoryIcon, RefreshCw, Search, XCircle } from 'lucide-react';
-import type { Execution } from '../../services/types/optimization.types';
+import { notifications } from '@mantine/notifications';
+import { Badge, Button, Card, Center, Group, Loader, Progress, Select, Stack, Table, Text, TextInput } from '@mantine/core';
+import { CheckCircle2, CircleDashed, Clock, Eye, FileText, History as HistoryIcon, ListTree, RefreshCw, Search, Square, XCircle } from 'lucide-react';
+import type { ExecutionSummary } from '../../services/types/history.types';
+import { optimizationApi } from '../../services/api/optimizationApi';
 import PageHeader from '../../components/ui/PageHeader';
 import SectionHeader from '../../components/ui/SectionHeader';
 import EmptyState from '../../components/ui/EmptyState';
+import ExecutionLogsModal from '../../components/shared/ExecutionLogsModal';
 
 const STATUS_META: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
   completed: { label: 'Completado', color: 'green', icon: <CheckCircle2 size={13} /> },
   failed: { label: 'Fallido', color: 'red', icon: <XCircle size={13} /> },
   running: { label: 'En curso', color: 'yellow', icon: <Clock size={13} /> },
+  pending: { label: 'En cola', color: 'blue', icon: <CircleDashed size={13} /> },
+  cancelled: { label: 'Detenida', color: 'orange', icon: <Square size={13} /> },
+  canceled: { label: 'Detenida', color: 'orange', icon: <Square size={13} /> },
   under_review: { label: 'En Revisión', color: 'yellow', icon: <Clock size={13} /> },
   applied: { label: 'Aplicado', color: 'blue', icon: <CheckCircle2 size={13} /> },
   discarded: { label: 'Descartado', color: 'gray', icon: <CircleDashed size={13} /> },
 };
 
-const getStatusMeta = (status: Execution['status']) =>
+const ACTIVE_STATUSES = new Set(['pending', 'running']);
+
+const getStatusMeta = (status: ExecutionSummary['status']) =>
   STATUS_META[status] ?? { label: status, color: 'gray', icon: <CircleDashed size={13} /> };
 
 const History = () => {
-  const { history, isLoading, error } = useHistory();
+  const { history, isLoading, error, refresh } = useHistory();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
+  const [logsExecutionId, setLogsExecutionId] = useState<string | null>(null);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -34,6 +44,22 @@ const History = () => {
       return true;
     });
   }, [history, search, statusFilter]);
+
+  const handleCancel = async (executionId: string) => {
+    setCancellingId(executionId);
+    try {
+      await optimizationApi.cancelOptimization(executionId);
+      notifications.show({ color: 'orange', message: 'Ejecución detenida' });
+      refresh();
+    } catch (err) {
+      notifications.show({
+        color: 'red',
+        message: err instanceof Error ? err.message : 'No se pudo detener la ejecución',
+      });
+    } finally {
+      setCancellingId(null);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -95,7 +121,7 @@ const History = () => {
               }
             />
           ) : (
-            <Table.ScrollContainer minWidth={860}>
+            <Table.ScrollContainer minWidth={960}>
             <Table highlightOnHover>
             <Table.Thead>
               <Table.Tr>
@@ -103,6 +129,7 @@ const History = () => {
                 <Table.Th>Fecha</Table.Th>
                 <Table.Th>Modo</Table.Th>
                 <Table.Th>Estado</Table.Th>
+                <Table.Th>Progreso</Table.Th>
                 <Table.Th>Duración</Table.Th>
                 <Table.Th>Fitness</Table.Th>
                 <Table.Th>Acciones</Table.Th>
@@ -112,6 +139,11 @@ const History = () => {
               {filtered.map((execution) => {
                 const status = getStatusMeta(execution.status);
                 const fitness = execution.best_fitness;
+                const isActive = ACTIVE_STATUSES.has(execution.status);
+                const progress = execution.progress ?? 0;
+                const genLabel = execution.current_generation != null && execution.total_generations != null
+                  ? ` · gen ${execution.current_generation}/${execution.total_generations}`
+                  : '';
                 return (
                   <Table.Tr key={execution.execution_id}>
                     <Table.Td>
@@ -139,6 +171,28 @@ const History = () => {
                         {status.label}
                       </Badge>
                     </Table.Td>
+                    <Table.Td w={180}>
+                      {isActive ? (
+                        <Stack gap={2}>
+                          <Progress
+                            value={progress}
+                            size="sm"
+                            radius="sm"
+                            animated={execution.status === 'running'}
+                            color={execution.status === 'pending' ? 'blue' : 'yellow'}
+                          />
+                          <Text size="xs" c="dimmed" ff="monospace">
+                            {execution.status === 'pending'
+                              ? 'en cola…'
+                              : `${progress}%${genLabel}`}
+                          </Text>
+                        </Stack>
+                      ) : execution.status === 'completed' ? (
+                        <Text size="xs" c="dimmed" ff="monospace">100%</Text>
+                      ) : (
+                        <Text size="xs" c="dimmed">—</Text>
+                      )}
+                    </Table.Td>
                     <Table.Td>
                       <Text size="sm" ff="monospace" c="dimmed">
                         {execution.duration_seconds != null ? `${execution.duration_seconds.toFixed(0)}s` : 'N/A'}
@@ -160,6 +214,26 @@ const History = () => {
                     </Table.Td>
                     <Table.Td>
                       <Group gap="xs" wrap="nowrap">
+                        <Button
+                          size="compact-sm"
+                          variant="subtle"
+                          leftSection={<ListTree size={14} />}
+                          onClick={() => setLogsExecutionId(execution.execution_id)}
+                        >
+                          Logs
+                        </Button>
+                        {isActive && (
+                          <Button
+                            size="compact-sm"
+                            variant="light"
+                            color="red"
+                            leftSection={<Square size={14} />}
+                            loading={cancellingId === execution.execution_id}
+                            onClick={() => handleCancel(execution.execution_id)}
+                          >
+                            Detener
+                          </Button>
+                        )}
                         <Button
                           size="compact-sm"
                           variant="filled"
@@ -195,6 +269,12 @@ const History = () => {
           )}
         </Stack>
       </Card>
+
+      <ExecutionLogsModal
+        executionId={logsExecutionId}
+        opened={logsExecutionId !== null}
+        onClose={() => setLogsExecutionId(null)}
+      />
     </Stack>
   );
 };

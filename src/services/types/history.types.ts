@@ -5,6 +5,9 @@ export interface ExecutionSummary {
   timestamp: string;
   mode: string;
   status: string;
+  progress?: number;
+  current_generation?: number;
+  total_generations?: number;
   duration_seconds?: number;
   best_fitness?: number;
   parameters?: Record<string, unknown>;

@@ -1,6 +1,6 @@
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
 import { apiFetch } from './http';
-import type { ImprovementProbability, OptimizationResults, ParetoResponse } from '../types/optimization.types';
+import type { ImprovementProbability, OptimizationResults, ParetoHistoryResponse, ParetoResponse } from '../types/optimization.types';
 
 export class ResultsApi {
   private baseUrl: string;
@@ -41,6 +41,19 @@ export class ResultsApi {
 
     if (!response.ok) {
       throw new Error('Error fetching pareto solutions');
+    }
+
+    return response.json();
+  }
+
+  /** Evolución del frente de Pareto por generación (snapshots del motor). */
+  async getParetoHistory(executionId: string): Promise<ParetoHistoryResponse> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.RESULTS_PARETO_HISTORY(executionId)}`
+    );
+
+    if (!response.ok) {
+      throw new Error('Error fetching pareto history');
     }
 
     return response.json();
