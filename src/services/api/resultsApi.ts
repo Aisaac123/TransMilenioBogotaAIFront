@@ -1,6 +1,6 @@
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
 import { apiFetch } from './http';
-import type { OptimizationResults, ParetoResponse } from '../types/optimization.types';
+import type { ImprovementProbability, OptimizationResults, ParetoResponse } from '../types/optimization.types';
 
 export class ResultsApi {
   private baseUrl: string;
@@ -41,6 +41,23 @@ export class ResultsApi {
 
     if (!response.ok) {
       throw new Error('Error fetching pareto solutions');
+    }
+
+    return response.json();
+  }
+
+  /** Probabilidad estimada de mejora en la próxima ejecución (Julstrom 2004). */
+  async getImprovementProbability(
+    mode: string,
+    algorithmMode?: string | null,
+    m = 5
+  ): Promise<ImprovementProbability> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.RESULTS_IMPROVEMENT_PROBABILITY(mode, algorithmMode ?? undefined, m)}`
+    );
+
+    if (!response.ok) {
+      throw new Error('Error fetching improvement probability');
     }
 
     return response.json();

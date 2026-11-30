@@ -10,6 +10,7 @@ import RouteDetailsTable from './RouteDetailsTable';
 import FitnessEvolutionChart from '../../components/charts/FitnessEvolutionChart';
 import FitnessWeightsChart from '../../components/charts/FitnessWeightsChart';
 import ParetoInsight from './ParetoInsight';
+import ImprovementProbabilityCard from './ImprovementProbabilityCard';
 import PageHeader from '../../components/ui/PageHeader';
 import EmptyState from '../../components/ui/EmptyState';
 import SectionHeader from '../../components/ui/SectionHeader';
@@ -111,6 +112,11 @@ const Results = () => {
       />
 
       <MapaRutas executionId={data.execution.execution_id} />
+
+      <ImprovementProbabilityCard
+        mode={data.execution.mode}
+        algorithmMode={data.execution.algorithm_mode}
+      />
 
       {isMultiObjective && (
         <ParetoInsight

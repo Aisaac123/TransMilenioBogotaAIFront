@@ -185,6 +185,26 @@ export interface ParetoResponse {
   solutions: ParetoSolution[];
 }
 
+/**
+ * Estimación (Julstrom GECCO 2004) de la probabilidad de que la próxima
+ * ejecución supere el mejor resultado hasta ahora, sobre las corridas
+ * completadas del usuario con el mismo modo y algoritmo.
+ */
+export interface ImprovementProbability {
+  mode: string;
+  algorithm_mode?: string | null;
+  sample_size: number;
+  quality_metric?: 'hypervolume' | 'best_fitness' | null;
+  best?: number | null;
+  mean?: number | null;
+  std?: number | null;
+  p_next_run_parametric?: number | null;
+  p_next_run_nonparametric?: number | null;
+  p_at_least_one_in_m?: number | null;
+  m?: number;
+  reliable: boolean;
+}
+
 export interface AhpResponse {
   weights: Record<string, number>;
   cr: number;

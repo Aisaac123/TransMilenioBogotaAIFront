@@ -29,6 +29,8 @@ export const API_ENDPOINTS = {
   
   // Results
   RESULTS: (id: string) => `/results/${id}`,
+  RESULTS_IMPROVEMENT_PROBABILITY: (mode: string, algorithmMode?: string, m = 5) =>
+    `/results/improvement-probability?mode=${encodeURIComponent(mode)}&algorithm_mode=${algorithmMode ?? ''}&m=${m}`,
   RESULTS_PARETO: (id: string) => `/results/${id}/pareto`,
   RESULTS_VISUALIZATION: (id: string, type: string) => `/results/${id}/visualization/${type}`,
   
