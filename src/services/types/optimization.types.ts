@@ -235,7 +235,6 @@ export interface KPIs {
   time_per_generation?: number;
   effective_mutation_rate?: number;
   effective_crossover_rate?: number;
-  last_checkpoint?: string;
   completed_time_slots?: number;
   avg_fitness_per_slot?: number;
   
@@ -249,6 +248,8 @@ export interface KPIs {
   generations_to_threshold?: number;
   hypervolume?: number;
   spacing_metric?: number;
+  /** Solo NSGA: brecha del frente (NN máx/media). Alto = probablemente hay mejores soluciones. */
+  improvement_potential?: number | null;
 }
 
 export interface ExecutionInfo {
@@ -284,7 +285,6 @@ export interface ExecutionInfo {
   time_per_generation?: number;
   effective_mutation_rate?: number;
   effective_crossover_rate?: number;
-  last_checkpoint?: string;
   completed_time_slots?: number;
   avg_fitness_per_slot?: number;
   hamming_distance_avg?: number;
@@ -294,6 +294,7 @@ export interface ExecutionInfo {
   generations_to_threshold?: number;
   hypervolume?: number;
   spacing_metric?: number;
+  improvement_potential?: number | null;
   population_size?: number;
 }
 
@@ -337,7 +338,6 @@ export interface TechnicalConfig {
   visualization_graph: string;
   enable_visualization: boolean;
   num_workers: number;
-  output_dir: string;
 }
 
 export interface OptimizationResults {
@@ -407,7 +407,10 @@ export interface OptimizationStatus {
 }
 
 export interface RetrainRequest {
-  checkpoint_path: string;
+  /** Ejecución origen: el backend resuelve el checkpoint en el servidor. */
+  source_execution_id?: string;
+  /** Compatibilidad legada; preferir source_execution_id. */
+  checkpoint_path?: string;
   additional_generations: number;
   config?: OptimizationParams;
 }

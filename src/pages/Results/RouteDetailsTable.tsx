@@ -2,18 +2,16 @@ import { Badge, Card, Stack, Table, Text } from '@mantine/core';
 import { Route as RouteIcon } from 'lucide-react';
 import SectionHeader from '../../components/ui/SectionHeader';
 import EmptyState from '../../components/ui/EmptyState';
+import { slotLabel } from '../../utils/format';
 
 interface RouteDetailsTableProps {
   resultsBySlot: Record<string, unknown>;
 }
 
 const adjustRouteName = (routeName: string): string => {
-  const match = routeName.match(/Ruta (\d+)-(\d+)/);
-  if (match) {
-    const slotNum = match[1];
-    const routeNum = parseInt(match[2], 10);
-    return `Ruta ${slotNum}-${routeNum + 1}`;
-  }
+  // "Ruta 0-3" → "Ruta 4": la franja ya se muestra en su propia columna.
+  const match = routeName.match(/Ruta \d+-(\d+)/);
+  if (match) return `Ruta ${parseInt(match[1], 10) + 1}`;
   return routeName;
 };
 
@@ -104,8 +102,8 @@ const RouteDetailsTable = ({ resultsBySlot }: RouteDetailsTableProps) => {
               {allRoutes.map((route, index) => (
                 <Table.Tr key={`${route.slot}-${route.routeIndex}-${index}`}>
                   <Table.Td>
-                    <Badge variant="light" color="gray" size="sm" radius="sm" style={{ fontFamily: 'ui-monospace, monospace' }}>
-                      {route.slot}
+                    <Badge variant="light" color="gray" size="sm" radius="sm">
+                      {slotLabel(route.slot)}
                     </Badge>
                   </Table.Td>
                   <Table.Td>

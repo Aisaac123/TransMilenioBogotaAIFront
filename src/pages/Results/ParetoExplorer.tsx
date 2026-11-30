@@ -36,6 +36,7 @@ import { usePareto } from '../../hooks/usePareto';
 import { useChartTheme } from '../../hooks/useChartTheme';
 import { useMantineTheme } from '@mantine/core';
 import { objectiveLabel } from '../../components/charts/objectiveLabels';
+import { slotLabel } from '../../utils/format';
 import type { ParetoSolution } from '../../services/types/optimization.types';
 import PageHeader from '../../components/ui/PageHeader';
 import EmptyState from '../../components/ui/EmptyState';
@@ -282,7 +283,7 @@ const ParetoExplorer = () => {
                       <Text size="xs" c="dimmed">—</Text>
                     )}
                   </Table.Td>
-                  <Table.Td>{s.slot ?? '—'}</Table.Td>
+                  <Table.Td>{s.slot != null ? slotLabel(s.slot) : '—'}</Table.Td>
                   <Table.Td>{s.stops?.length ?? 0}</Table.Td>
                   <Table.Td>{s.fitness?.toFixed(3) ?? '—'}</Table.Td>
                   <Table.Td>{s.total_distance?.toFixed(1) ?? '—'}</Table.Td>
@@ -420,7 +421,7 @@ const ParetoExplorer = () => {
                   <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }}>
                     Slot
                   </Text>
-                  <Text size="sm" fw={600} ff="monospace">{selected.slot ?? '—'}</Text>
+                  <Text size="sm" fw={600} ff="monospace">{selected.slot != null ? slotLabel(selected.slot) : '—'}</Text>
                 </div>
                 <div className="spec-tile">
                   <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }}>

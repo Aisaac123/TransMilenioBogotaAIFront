@@ -31,7 +31,6 @@ const RetrainEngine = () => {
       searchParams.get('exec') ??
       ''
   );
-  const [checkpointPath, setCheckpointPath] = useState<string | null>(null);
   const [additionalGenerations, setAdditionalGenerations] = useState(10);
   const [params, setParams] = useState(defaultOptimizationParams);
   const [error, setError] = useState<string | null>(null);
@@ -213,9 +212,6 @@ const RetrainEngine = () => {
         }));
       }
 
-      if (results.kpis && results.kpis.last_checkpoint) {
-        setCheckpointPath(results.kpis.last_checkpoint);
-      }
     } catch {
       setError('Error al cargar los parámetros de la ejecución seleccionada.');
     }
@@ -229,13 +225,9 @@ const RetrainEngine = () => {
 
   const handleStartRetrain = () => {
     if (selectedExecution) {
-      if (!checkpointPath) {
-        setError('No se puede reentrenar: no hay checkpoint disponible para esta ejecución.');
-        return;
-      }
       setError(null);
       startRetrain({
-        checkpoint_path: checkpointPath,
+        source_execution_id: selectedExecution.execution_id,
         additional_generations: additionalGenerations,
         config: params
       });
@@ -300,7 +292,7 @@ const RetrainEngine = () => {
                     </div>
                     <div className="spec-tile">
                       <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }} mb={2}>Checkpoint</Text>
-                      <Text size="sm" ff="monospace" lineClamp={1} c="dimmed">{checkpointPath ?? 'Checkpoint del modelo'}</Text>
+                      <Text size="sm" c="dimmed">Se usa el modelo guardado de esta ejecución</Text>
                     </div>
                   </SimpleGrid>
                 </Card>

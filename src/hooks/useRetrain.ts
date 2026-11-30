@@ -13,7 +13,8 @@ interface WebSocketLog {
 }
 
 interface RetrainParams {
-  checkpoint_path: string;
+  source_execution_id?: string;
+  checkpoint_path?: string;
   additional_generations: number;
   config?: OptimizationParams;
 }
@@ -147,7 +148,7 @@ export const useRetrain = () => {
       setLogs([]);
 
       addLog('Iniciando reentrenamiento...');
-      addLog(`Checkpoint: ${params.checkpoint_path}`);
+      addLog(`Ejecución base: ${params.source_execution_id ?? params.checkpoint_path ?? 'N/A'}`);
       addLog(`Generaciones adicionales: ${params.additional_generations}`);
       
       // El contrato v1 de retrain espera el bloque MO anidado en

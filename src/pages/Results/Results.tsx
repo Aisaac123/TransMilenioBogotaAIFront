@@ -87,7 +87,9 @@ const Results = () => {
 
   const isMultiObjective = data.execution.algorithm_mode === 'nsga2' || data.execution.algorithm_mode === 'nsga3';
 
-  const hasWeights = !!data.fitness_weights && Object.keys(data.fitness_weights).length > 0;
+  // En NSGA los pesos no intervienen en la selección (dominancia de Pareto):
+  // el gráfico de pesos solo aplica a ejecuciones ponderadas.
+  const hasWeights = !isMultiObjective && !!data.fitness_weights && Object.keys(data.fitness_weights).length > 0;
   const showCharts = populationHistory != null || hasWeights;
 
   return (
@@ -98,11 +100,11 @@ const Results = () => {
         actions={
           isMultiObjective ? (
             <Button
-              variant="light"
+              variant="filled"
               leftSection={<GitFork size={16} />}
               onClick={() => navigate(`/pareto/${data.execution.execution_id}`)}
             >
-              Explorar Pareto
+              Explorar frente de Pareto
             </Button>
           ) : undefined
         }
@@ -111,7 +113,10 @@ const Results = () => {
       <MapaRutas executionId={data.execution.execution_id} />
 
       {isMultiObjective && (
-        <ParetoInsight executionId={data.execution.execution_id} />
+        <ParetoInsight
+          executionId={data.execution.execution_id}
+          improvementPotential={data.kpis?.improvement_potential}
+        />
       )}
 
       {showCharts && (

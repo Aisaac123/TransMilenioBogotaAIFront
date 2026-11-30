@@ -8,7 +8,7 @@ interface InformacionEjecucionProps {
   kpis: KPIs;
 }
 
-const formatNumber = (value?: number, decimals: number = 2) => {
+const formatNumber = (value?: number | null, decimals: number = 2) => {
   if (value === undefined || value === null) return 'N/A';
   return value.toLocaleString('es-CO', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 };
@@ -35,6 +35,19 @@ const ALGORITHM_LABELS: Record<string, string> = {
   nsga3: 'NSGA-III',
 };
 
+const MODE_LABELS: Record<string, string> = {
+  individual: 'Rutas individuales',
+  map: 'Mapa de rutas',
+};
+
+/** Interpretación de la brecha del frente (mejor cuanto más bajo, ~1 = uniforme). */
+const improvementMeta = (v?: number | null) => {
+  if (v == null) return null;
+  if (v < 1.4) return { label: 'Frente compacto', color: 'green' };
+  if (v < 2.0) return { label: 'Brechas moderadas', color: 'yellow' };
+  return { label: 'Amplio espacio por explorar', color: 'red' };
+};
+
 interface SpecItem {
   label: string;
   value: string | number;
@@ -58,13 +71,15 @@ const SpecTile = ({ label, value, mono, node }: SpecItem) => (
 const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) => {
   const statusMeta = STATUS_META[execution.status] ?? { label: execution.status, color: 'gray', icon: <Info size={13} /> };
   const progress = execution.progress ?? 0;
+  const isNsga = execution.algorithm_mode === 'nsga2' || execution.algorithm_mode === 'nsga3';
+  const improvement = improvementMeta(kpis.improvement_potential);
 
   const specGroups: { title: string; items: SpecItem[] }[] = [
     {
       title: 'Ejecución',
       items: [
         { label: 'ID de Ejecución', value: execution.execution_id, mono: true },
-        { label: 'Modo', value: execution.mode },
+        { label: 'Modo', value: MODE_LABELS[execution.mode] ?? execution.mode },
         {
           label: 'Algoritmo',
           value: execution.algorithm_mode ?? 'weighted',
@@ -139,9 +154,32 @@ const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) =>
         { label: 'Presión de Selección', value: formatNumber(kpis.selection_pressure, 4) },
         { label: 'Tasa de Convergencia', value: formatNumber(kpis.convergence_rate, 4) },
         { label: 'Generaciones para Threshold', value: kpis.generations_to_threshold != null ? kpis.generations_to_threshold : 'N/A' },
-        { label: 'Hipervolumen', value: formatNumber(kpis.hypervolume, 6), mono: true },
-        { label: 'Spacing Metric', value: formatNumber(kpis.spacing_metric, 4) },
-        { label: 'Último Checkpoint', value: kpis.last_checkpoint || 'N/A', mono: true },
+        // Métricas del frente de Pareto: solo tienen sentido en NSGA-II/III.
+        ...(isNsga
+          ? [
+              {
+                label: 'Cobertura del frente (HV)',
+                value: formatNumber(kpis.hypervolume, 4),
+                mono: true,
+              },
+              { label: 'Spacing del frente', value: formatNumber(kpis.spacing_metric, 4) },
+              {
+                label: 'Potencial de mejora',
+                value: formatNumber(kpis.improvement_potential, 2),
+                mono: true,
+                node: improvement ? (
+                  <Group gap="xs" wrap="nowrap">
+                    <Text size="sm" fw={600} ff="monospace">
+                      {formatNumber(kpis.improvement_potential, 2)}
+                    </Text>
+                    <Badge size="sm" variant="light" color={improvement.color} radius="sm">
+                      {improvement.label}
+                    </Badge>
+                  </Group>
+                ) : undefined,
+              },
+            ]
+          : []),
       ],
     },
   ];
