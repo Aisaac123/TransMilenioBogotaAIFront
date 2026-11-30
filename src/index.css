@@ -1482,6 +1482,14 @@ body::after {
   height: 20px;
   border-radius: 50%;
   background-color: var(--brand);
-  color: #052e22;
+  color: #fff;
   box-shadow: 0 2px 8px color-mix(in srgb, var(--brand) 45%, transparent);
+}
+
+.compact-ms-option:hover {
+  background-color: var(--mantine-color-default-hover);
+}
+
+.compact-ms-option[data-selected] {
+  background-color: color-mix(in srgb, var(--brand) 8%, transparent);
 }

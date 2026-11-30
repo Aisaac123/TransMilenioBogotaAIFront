@@ -1,6 +1,5 @@
 import {
   Alert,
-  MultiSelect,
   NumberInput,
   Select,
   SimpleGrid,
@@ -16,6 +15,7 @@ import type {
 } from '../../services/types/optimization.types';
 import { FieldLabel, SectionCard } from '../../components/ui/ParamField';
 import OptionCards from '../../components/ui/OptionCards';
+import CompactMultiSelect from '../../components/ui/CompactMultiSelect';
 import { OBJECTIVE_OPTIONS } from '../../config/objectives';
 
 interface AlgorithmConfigProps {
@@ -50,10 +50,15 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
     patch(next);
   };
 
+  const description =
+    params.mode === 'map'
+      ? 'Cómo decide el sistema el mejor conjunto de rutas que funcionan bien juntas'
+      : 'Cómo decide el sistema la mejor ruta de cada franja';
+
   return (
     <SectionCard
       title="Algoritmo de Optimización"
-      description="Cómo decide el sistema cuál es la mejor ruta"
+      description={description}
       icon={<Brain size={18} />}
     >
       <Stack gap="lg">
@@ -85,15 +90,13 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
 
         <SimpleGrid cols={{ base: 1, md: isNsga ? 2 : 1 }} spacing="lg">
           {isNsga && (
-            <MultiSelect
+            <CompactMultiSelect
               label={<FieldLabel label="Criterios a equilibrar" tooltip="Qué aspectos debe considerar el algoritmo al comparar rutas (ej: cobertura, equidad, costo). Vacío = los 7 criterios principales. Solo aplica a NSGA." />}
               placeholder="Los 7 criterios principales"
               data={OBJECTIVE_OPTIONS}
               value={objectives ?? []}
               onChange={(v) => patch({ objectives: v.length ? v : null })}
               disabled={disabled}
-              searchable
-              clearable
             />
           )}
           {isNsga ? (

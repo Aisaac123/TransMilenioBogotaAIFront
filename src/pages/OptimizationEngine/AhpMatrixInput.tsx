@@ -149,7 +149,13 @@ const AhpMatrixInput = ({ objectives, labels = {}, disabled, onWeightsApplied }:
             const counterparts = objectives.slice(i + 1);
             if (counterparts.length === 0) return null;
             return (
-              <Paper key={rowName} withBorder radius="md" p="sm">
+              <Paper
+                key={rowName}
+                withBorder
+                radius="md"
+                p="sm"
+                style={{ borderLeft: '3px solid var(--brand)' }}
+              >
                 <Text size="xs" fw={700} mb="xs" style={{ letterSpacing: '0.04em' }}>
                   {labelOf(rowName)} es más importante que…
                 </Text>
@@ -186,13 +192,22 @@ const AhpMatrixInput = ({ objectives, labels = {}, disabled, onWeightsApplied }:
           })}
         </Stack>
       ) : (
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ borderCollapse: 'separate', borderSpacing: 4 }}>
+      <div style={{ overflowX: 'auto', display: 'flex', justifyContent: 'center' }}>
+        <table style={{ borderCollapse: 'separate', borderSpacing: 4, margin: '0 auto' }}>
           <thead>
             <tr>
-              <th />
+              <th
+                title="Cada celda editable pregunta: ¿cuántas veces es más importante el criterio de la fila que el de la columna?"
+                style={{ fontSize: 10, color: 'var(--mantine-color-dimmed)', fontWeight: 600, padding: '4px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}
+              >
+                ↓ fila<br />→ col
+              </th>
               {objectives.map((name) => (
-                <th key={name} style={{ fontSize: 11, color: 'var(--mantine-color-dimmed)', fontWeight: 600, padding: '4px 6px', maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <th
+                  key={name}
+                  title={`${labelOf(name)}: criterio de comparación`}
+                  style={{ fontSize: 11, color: 'var(--mantine-color-dimmed)', fontWeight: 600, padding: '4px 6px', maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: 'center' }}
+                >
                   {labelOf(name)}
                 </th>
               ))}
@@ -201,7 +216,10 @@ const AhpMatrixInput = ({ objectives, labels = {}, disabled, onWeightsApplied }:
           <tbody>
             {objectives.map((rowName, i) => (
               <tr key={rowName}>
-                <td style={{ fontSize: 11, fontWeight: 600, color: 'var(--mantine-color-dimmed)', padding: '4px 8px', whiteSpace: 'nowrap' }}>
+                <td
+                  title={`${labelOf(rowName)}: criterio de la fila (el "más importante" de la comparación)`}
+                  style={{ fontSize: 11, fontWeight: 600, color: 'var(--mantine-color-dimmed)', padding: '4px 8px', whiteSpace: 'nowrap' }}
+                >
                   {labelOf(rowName)}
                 </td>
                 {objectives.map((colName, j) => {

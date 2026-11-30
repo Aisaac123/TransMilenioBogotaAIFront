@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Alert, MultiSelect, SimpleGrid, Stack, Tabs, Text } from '@mantine/core';
+import { Alert, SimpleGrid, Stack, Tabs, Text } from '@mantine/core';
 import { Info, Scale, SlidersHorizontal } from 'lucide-react';
 import type { AlgorithmMode, FitnessWeights } from '../../services/types/optimization.types';
 import { SectionCard, SliderField } from '../../components/ui/ParamField';
+import CompactMultiSelect from '../../components/ui/CompactMultiSelect';
 import AhpMatrixInput from './AhpMatrixInput';
 import { OBJECTIVE_OPTIONS, CORE_OBJECTIVE_NAMES } from '../../config/objectives';
 
@@ -124,17 +125,21 @@ const WeightsSection = ({ weights, onChange, disabled, algorithmMode = 'weighted
 
         <Tabs.Panel value="ahp" pt="md">
           <Stack gap="md">
-            <MultiSelect
-              label="Criterios a ponderar"
-              description="Elige con qué criterios armar la matriz de comparación. Con más de 9 la comparación se vuelve menos confiable (se avisa, no se bloquea)."
-              placeholder="Selecciona criterios…"
+            <CompactMultiSelect
+              label={
+                <Text size="xs" fw={600} tt="uppercase" style={{ letterSpacing: '0.05em' }}>
+                  Criterios a ponderar
+                </Text>
+              }
+              placeholder="Los 7 criterios principales"
               data={OBJECTIVE_OPTIONS}
               value={ahpObjectives}
               onChange={setAhpObjectives}
               disabled={disabled}
-              searchable
-              clearable
             />
+            <Text size="xs" c="dimmed">
+              Con más de 9 criterios la comparación se vuelve menos confiable (se avisa, no se bloquea).
+            </Text>
             <AhpMatrixInput
               objectives={ahpObjectives}
               disabled={disabled}
