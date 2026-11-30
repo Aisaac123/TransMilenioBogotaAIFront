@@ -36,6 +36,7 @@ import { usePareto } from '../../hooks/usePareto';
 import { useChartTheme } from '../../hooks/useChartTheme';
 import { useMantineTheme } from '@mantine/core';
 import { objectiveLabel } from '../../components/charts/objectiveLabels';
+import { computePeaks, isPeakCell, PEAK_COLOR, solutionLabel } from '../../utils/pareto';
 import { slotLabel } from '../../utils/format';
 import type { ParetoSolution } from '../../services/types/optimization.types';
 import PageHeader from '../../components/ui/PageHeader';
@@ -58,6 +59,11 @@ const ParetoExplorer = () => {
     return [...names];
   }, [data]);
 
+  const peaks = useMemo(
+    () => (data?.solutions ? computePeaks(data.solutions, objectiveNames) : []),
+    [data, objectiveNames],
+  );
+
   const [axisX, setAxisX] = useState<string>('');
   const [axisY, setAxisY] = useState<string>('');
   const xKey = axisX || objectiveNames[0] || '';
@@ -72,9 +78,13 @@ const ParetoExplorer = () => {
       topsis: s.topsis_score ?? 0,
       idx: i,
       isPareto: s.is_pareto,
+      // Estrella solo si el pico está en alguno de los dos ejes visibles.
+      isPeak: peaks.some(
+        (p) => p.solutionIndex === i && (p.objective === xKey || p.objective === yKey),
+      ),
       stops: s.stops?.length ?? 0,
     }));
-  }, [data, xKey, yKey]);
+  }, [data, xKey, yKey, peaks]);
 
   const axisOptions = objectiveNames.map((n) => ({ value: n, label: objectiveLabel(n) }));
 
@@ -129,6 +139,30 @@ const ParetoExplorer = () => {
           </Badge>
         )}
       </Group>
+
+      {peaks.length > 0 && (
+        <Group gap="xs" wrap="wrap">
+          <Text size="xs" fw={700} c="dimmed" tt="uppercase" style={{ letterSpacing: '0.08em' }}>
+            Picos del frente:
+          </Text>
+          {peaks.map((p) => {
+            const sol = data.solutions[p.solutionIndex];
+            return (
+              <Badge
+                key={p.objective}
+                size="sm"
+                variant="light"
+                color="yellow"
+                radius="sm"
+                style={{ cursor: sol ? 'pointer' : 'default' }}
+                onClick={() => sol && setSelectedIdx(p.solutionIndex)}
+              >
+                {objectiveLabel(p.objective)} {p.value.toFixed(2)} · {sol ? solutionLabel(sol, p.solutionIndex) : ''}
+              </Badge>
+            );
+          })}
+        </Group>
+      )}
 
       {/* Scatter: 2 objetivos seleccionables, color por score TOPSIS */}
       <Card withBorder padding="lg" radius="lg">
@@ -203,6 +237,7 @@ const ParetoExplorer = () => {
                           }}
                         />
                         {d.isPareto ? 'Frente de Pareto' : 'Dominada'} · rank #{d.rank}
+                        {d.isPeak && <span style={{ color: PEAK_COLOR }}> · ★ pico</span>}
                       </div>
                       <div style={{ color: 'var(--mantine-color-dimmed)', display: 'grid', gap: 3 }}>
                         <span>{objectiveLabel(xKey)}: <b style={{ color: 'var(--mantine-color-text)' }}>{d.x.toFixed(3)}</b></span>
@@ -221,7 +256,7 @@ const ParetoExplorer = () => {
               />
               <Scatter
                 name="Frente de Pareto"
-                data={scatterData.filter((d) => d.isPareto)}
+                data={scatterData.filter((d) => d.isPareto && !d.isPeak)}
                 fill={chart.brand}
                 fillOpacity={0.9}
                 stroke={chart.isDark ? '#0b0907' : '#ffffff'}
@@ -230,9 +265,19 @@ const ParetoExplorer = () => {
               />
               <Scatter
                 name="Dominadas"
-                data={scatterData.filter((d) => !d.isPareto)}
+                data={scatterData.filter((d) => !d.isPareto && !d.isPeak)}
                 fill={chart.dimmed}
                 fillOpacity={0.55}
+                stroke={chart.isDark ? '#0b0907' : '#ffffff'}
+                strokeWidth={1}
+                onClick={handlePointClick}
+              />
+              <Scatter
+                name="Picos del frente"
+                data={scatterData.filter((d) => d.isPeak)}
+                fill={PEAK_COLOR}
+                fillOpacity={1}
+                shape="star"
                 stroke={chart.isDark ? '#0b0907' : '#ffffff'}
                 strokeWidth={1}
                 onClick={handlePointClick}
@@ -300,13 +345,19 @@ const ParetoExplorer = () => {
                       </Group>
                     ) : '—'}
                   </Table.Td>
-                  {objectiveNames.map((n) => (
-                    <Table.Td key={n}>
-                      {s.objective_vector?.[n] != null
-                        ? s.objective_vector[n].toFixed(2)
-                        : '—'}
-                    </Table.Td>
-                  ))}
+                  {objectiveNames.map((n) => {
+                    const v = s.objective_vector?.[n];
+                    const isPeak = isPeakCell(peaks, n, rowIdx, v);
+                    return (
+                      <Table.Td
+                        key={n}
+                        style={isPeak ? { color: PEAK_COLOR, fontWeight: 800 } : undefined}
+                      >
+                        {v != null ? v.toFixed(2) : '—'}
+                        {isPeak && ' ★'}
+                      </Table.Td>
+                    );
+                  })}
                 </Table.Tr>
               ))}
             </Table.Tbody>
@@ -391,10 +442,13 @@ const ParetoExplorer = () => {
                   {objectiveNames.map((n) => {
                     const v = selected.objective_vector?.[n];
                     const pct = v != null ? Math.min(100, Math.max(0, v * 100)) : 0;
+                    const isPeak = selectedIdx != null && isPeakCell(peaks, n, selectedIdx, v);
                     return (
                       <div key={n}>
                         <Group justify="space-between" mb={3} wrap="nowrap">
-                          <Text size="xs" fw={600}>{objectiveLabel(n)}</Text>
+                          <Text size="xs" fw={600} style={isPeak ? { color: PEAK_COLOR } : undefined}>
+                            {objectiveLabel(n)}{isPeak ? ' ★' : ''}
+                          </Text>
                           <Text size="xs" ff="monospace" fw={600} c="dimmed">
                             {v != null ? v.toFixed(3) : '—'}
                           </Text>
@@ -403,7 +457,7 @@ const ParetoExplorer = () => {
                           <span
                             style={{
                               width: `${pct}%`,
-                              background: v != null && v >= 0.66 ? 'var(--brand)' : 'var(--mantine-color-dimmed)',
+                              background: isPeak ? PEAK_COLOR : v != null && v >= 0.66 ? 'var(--brand)' : 'var(--mantine-color-dimmed)',
                             }}
                           />
                         </div>

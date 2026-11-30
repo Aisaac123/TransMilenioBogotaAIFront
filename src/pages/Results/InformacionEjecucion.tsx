@@ -1,5 +1,6 @@
-import { Badge, Card, Group, Progress, SimpleGrid, Stack, Text } from '@mantine/core';
-import { CheckCircle2, Info, Loader2 } from 'lucide-react';
+import { useState } from 'react';
+import { Badge, Button, Card, Collapse, Group, Progress, SimpleGrid, Stack, Text } from '@mantine/core';
+import { CheckCircle2, ChevronDown, ChevronUp, Info, Loader2 } from 'lucide-react';
 import type { ExecutionInfo, KPIs } from '../../services/types/optimization.types';
 import SectionHeader from '../../components/ui/SectionHeader';
 
@@ -10,7 +11,10 @@ interface InformacionEjecucionProps {
 
 const formatNumber = (value?: number | null, decimals: number = 2) => {
   if (value === undefined || value === null) return 'N/A';
-  return value.toLocaleString('es-CO', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  // Decimales acotados en valores grandes (modo mapa): un fitness de
+  // 1.007,47 no necesita 6 decimales; uno de 0.757 sí.
+  const effective = Math.abs(value) >= 100 ? Math.min(decimals, 2) : decimals;
+  return value.toLocaleString('es-CO', { minimumFractionDigits: effective, maximumFractionDigits: effective });
 };
 
 const formatPercentage = (value?: number, decimals: number = 0) => {
@@ -69,6 +73,7 @@ const SpecTile = ({ label, value, mono, node }: SpecItem) => (
 );
 
 const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) => {
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const statusMeta = STATUS_META[execution.status] ?? { label: execution.status, color: 'gray', icon: <Info size={13} /> };
   const progress = execution.progress ?? 0;
   const isNsga = execution.algorithm_mode === 'nsga2' || execution.algorithm_mode === 'nsga3';
@@ -188,25 +193,52 @@ const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) =>
     <Card withBorder padding="lg" radius="lg" className="section-card">
       <Stack gap="xl">
         <SectionHeader title="Información de Ejecución" icon={<Info size={18} />} />
-        {specGroups.map((group) => (
-          <div key={group.title}>
-            <Text
-              size="xs"
-              fw={700}
-              c="dimmed"
-              tt="uppercase"
-              mb="sm"
-              style={{ letterSpacing: '0.08em' }}
-            >
-              {group.title}
-            </Text>
+        {specGroups.map((group) => {
+          const grid = (
             <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="sm">
               {group.items.map((item) => (
                 <SpecTile key={item.label} {...item} />
               ))}
             </SimpleGrid>
-          </div>
-        ))}
+          );
+          // Las métricas internas del algoritmo (hamming, entropía, presión
+          // de selección…) son diagnóstico técnico: colapsadas por defecto.
+          if (group.title === 'Algoritmo') {
+            return (
+              <div key={group.title}>
+                <Button
+                  variant="subtle"
+                  size="compact-sm"
+                  onClick={() => setShowAdvanced((v) => !v)}
+                  leftSection={showAdvanced ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                  rightSection={
+                    <Badge size="sm" variant="light" color="gray" radius="sm">
+                      {group.items.length}
+                    </Badge>
+                  }
+                >
+                  {group.title} — métricas internas
+                </Button>
+                <Collapse expanded={showAdvanced}>{grid}</Collapse>
+              </div>
+            );
+          }
+          return (
+            <div key={group.title}>
+              <Text
+                size="xs"
+                fw={700}
+                c="dimmed"
+                tt="uppercase"
+                mb="sm"
+                style={{ letterSpacing: '0.08em' }}
+              >
+                {group.title}
+              </Text>
+              {grid}
+            </div>
+          );
+        })}
       </Stack>
     </Card>
   );

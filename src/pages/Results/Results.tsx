@@ -113,17 +113,17 @@ const Results = () => {
 
       <MapaRutas executionId={data.execution.execution_id} />
 
-      <ImprovementProbabilityCard
-        mode={data.execution.mode}
-        algorithmMode={data.execution.algorithm_mode}
-      />
-
       {isMultiObjective && (
         <ParetoInsight
           executionId={data.execution.execution_id}
           improvementPotential={data.kpis?.improvement_potential}
         />
       )}
+
+      <ImprovementProbabilityCard
+        mode={data.execution.mode}
+        algorithmMode={data.execution.algorithm_mode}
+      />
 
       {showCharts && (
         <SimpleGrid cols={{ base: 1, xl: populationHistory ? 2 : 1 }} spacing="lg">
