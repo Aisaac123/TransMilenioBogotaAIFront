@@ -70,7 +70,7 @@ const BusinessParams = ({ params, onChange, disabled }: BusinessParamsProps) => 
           <Group justify="space-between">
             <SectionHeader
               title="Configuraciones Adicionales"
-              description="Horarios pico, velocidades, límites y cobertura"
+              description="Velocidades por tipo de vía, horas pico y límites del mundo real — ajústalo solo si conoces el terreno"
               icon={<SlidersHorizontal size={18} />}
             />
             {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}

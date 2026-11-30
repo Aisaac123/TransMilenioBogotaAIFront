@@ -2,7 +2,7 @@ import { ActionIcon, Button, Group, NumberInput, Stack, Text } from '@mantine/co
 import { Dna, Plus, Trash2 } from 'lucide-react';
 import type { GAParams as GAParamsData, DistanceBiasRange } from '../../services/types/optimization.types';
 import InfoTooltip from '../../components/ui/InfoTooltip';
-import { BoolField, FieldGrid, NumField, SectionCard, SubsectionLabel } from '../../components/ui/ParamField';
+import { BoolField, FieldGrid, NumField, SectionCard, SelectField, SubsectionLabel } from '../../components/ui/ParamField';
 
 interface GAParamsProps {
   params: GAParamsData;
@@ -11,7 +11,7 @@ interface GAParamsProps {
 }
 
 const GAParamsEditor = ({ params, onChange, disabled }: GAParamsProps) => {
-  const handleChange = (field: keyof GAParamsData, value: number | boolean) => {
+  const handleChange = (field: keyof GAParamsData, value: number | boolean | string) => {
     onChange({ ...params, [field]: value });
   };
 
@@ -60,6 +60,23 @@ const GAParamsEditor = ({ params, onChange, disabled }: GAParamsProps) => {
           <NumField label="Ratio muestra demanda" tooltip="Proporción de datos de demanda a usar para el cálculo (0-1)." value={params.demand_sample_ratio} onChange={(v) => handleChange('demand_sample_ratio', v)} disabled={disabled} step={0.01} decimalScale={2} />
           <NumField label="Umbral filtro demanda" tooltip="Valor mínimo de demanda para incluir una parada en el cálculo." value={params.demand_filter_threshold} onChange={(v) => handleChange('demand_filter_threshold', v)} disabled={disabled} step={0.01} decimalScale={2} />
         </FieldGrid>
+
+        <SubsectionLabel>Población inicial</SubsectionLabel>
+        <FieldGrid>
+          <SelectField
+            label="Estrategia de seeding"
+            tooltip="Cómo se generan los individuos de la población inicial. 'Híbrido' mezcla aleatoria + guiada por demanda + warm start."
+            value={params.seeding_strategy ?? 'random'}
+            onChange={(v) => handleChange('seeding_strategy', v)}
+            options={[
+              { value: 'random', label: 'Aleatoria' },
+              { value: 'demand_guided', label: 'Guiada por demanda' },
+              { value: 'warm_start', label: 'Warm start' },
+              { value: 'hybrid', label: 'Híbrida' },
+            ]}
+            disabled={disabled}
+          />
+        </FieldGrid>
       </Stack>
 
       <div>
@@ -88,7 +105,6 @@ const GAParamsEditor = ({ params, onChange, disabled }: GAParamsProps) => {
 
       <SubsectionLabel>Opciones avanzadas</SubsectionLabel>
       <FieldGrid>
-        <BoolField label="Habilitar Dijkstra" tooltip="Usa el algoritmo de Dijkstra para optimizar las rutas generadas. Mejora la calidad de las rutas pero aumenta el tiempo de cómputo." checked={params.enable_dijkstra_decoding} onChange={(v) => handleChange('enable_dijkstra_decoding', v)} disabled={disabled} />
         <BoolField label="Vectorización NumPy" tooltip="Usa operaciones vectorizadas de NumPy para acelerar cálculos. Significativamente más rápido para grandes conjuntos de datos." checked={params.enable_numpy_vectorization} onChange={(v) => handleChange('enable_numpy_vectorization', v)} disabled={disabled} />
         <BoolField label="Índice espacial" tooltip="Usa índices espaciales para acelerar búsquedas geográficas. Útil para grandes redes de transporte." checked={params.enable_spatial_index} onChange={(v) => handleChange('enable_spatial_index', v)} disabled={disabled} />
         <BoolField label="Timer rendimiento" tooltip="Mide el tiempo de ejecución de cada componente del algoritmo. Útil para identificar cuellos de botella." checked={params.enable_performance_timer} onChange={(v) => handleChange('enable_performance_timer', v)} disabled={disabled} />
@@ -101,7 +117,7 @@ const GAParamsEditor = ({ params, onChange, disabled }: GAParamsProps) => {
 const GAParams = (props: GAParamsProps) => (
   <SectionCard
     title="Parámetros del Algoritmo Genético"
-    description="Población, operadores genéticos y decodificación de rutas"
+    description="Tamaño y evolución de la población. Pruebas rápidas: 10×10 · Producción: 50×50 o más (más lento pero mejor solución)"
     icon={<Dna size={18} />}
   >
     <GAParamsEditor {...props} />

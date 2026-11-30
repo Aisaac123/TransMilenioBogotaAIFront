@@ -1,19 +1,12 @@
-import { useState } from 'react';
 import {
-  Alert,
-  Badge,
-  Button,
-  Group,
   MultiSelect,
   NumberInput,
   Select,
   SimpleGrid,
   Stack,
   Switch,
-  Text,
 } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
-import { Brain, GitBranch, Scale, Sigma, Waypoints } from 'lucide-react';
+import { Brain, GitBranch, Scale, Waypoints } from 'lucide-react';
 import type {
   AlgorithmMode,
   FitnessWeights,
@@ -21,9 +14,9 @@ import type {
   NormalizationMode,
   OptimizationParams,
 } from '../../services/types/optimization.types';
-import { optimizationApi } from '../../services/api/optimizationApi';
 import { SectionCard } from '../../components/ui/ParamField';
 import OptionCards from '../../components/ui/OptionCards';
+import AhpMatrixInput from './AhpMatrixInput';
 
 // Catálogo de objetivos del ParameterRegistry (backend). Los "core" son los
 // que entran al frente por defecto; el resto son implementables adicionales.
@@ -49,12 +42,6 @@ const CORE_OBJECTIVES = new Set([
   'travel_time_real', 'operating_cost', 'route_directness',
 ]);
 
-// Pares con correlación conocida (espejo de CORRELATIONS del registry).
-const CORRELATED_GROUPS: Record<string, string[]> = {
-  eff_econ: ['efficiency', 'economy'],
-  time_direct: ['travel_time_real', 'route_directness'],
-};
-
 interface AlgorithmConfigProps {
   params: OptimizationParams;
   onChange: (params: OptimizationParams) => void;
@@ -68,9 +55,6 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
   const normalization: NormalizationMode = params.normalization_mode ?? 'adaptive';
   const islandParams: IslandParams = params.island_params ?? {};
   const islandsEnabled = isNsga && params.island_params != null;
-
-  const [ahpMatrix, setAhpMatrix] = useState('');
-  const [ahpLoading, setAhpLoading] = useState(false);
 
   const patch = (partial: Partial<OptimizationParams>) =>
     onChange({ ...params, ...partial });
@@ -90,56 +74,21 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
     patch(next);
   };
 
-  const correlationHints = (() => {
-    const selected = objectives ?? [...CORE_OBJECTIVES];
-    const hints: string[] = [];
-    for (const [group, members] of Object.entries(CORRELATED_GROUPS)) {
-      const present = members.filter((m) => selected.includes(m));
-      if (present.length === members.length) {
-        hints.push(`${group}: ${present.join(' + ')} están correlacionados — el frente puede degenerar en esa dirección.`);
-      }
+  // Los pesos AHP llegan por nombre de objetivo; se mapean a los criterios
+  // de fitness que coinciden (efficiency, equity, coverage, ...).
+  const applyAhpWeights = (weights: Partial<Record<string, number>>) => {
+    const merged: FitnessWeights = { ...params.fitness_weights };
+    const mutable = merged as unknown as Record<string, number>;
+    for (const [name, w] of Object.entries(weights)) {
+      if (typeof w === 'number' && name in merged) mutable[name] = w;
     }
-    return hints;
-  })();
-
-  const applyAhpPreset = async () => {
-    // Matriz pareada simple sobre los objetivos seleccionados: escala
-    // Saaty 1-9 capturada como texto "i,j,valor" por línea? -> UX simple:
-    // textarea con filas CSV de la matriz triangular superior.
-    try {
-      const rows = ahpMatrix.trim().split('\n').map((l) =>
-        l.split(',').map((v) => parseFloat(v.trim()))
-      );
-      if (!rows.length || rows.some((r) => r.some((v) => !Number.isFinite(v)))) {
-        notifications.show({ color: 'red', message: 'Matriz AHP inválida: usa filas CSV numéricas.' });
-        return;
-      }
-      setAhpLoading(true);
-      const selected = objectives ?? [...CORE_OBJECTIVES];
-      const res = await optimizationApi.ahpWeights(rows, selected);
-      if (!res.consistent) {
-        notifications.show({ color: 'yellow', title: 'AHP inconsistente', message: res.warnings[0] ?? `CR=${res.cr}` });
-      } else {
-        notifications.show({ color: 'green', title: 'Pesos AHP aplicados', message: `CR=${res.cr}` });
-      }
-      // Mapear pesos AHP a fitness_weights (los criterios coinciden por nombre).
-      const weights: FitnessWeights = { ...params.fitness_weights };
-      const mutable = weights as unknown as Record<string, number>;
-      for (const [name, w] of Object.entries(res.weights)) {
-        if (name in weights) mutable[name] = w;
-      }
-      patch({ fitness_weights: weights });
-    } catch (e) {
-      notifications.show({ color: 'red', message: e instanceof Error ? e.message : 'Error AHP' });
-    } finally {
-      setAhpLoading(false);
-    }
+    patch({ fitness_weights: merged });
   };
 
   return (
     <SectionCard
       title="Algoritmo de Optimización"
-      description="Escalar ponderado o multi-objetivo (NSGA-II / NSGA-III con frente de Pareto)"
+      description="Cómo se elige la mejor ruta: un solo resultado ponderado, o un menú de opciones equilibradas (NSGA-II/III)"
       icon={<Brain size={18} />}
     >
       <Stack gap="lg">
@@ -194,14 +143,6 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
             allowDeselect={false}
           />
         </SimpleGrid>
-
-        {correlationHints.length > 0 && (
-          <Alert color="yellow" variant="light" title="Correlación conocida">
-            <Stack gap={4}>
-              {correlationHints.map((h) => <Text key={h} size="xs">{h}</Text>)}
-            </Stack>
-          </Alert>
-        )}
 
         {isNsga && (
           <Stack gap="md">
@@ -281,36 +222,11 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
           </Stack>
         )}
 
-        <Stack gap="sm">
-          <Group gap="xs">
-            <Sigma size={15} />
-            <Text size="sm" fw={600}>Preset AHP (pesos por comparación pareada)</Text>
-            <Badge size="sm" variant="light" color="gray">opcional</Badge>
-          </Group>
-          <Text size="xs" c="dimmed">
-            Pega la matriz de comparación pareada (filas CSV, valores 1-9). Los pesos resultantes se aplican a los criterios de fitness con el mismo nombre.
-          </Text>
-          <textarea
-            value={ahpMatrix}
-            onChange={(e) => setAhpMatrix(e.currentTarget.value)}
-            placeholder={'1,3,5\n0.333,1,2\n0.2,0.5,1'}
-            rows={3}
-            style={{
-              fontFamily: 'monospace', fontSize: 12, padding: 8,
-              borderRadius: 10, border: '1px solid var(--input-border)',
-              background: 'var(--input-bg)', color: 'inherit',
-            }}
-            disabled={disabled}
-          />
-          <Group>
-            <Button
-              size="xs" variant="light" loading={ahpLoading}
-              onClick={applyAhpPreset} disabled={disabled || !ahpMatrix.trim()}
-            >
-              Calcular pesos AHP
-            </Button>
-          </Group>
-        </Stack>
+        <AhpMatrixInput
+          objectives={objectives ?? [...CORE_OBJECTIVES]}
+          disabled={disabled}
+          onWeightsApplied={applyAhpWeights}
+        />
       </Stack>
     </SectionCard>
   );

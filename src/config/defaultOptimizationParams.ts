@@ -31,7 +31,6 @@ export const defaultGAParams: GAParams = {
     { min: 25, max: 35, weight: 1.0 },
     { min: 35, max: 50, weight: 2.0 }
   ],
-  enable_dijkstra_decoding: false,
   max_travel_time_min: 120,
   bus_capacity: 80,
   checkpoint_interval: 10,

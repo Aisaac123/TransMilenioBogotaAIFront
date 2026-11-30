@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useRetrain } from '../../hooks/useRetrain';
 import { useHistory } from '../../hooks/useHistory';
 import { resultsApi } from '../../services/api/resultsApi';
@@ -21,11 +21,15 @@ import { defaultOptimizationParams } from '../../config/defaultOptimizationParam
 const RetrainEngine = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isRunning, isCompleted, logs, progress, startRetrain, stopRetrain } = useRetrain();
+  const { isRunning, isCompleted, logs, progress, startRetrain, stopRetrain, executionId: retrainExecutionId } = useRetrain();
   const historyParams = useMemo(() => ({ status: 'completed' }), []);
   const { history: executions } = useHistory(historyParams);
+  const [searchParams] = useSearchParams();
   const [selectedExecutionId, setSelectedExecutionId] = useState<string>(
-    () => (location.state as { selectedExecutionId?: string })?.selectedExecutionId ?? ''
+    () =>
+      (location.state as { selectedExecutionId?: string })?.selectedExecutionId ??
+      searchParams.get('exec') ??
+      ''
   );
   const [checkpointPath, setCheckpointPath] = useState<string | null>(null);
   const [additionalGenerations, setAdditionalGenerations] = useState(10);
@@ -68,7 +72,6 @@ const RetrainEngine = () => {
               min_route_length: gaConfig.min_route_length || prev.parameters.min_route_length,
               max_route_length: gaConfig.max_route_length || prev.parameters.max_route_length,
               distance_bias_km: distanceBias,
-              enable_dijkstra_decoding: gaConfig.enable_dijkstra_decoding ?? prev.parameters.enable_dijkstra_decoding,
               max_travel_time_min: gaConfig.max_travel_time_min || prev.parameters.max_travel_time_min
             }
           };
@@ -337,7 +340,7 @@ const RetrainEngine = () => {
               size="lg"
               variant="light"
               rightSection={<ArrowRight size={18} />}
-              onClick={() => navigate('/results')}
+              onClick={() => navigate(retrainExecutionId ? `/results/${retrainExecutionId}` : '/results')}
               disabled={!isCompleted}
             >
               Ver Resultados

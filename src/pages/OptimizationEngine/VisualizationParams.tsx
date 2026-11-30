@@ -23,7 +23,7 @@ const VisualizationParams = ({ params, onChange, disabled }: VisualizationParams
   return (
     <SectionCard
       title="Parámetros de Visualización"
-      description="Generación de mapas y grafos interactivos"
+      description="Mapas y grafos al terminar. Apágalo si solo te interesa el modelo numérico (ahorra tiempo)"
       icon={<Eye size={18} />}
     >
       <FieldGrid>

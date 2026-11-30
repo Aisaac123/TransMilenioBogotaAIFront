@@ -79,9 +79,9 @@ interface SelectFieldProps extends LabeledProps {
   disabled?: boolean;
 }
 
-export const SelectField = ({ label, value, onChange, options, disabled }: SelectFieldProps) => (
+export const SelectField = ({ label, tooltip, value, onChange, options, disabled }: SelectFieldProps) => (
   <Select
-    label={<FieldLabel label={label} />}
+    label={<FieldLabel label={label} tooltip={tooltip} />}
     data={options}
     value={value}
     onChange={(v) => v && onChange(v)}

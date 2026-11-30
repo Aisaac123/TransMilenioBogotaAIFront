@@ -12,7 +12,7 @@ import type {
 
 /** Construye el body del contrato v2 (union discriminada por `mode`). */
 export function buildV2Body(params: OptimizationParams): Record<string, unknown> {
-  const { enable_dijkstra_decoding: _excluded, ...gaParams } = params.parameters;
+  const gaParams = params.parameters;
   const mode = params.algorithm_mode ?? 'weighted';
   const isNsga = mode === 'nsga2' || mode === 'nsga3';
 
@@ -113,7 +113,8 @@ export class OptimizationApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error computing AHP weights');
+      const detail = await response.text().catch(() => '');
+      throw new Error(`Error AHP (${response.status}): ${detail.slice(0, 300) || 'petición rechazada'}`);
     }
 
     return response.json();

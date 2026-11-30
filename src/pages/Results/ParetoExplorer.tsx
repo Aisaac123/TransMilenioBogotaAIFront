@@ -443,7 +443,7 @@ const ParetoExplorer = () => {
               <Button
                 variant="light"
                 fullWidth
-                onClick={() => navigate('/results', { state: { selectedExecutionId: executionId } })}
+                onClick={() => navigate(`/results/${executionId}`)}
               >
                 Ver resultados completos de la ejecución
               </Button>
@@ -453,7 +453,7 @@ const ParetoExplorer = () => {
       </Drawer>
 
       <Group>
-        <Link to="/results" style={{ textDecoration: 'none' }}>
+        <Link to={`/results/${executionId}`} style={{ textDecoration: 'none' }}>
           <Badge
             variant="light"
             color="gray"

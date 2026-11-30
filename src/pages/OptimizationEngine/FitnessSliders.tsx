@@ -37,7 +37,7 @@ const FitnessSliders = ({ weights, onChange, disabled }: FitnessSlidersProps) =>
   return (
     <SectionCard
       title="Pesos de Fitness"
-      description="Importancia relativa de cada criterio — el sistema los normaliza automáticamente"
+      description="Qué es más importante para ti: cobertura, equidad, costo… Modo ponderado usa esto directo; NSGA lo usa solo para rankear el frente"
       icon={<Scale size={18} />}
     >
       <Stack gap="md">

@@ -16,7 +16,7 @@ const OperationalParams = ({ params, onChange, disabled }: OperationalParamsProp
   return (
     <SectionCard
       title="Parámetros Operativos"
-      description="Horarios de servicio y división en franjas horarias"
+      description="Horario del sistema y franjas de análisis. Activa franjas si la demanda cambia mucho entre mañana y tarde"
       icon={<Clock size={18} />}
     >
       <FieldGrid>

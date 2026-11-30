@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useResults } from '../../hooks/useResults';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { Alert, Button, Card, Center, Loader, SimpleGrid, Stack, Text } from '@mantine/core';
 import { BarChart3, Dna, GitFork, Scale } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -16,8 +16,13 @@ import SectionHeader from '../../components/ui/SectionHeader';
 
 const Results = () => {
   const location = useLocation();
+  const { executionId: routeExecutionId } = useParams<{ executionId: string }>();
   const navigate = useNavigate();
-  const executionId = location.state?.selectedExecutionId || localStorage.getItem('last_execution_id');
+  // Prioridad: param de ruta > state de navegación > última ejecución local.
+  const executionId =
+    routeExecutionId ||
+    location.state?.selectedExecutionId ||
+    localStorage.getItem('last_execution_id');
   const { data, isLoading, error } = useResults(executionId);
 
   const populationHistory = useMemo(() => {

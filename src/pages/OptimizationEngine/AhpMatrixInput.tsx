@@ -1,0 +1,218 @@
+import { useMemo, useState } from 'react';
+import { Alert, Button, Group, NumberInput, Stack, Text } from '@mantine/core';
+import { Scale } from 'lucide-react';
+import { notifications } from '@mantine/notifications';
+import { optimizationApi } from '../../services/api/optimizationApi';
+import type { FitnessWeights } from '../../services/types/optimization.types';
+
+interface AhpMatrixInputProps {
+  /** Objetivos seleccionados para el frente (filas/columnas de la matriz). */
+  objectives: string[];
+  labels?: Record<string, string>;
+  disabled: boolean;
+  onWeightsApplied: (weights: Partial<Record<string, number>>) => void;
+}
+
+const DEFAULT_VALUE = 1;
+const MAX_AHP_OBJECTIVES = 9;
+
+/**
+ * Matriz de comparación pareada AHP interactiva: triángulo superior
+ * editable, inferior calculada como recíproca, diagonal fija en 1.
+ * Errores de validación son específicos por celda, no genéricos.
+ */
+const AhpMatrixInput = ({ objectives, labels = {}, disabled, onWeightsApplied }: AhpMatrixInputProps) => {
+  // Solo se guardan las celdas editadas (triángulo superior), indexadas por
+  // NOMBRES de objetivo — sobreviven a reordenamientos del MultiSelect.
+  const [draft, setDraft] = useState<Record<string, number>>({});
+  const [invalidCells, setInvalidCells] = useState<Set<string>>(new Set());
+  const [loading, setLoading] = useState(false);
+
+  const matrix = useMemo<number[][]>(() => {
+    const n = objectives.length;
+    const m = Array.from({ length: n }, (_, i) =>
+      Array.from({ length: n }, (_, j) => (i === j ? 1 : DEFAULT_VALUE))
+    );
+    objectives.forEach((row, i) => {
+      objectives.forEach((col, j) => {
+        if (i < j) {
+          const v = draft[`${row}|${col}`];
+          if (v != null && Number.isFinite(v) && v > 0) {
+            m[i][j] = v;
+            m[j][i] = 1 / v;
+          }
+        }
+      });
+    });
+    return m;
+  }, [objectives, draft]);
+
+  const labelOf = (name: string) => labels[name] ?? name;
+
+  const setCell = (rowName: string, colName: string, raw: string | number) => {
+    const value = typeof raw === 'number' ? raw : parseFloat(raw);
+    const key = `${rowName}|${colName}`;
+    setInvalidCells((prev) => {
+      const next = new Set(prev);
+      if (!Number.isFinite(value) || value <= 0) next.add(key);
+      else next.delete(key);
+      return next;
+    });
+    if (!Number.isFinite(value) || value <= 0) return;
+    setDraft((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const isValid = useMemo(
+    () => objectives.length >= 2 && invalidCells.size === 0,
+    [objectives.length, invalidCells]
+  );
+
+  const applyWeights = async () => {
+    if (!isValid) {
+      notifications.show({
+        color: 'red',
+        title: 'Matriz incompleta',
+        message: 'Todas las comparaciones deben ser números mayores que 0 (escala Saaty 1–9).',
+      });
+      return;
+    }
+    try {
+      setLoading(true);
+      const res = await optimizationApi.ahpWeights(matrix, objectives);
+      if (!res.consistent) {
+        notifications.show({
+          color: 'yellow',
+          title: 'AHP inconsistente',
+          message: res.warnings[0] ?? `CR=${res.cr.toFixed(3)} supera el umbral 0.1 — revisa las comparaciones.`,
+        });
+      } else {
+        notifications.show({ color: 'green', title: 'Pesos AHP aplicados', message: `Consistencia CR=${res.cr.toFixed(3)}` });
+      }
+      onWeightsApplied(res.weights as Partial<FitnessWeights>);
+    } catch (e) {
+      const detail = e instanceof Error ? e.message : 'Error calculando pesos AHP';
+      notifications.show({ color: 'red', title: 'Error AHP', message: detail });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (objectives.length < 2) {
+    return (
+      <Alert color="gray" variant="light" icon={<Scale size={16} />}>
+        Selecciona al menos 2 objetivos en "Objetivos del frente" para usar el preset AHP.
+      </Alert>
+    );
+  }
+
+  return (
+    <Stack gap="md">
+      <Group gap="xs">
+        <Scale size={15} />
+        <Text size="sm" fw={600}>Preset AHP — comparación pareada</Text>
+        <Text size="xs" c="dimmed">· edita el triángulo superior; la inferior se calcula sola</Text>
+      </Group>
+
+      {objectives.length > MAX_AHP_OBJECTIVES && (
+        <Alert color="yellow" variant="light">
+          {objectives.length} objetivos es excesivo para AHP (máx. recomendado {MAX_AHP_OBJECTIVES}).
+          Los pesos serán menos confiables — considera reducir el set.
+        </Alert>
+      )}
+
+      <Text size="xs" c="dimmed">
+        Escala Saaty: 1 = igual importancia · 3 = moderada · 5 = fuerte · 9 = extrema.
+        Escribe el valor en la fila vs columna (ej: si Eficiencia es 3× más importante que Cobertura, pon 3 en su celda).
+      </Text>
+
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ borderCollapse: 'separate', borderSpacing: 4 }}>
+          <thead>
+            <tr>
+              <th />
+              {objectives.map((name) => (
+                <th key={name} style={{ fontSize: 11, color: 'var(--mantine-color-dimmed)', fontWeight: 600, padding: '4px 6px', maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {labelOf(name)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {objectives.map((rowName, i) => (
+              <tr key={rowName}>
+                <td style={{ fontSize: 11, fontWeight: 600, color: 'var(--mantine-color-dimmed)', padding: '4px 8px', whiteSpace: 'nowrap' }}>
+                  {labelOf(rowName)}
+                </td>
+                {objectives.map((colName, j) => {
+                  const isDiag = i === j;
+                  const isUpper = i < j;
+                  const hasError = invalidCells.has(`${rowName}|${colName}`);
+                  return (
+                    <td key={colName} style={{ padding: 2 }}>
+                      {isDiag ? (
+                        <div
+                          style={{
+                            width: 64, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            borderRadius: 8, background: 'var(--brand-soft)', color: 'var(--brand)',
+                            fontWeight: 700, fontSize: 13,
+                          }}
+                        >
+                          1
+                        </div>
+                      ) : isUpper ? (
+                        <NumberInput
+                          size="xs"
+                          w={72}
+                          hideControls
+                          decimalScale={2}
+                          min={0}
+                          value={matrix[i]?.[j] ?? DEFAULT_VALUE}
+                          onChange={(v) => setCell(rowName, colName, v)}
+                          error={hasError}
+                          disabled={disabled}
+                          styles={{ input: { textAlign: 'center', fontFamily: 'ui-monospace, monospace' } }}
+                        />
+                      ) : (
+                        <div
+                          style={{
+                            width: 72, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            borderRadius: 8,
+                            background: 'var(--mantine-color-default-hover)',
+                            color: 'var(--mantine-color-dimmed)',
+                            fontFamily: 'ui-monospace, monospace', fontSize: 12,
+                          }}
+                        >
+                          {matrix[i]?.[j] != null ? (1 / matrix[i][j]).toFixed(2) : '—'}
+                        </div>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {invalidCells.size > 0 && (
+        <Text size="xs" c="red">
+          {invalidCells.size} celda{invalidCells.size === 1 ? '' : 's'} con valor inválido — usa números mayores que 0.
+        </Text>
+      )}
+
+      <Group>
+        <Button
+          size="xs"
+          variant="light"
+          loading={loading}
+          onClick={applyWeights}
+          disabled={disabled || !isValid}
+        >
+          Calcular pesos AHP
+        </Button>
+      </Group>
+    </Stack>
+  );
+};
+
+export default AhpMatrixInput;

@@ -54,7 +54,6 @@ export interface GAParams {
   min_route_length: number;
   max_route_length: number;
   distance_bias_km: DistanceBiasRange[];
-  enable_dijkstra_decoding: boolean;
   max_travel_time_min: number;
   bus_capacity: number;
   checkpoint_interval: number;
@@ -67,6 +66,10 @@ export interface GAParams {
   enable_connectivity_validation: boolean;
   connectivity_penalty: number;
   enable_population_fitness_history?: boolean;
+  // Estrategia de población inicial (seeder v2): random | demand_guided |
+  // warm_start | hybrid. hybrid mezcla las anteriores según seeding_ratios.
+  seeding_strategy?: 'random' | 'demand_guided' | 'warm_start' | 'hybrid';
+  seeding_ratios?: Record<string, number>;
 }
 
 export interface FitnessWeights {

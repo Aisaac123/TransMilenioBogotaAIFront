@@ -5,10 +5,8 @@ import {
   LayoutDashboard,
   Database,
   Settings,
-  BarChart3,
   History,
   FileText,
-  RefreshCw,
   LogOut,
   Pencil,
   Route,
@@ -28,8 +26,6 @@ import { useState } from 'react';
 const navItems = [
   { to: '/data-management', label: 'Gestión de Datos', icon: Database },
   { to: '/optimization', label: 'Motor de Optimización', icon: Settings },
-  { to: '/retrain', label: 'Reentrenar', icon: RefreshCw },
-  { to: '/results', label: 'Resultados', icon: BarChart3 },
   { to: '/history', label: 'Historial', icon: History },
   { to: '/reports', label: 'Informes', icon: FileText },
 ];

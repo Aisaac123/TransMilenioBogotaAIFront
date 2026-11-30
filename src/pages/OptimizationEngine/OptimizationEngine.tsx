@@ -138,8 +138,8 @@ const OptimizationEngine = () => {
         </Group>
 
         <Paper className="run-bar" radius="lg" px="md" py="sm" withBorder>
-          <Group justify="space-between" wrap="nowrap" gap="md">
-            <Group gap="sm" wrap="nowrap" style={{ minWidth: 0, flex: 1 }}>
+          <Group justify="space-between" gap="sm">
+            <Group gap="sm" wrap="wrap" style={{ minWidth: 0, flex: 1 }}>
               {isRunning ? (
                 <Loader size={14} color="brand" type="dots" />
               ) : isCompleted ? (
@@ -147,7 +147,7 @@ const OptimizationEngine = () => {
               ) : (
                 <Circle size={11} style={{ color: 'var(--mantine-color-dimmed)', flexShrink: 0 }} />
               )}
-              <Text size="sm" c="dimmed" truncate>
+              <Text size="sm" c="dimmed">
                 {isRunning
                   ? 'Optimización en ejecución…'
                   : isCompleted
@@ -157,7 +157,7 @@ const OptimizationEngine = () => {
                       : 'Asigna importancia a un criterio de fitness para iniciar'}
               </Text>
             </Group>
-            <Group gap="xs" wrap="nowrap">
+            <Group gap="xs" wrap="wrap" justify="flex-end">
               <Button
                 size="md"
                 variant="light"
@@ -181,7 +181,10 @@ const OptimizationEngine = () => {
                 size="md"
                 variant="light"
                 rightSection={<ArrowRight size={16} />}
-                onClick={() => navigate('/results')}
+                onClick={() => {
+                  const lastId = localStorage.getItem('last_execution_id');
+                  navigate(lastId ? `/results/${lastId}` : '/results');
+                }}
                 disabled={!isCompleted}
               >
                 Resultados

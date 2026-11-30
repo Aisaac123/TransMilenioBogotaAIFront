@@ -163,7 +163,7 @@ const History = () => {
                           size="compact-sm"
                           variant="filled"
                           leftSection={<Eye size={14} />}
-                          onClick={() => navigate('/results', { state: { selectedExecutionId: execution.execution_id } })}
+                          onClick={() => navigate(`/results/${execution.execution_id}`)}
                         >
                           Detalles
                         </Button>

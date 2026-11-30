@@ -34,6 +34,7 @@ const AppRoutes = () => {
         <Route path="optimization" element={<OptimizationEngine />} />
         <Route path="retrain" element={<RetrainEngine />} />
         <Route path="results" element={<Results />} />
+        <Route path="results/:executionId" element={<Results />} />
         <Route path="pareto/:executionId" element={<ParetoExplorer />} />
         <Route path="history" element={<History />} />
         <Route path="reports" element={<Reports />} />
