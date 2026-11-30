@@ -7,16 +7,40 @@ import { createTheme, defaultVariantColorsResolver } from '@mantine/core';
  */
 export const theme = createTheme({
   primaryColor: 'gray',
+  // primaryShade aplica a TODOS los colores (genera --mantine-color-{c}-filled).
+  // dark:0 es intencional: en modo oscuro los acentos primarios (botones,
+  // progress, loader) se renderizan casi blancos (monocromo invertido).
+  // El costo: variant="filled" con color de acento (brand, red...) usaba el
+  // tono mas claro -> texto blanco sobre fondo blanco. Se compensa en
+  // variantColorResolver resolviendo esos casos con shades fijos.
   primaryShade: { light: 9, dark: 0 },
   autoContrast: true,
   variantColorResolver: (input) => {
-    const { color, variant } = input;
+    const { color, variant, theme } = input;
     const isPrimary = color === 'gray' || color === 'primary' || !color;
     if (isPrimary && variant === 'filled') {
       return {
         background: 'var(--mantine-color-text)',
         hover: 'var(--mantine-color-dimmed)',
         color: 'var(--mantine-color-body)',
+        border: '1px solid transparent',
+      };
+    }
+    // Acentos con variant="filled" y color de tema sin shade (p. ej.
+    // color="brand"): --mantine-color-{c}-filled apunta al shade 0 en dark
+    // mode (casi blanco) por primaryShade.dark=0 -> ilegible. Usamos los
+    // shades 9/6 (light) y 6/5 (dark), que son los "colores base" de cada
+    // escala, via light-dark() para que respondan al esquema activo.
+    if (
+      !isPrimary &&
+      variant === 'filled' &&
+      typeof color === 'string' &&
+      color in theme.colors
+    ) {
+      return {
+        background: `light-dark(var(--mantine-color-${color}-9), var(--mantine-color-${color}-6))`,
+        hover: `light-dark(var(--mantine-color-${color}-8), var(--mantine-color-${color}-5))`,
+        color: 'var(--mantine-color-white)',
         border: '1px solid transparent',
       };
     }

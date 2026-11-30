@@ -22,6 +22,9 @@
 /* panel un paso arriba, hairlines de 1px, un solo acento contenido.    */
 /* ------------------------------------------------------------------ */
 :root[data-mantine-color-scheme='dark'] {
+  /* Habilita light-dark() en los estilos inline del variantColorResolver
+     y adapta controles nativos (scrollbars, inputs) al tema oscuro. */
+  color-scheme: dark;
   --mantine-color-body: #060604;
   --mantine-color-default: #14120e;
   --mantine-color-default-hover: #1d1a15;
@@ -63,6 +66,7 @@
 
 /* Tema claro: papel cálido, bordes ultra sutiles */
 :root[data-mantine-color-scheme='light'] {
+  color-scheme: light;
   --mantine-color-body: #f3f2ee;
   --mantine-color-default: #ffffff;
   --mantine-color-default-hover: #e6e3da;
