@@ -65,15 +65,17 @@ const Results = () => {
 
   const isFailed = data.execution.status === 'failed' || data.execution.status === 'error';
   const isRunning = data.execution.status === 'running';
-  const hasError = data.execution.error_message !== null && data.execution.error_message !== undefined;
 
-  if (isFailed || isRunning || (hasError && data.execution.status !== 'completed')) {
+  // Solo una ejecución completada tiene resultados: fallida, en curso,
+  // en cola o detenida se muestran como incompletas (antes una 'cancelled'
+  // sin error_message renderizaba la página de resultados vacía).
+  if (data.execution.status !== 'completed') {
     return (
       <Stack gap="lg">
-        <Alert color="red" variant="light" title="Ejecución Fallida o Incompleta">
+        <Alert color="red" variant="light" title="Ejecución no completada">
           <Text size="sm" mb="xs">
             La ejecución <Text span ff="monospace" fw={700}>{data.execution.execution_id}</Text>{' '}
-            {isFailed ? 'falló' : 'está incompleta'} durante el proceso de optimización.
+            {isFailed ? 'falló' : isRunning ? 'sigue en curso' : 'no completó'} durante el proceso de optimización.
           </Text>
           {data.execution.error_message && (
             <Text size="sm" ff="monospace" c="dimmed">

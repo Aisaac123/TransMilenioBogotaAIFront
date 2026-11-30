@@ -38,12 +38,13 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
   const setMode = (algorithm_mode: AlgorithmMode) => {
     const next: Partial<OptimizationParams> = { algorithm_mode };
     if (algorithm_mode === 'weighted') {
-      // weighted no expone island/nsga_params en el contrato v2.
-      next.island_params = null;
+      // weighted no expone island/nsga_params en el contrato v2; se conservan
+      // en params (buildV2Body los ignora) para no perder la config al volver.
       next.nsga_params = undefined;
       next.normalization_mode = params.normalization_mode ?? 'static';
     } else {
-      next.island_params = params.island_params ?? {};
+      // NO auto-activar islas: island_params null = apagado hasta que el
+      // usuario encienda el switch ({} contaría como activado).
       next.nsga_params = params.nsga_params ?? { reference_divisions: 4 };
       next.normalization_mode = 'adaptive';
     }
@@ -183,13 +184,15 @@ const AlgorithmConfig = ({ params, onChange, disabled }: AlgorithmConfigProps) =
                   onChange={(v) => patch({ island_params: { ...islandParams, migrant_policy: (v as IslandParams['migrant_policy']) ?? 'crowding' } })}
                   disabled={disabled} allowDeselect={false}
                 />
-                <Select
-                  label={<FieldLabel label="Divisiones de referencia (p)" tooltip="Solo NSGA-III: más divisiones = opciones más repartidas en el espectro de criterios, pero exige una población mayor para aprovecharlas." />}
-                  data={['3', '4', '5', '6'].map((d) => ({ value: d, label: `p = ${d}` }))}
-                  value={String(params.nsga_params?.reference_divisions ?? 4)}
-                  onChange={(v) => patch({ nsga_params: { reference_divisions: Number(v) || 4 } })}
-                  disabled={disabled || mode !== 'nsga3'} allowDeselect={false}
-                />
+                {mode === 'nsga3' && (
+                  <Select
+                    label={<FieldLabel label="Divisiones de referencia (p)" tooltip="Más divisiones = opciones más repartidas en el espectro de criterios, pero exige una población mayor para aprovecharlas." />}
+                    data={['3', '4', '5', '6'].map((d) => ({ value: d, label: `p = ${d}` }))}
+                    value={String(params.nsga_params?.reference_divisions ?? 4)}
+                    onChange={(v) => patch({ nsga_params: { reference_divisions: Number(v) || 4 } })}
+                    disabled={disabled} allowDeselect={false}
+                  />
+                )}
                 <Switch
                   label={<FieldLabel label="Intercambio adaptativo" tooltip="Ajusta la frecuencia de intercambio según qué tan diferentes van quedando los grupos (menos cuando ya convergieron)." />}
                   checked={islandParams.adaptive ?? true}
