@@ -331,7 +331,6 @@ export interface ExecutionInfo {
   hypervolume?: number;
   spacing_metric?: number;
   improvement_potential?: number | null;
-  population_size?: number;
 }
 
 export interface GAConfig {

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Badge, Card, SimpleGrid, Stack, Text } from '@mantine/core';
 import { Info } from 'lucide-react';
 import ProgressIndicator from '../../components/shared/ProgressIndicator';
@@ -6,10 +7,12 @@ import SectionHeader from '../../components/ui/SectionHeader';
 import { useExecutionLiveStatus } from '../../hooks/useExecutionLiveStatus';
 import { useExecutionLogs } from '../../hooks/useExecutionLogs';
 import type { ExecutionInfo } from '../../services/types/optimization.types';
-import { ALGORITHM_LABELS, MODE_LABELS } from './InformacionEjecucion';
+import { ALGORITHM_LABELS, MODE_LABELS } from './executionLabels';
 
 interface ExecutionLivePanelProps {
   execution: ExecutionInfo;
+  /** Se invoca una vez cuando el estado en vivo llega a un terminal. */
+  onTerminalStatus?: (status: string) => void;
 }
 
 const ACTIVE_STATUSES = new Set(['pending', 'running']);
@@ -25,7 +28,7 @@ const formatDate = (dateString?: string) => {
  * consola de logs — en vez de la tabla de KPIs, que solo tiene sentido
  * cuando la ejecución completó.
  */
-const ExecutionLivePanel = ({ execution }: ExecutionLivePanelProps) => {
+const ExecutionLivePanel = ({ execution, onTerminalStatus }: ExecutionLivePanelProps) => {
   const { status } = useExecutionLiveStatus(execution.execution_id);
   const { logs } = useExecutionLogs(
     execution.execution_id,
@@ -38,6 +41,13 @@ const ExecutionLivePanel = ({ execution }: ExecutionLivePanelProps) => {
   const isActive = ACTIVE_STATUSES.has(effectiveStatus);
   const progress = status?.progress ?? execution.progress ?? 0;
   const terminalStatus = isActive ? null : effectiveStatus;
+
+  // Avisar una sola vez al padre cuando la ejecución toca estado terminal:
+  // Results lo usa para recargar y mostrar los resultados sin recargar la página.
+  useEffect(() => {
+    if (terminalStatus) onTerminalStatus?.(terminalStatus);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [terminalStatus]);
   const generation = status?.current_generation;
   const totalGenerations = status?.total_generations;
   const currentSlot = status?.current_time_slot;
@@ -88,6 +98,7 @@ const ExecutionLivePanel = ({ execution }: ExecutionLivePanelProps) => {
         terminalStatus={terminalStatus}
         stage={status?.stage}
         workers={status?.workers}
+        executionId={execution.execution_id}
       />
 
       <Card withBorder padding="lg" radius="lg" className="section-card">

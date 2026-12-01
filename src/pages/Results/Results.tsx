@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useResults } from '../../hooks/useResults';
 import { useLocation, useParams } from 'react-router-dom';
 import { Alert, Button, Card, Center, Loader, SimpleGrid, Stack, Text } from '@mantine/core';
@@ -25,7 +25,8 @@ const Results = () => {
     routeExecutionId ||
     location.state?.selectedExecutionId ||
     localStorage.getItem('last_execution_id');
-  const { data, isLoading, error } = useResults(executionId);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const { data, isLoading, error } = useResults(executionId, refreshKey);
 
   const populationHistory = useMemo(() => {
     const raw = data?.kpis?.population_fitness_history_json;
@@ -88,7 +89,12 @@ const Results = () => {
             </Text>
           )}
         </Alert>
-        <ExecutionLivePanel execution={data.execution} />
+        <ExecutionLivePanel
+          execution={data.execution}
+          // Al tocar estado terminal el panel en vivo pide recargar: los
+          // resultados aparecen solos en cuanto el backend los persiste.
+          onTerminalStatus={() => setRefreshKey((k) => k + 1)}
+        />
       </Stack>
     );
   }

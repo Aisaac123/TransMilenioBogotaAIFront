@@ -388,13 +388,13 @@ const RetrainEngine = () => {
               variant="light"
               rightSection={<ArrowRight size={18} />}
               onClick={() => navigate(retrainExecutionId ? `/results/${retrainExecutionId}` : '/results')}
-              disabled={!isCompleted}
+              disabled={!retrainExecutionId && !isCompleted}
             >
-              Ver Resultados
+              {isRunning ? 'Ver Detalles' : 'Ver Resultados'}
             </Button>
           </Group>
 
-          <ProgressIndicator progress={progress} isRunning={isRunning} isCompleted={isCompleted} terminalStatus={terminalStatus} stage={stage} workers={workers} />
+          <ProgressIndicator progress={progress} isRunning={isRunning} isCompleted={isCompleted} terminalStatus={terminalStatus} stage={stage} workers={workers} executionId={retrainExecutionId} />
           <ExecutionLogs logs={logs} />
         </>
       )}

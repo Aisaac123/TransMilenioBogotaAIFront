@@ -8,7 +8,7 @@ interface ResultsState {
   error?: string;
 }
 
-export const useResults = (executionId?: string) => {
+export const useResults = (executionId?: string, refreshKey = 0) => {
   const [state, setState] = useState<ResultsState | null>(null);
 
   useEffect(() => {
@@ -30,7 +30,7 @@ export const useResults = (executionId?: string) => {
     return () => {
       cancelled = true;
     };
-  }, [executionId]);
+  }, [executionId, refreshKey]);
 
   const isCurrent = !!executionId && state?.forId === executionId;
   return {

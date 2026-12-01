@@ -26,6 +26,7 @@ const OptimizationEngine = () => {
     progress,
     stage,
     workers,
+    executionId,
     updateParams,
     startOptimization,
     stopOptimization
@@ -232,19 +233,19 @@ const OptimizationEngine = () => {
                 variant="light"
                 rightSection={<ArrowRight size={16} />}
                 onClick={() => {
-                  const lastId = localStorage.getItem('last_execution_id');
-                  navigate(lastId ? `/results/${lastId}` : '/results');
+                  const id = executionId ?? localStorage.getItem('last_execution_id');
+                  navigate(id ? `/results/${id}` : '/results');
                 }}
-                disabled={!isCompleted}
+                disabled={!executionId && !isCompleted}
               >
-                Resultados
+                {isRunning ? 'Ver detalles' : 'Resultados'}
               </Button>
             </Group>
           </Group>
           </Stack>
         </Paper>
 
-        <ProgressIndicator progress={progress} isRunning={isRunning} isCompleted={isCompleted} terminalStatus={terminalStatus} stage={stage} workers={workers} />
+        <ProgressIndicator progress={progress} isRunning={isRunning} isCompleted={isCompleted} terminalStatus={terminalStatus} stage={stage} workers={workers} executionId={executionId} />
         <ExecutionLogs logs={logs} />
       </Stack>
     </Stack>

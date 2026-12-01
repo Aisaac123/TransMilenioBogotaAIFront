@@ -10,6 +10,8 @@ export interface ExecutionSummary {
   total_generations?: number;
   duration_seconds?: number;
   best_fitness?: number;
+  /** Hipervolumen del frente Pareto (solo ejecuciones NSGA-II/III). */
+  hypervolume?: number | null;
   parameters?: Record<string, unknown>;
   /** Algoritmo usado: 'weighted' | 'nsga2' | 'nsga3' (si el backend lo expone). */
   algorithm_mode?: string | null;

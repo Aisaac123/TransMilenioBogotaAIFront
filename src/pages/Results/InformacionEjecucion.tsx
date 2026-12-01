@@ -3,6 +3,7 @@ import { Badge, Button, Card, Collapse, Group, Progress, SimpleGrid, Stack, Text
 import { CheckCircle2, ChevronDown, ChevronUp, Info, Loader2 } from 'lucide-react';
 import type { ExecutionInfo, KPIs } from '../../services/types/optimization.types';
 import SectionHeader from '../../components/ui/SectionHeader';
+import { ALGORITHM_LABELS, MODE_LABELS } from './executionLabels';
 
 interface InformacionEjecucionProps {
   execution: ExecutionInfo;
@@ -45,21 +46,6 @@ const STATUS_META: Record<string, { label: string; color: string; icon: React.Re
   pending: { label: 'En cola', color: 'blue', icon: <Loader2 size={13} className="icon-spin" /> },
   cancelled: { label: 'Detenida', color: 'orange', icon: <Info size={13} /> },
   canceled: { label: 'Detenida', color: 'orange', icon: <Info size={13} /> },
-};
-
-export const ALGORITHM_LABELS: Record<string, string> = {
-  weighted: 'Ponderado',
-  nsga2: 'NSGA-II',
-  nsga3: 'NSGA-III',
-};
-
-// 'weighted' en BD = algoritmo ponderado con cromosoma individual
-// (alias de 'individual' en el motor v1).
-export const MODE_LABELS: Record<string, string> = {
-  individual: 'Rutas individuales',
-  map: 'Mapa de rutas',
-  mapa: 'Mapa de rutas',
-  weighted: 'Rutas individuales',
 };
 
 /** Interpretación de la brecha del frente (mejor cuanto más bajo, ~1 = uniforme). */

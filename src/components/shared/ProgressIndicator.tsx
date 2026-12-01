@@ -1,4 +1,5 @@
-import { Alert, Badge, Card, Group, Stack, Text, Tooltip } from '@mantine/core';
+import { Alert, Badge, Button, Card, Group, Stack, Text, Tooltip } from '@mantine/core';
+import { useNavigate } from 'react-router-dom';
 import { Activity, CheckCircle2, CircleDashed, Loader2, OctagonX, XCircle } from 'lucide-react';
 import SectionHeader from '../ui/SectionHeader';
 import { executionStageLabel } from '../../utils/executionStage';
@@ -14,6 +15,8 @@ interface ProgressIndicatorProps {
   stage?: string | null;
   /** Progreso por tarea de franja (modo slots); una mini-barra por worker. */
   workers?: ExecutionWorkerProgress[] | null;
+  /** ID de la ejecución: habilita el botón "Ver resultados" al completar. */
+  executionId?: string | null;
 }
 
 const STATUS_META = {
@@ -81,7 +84,8 @@ const WorkerBars = ({ workers }: { workers: ExecutionWorkerProgress[] }) => {
   );
 };
 
-const ProgressIndicator = ({ progress, isRunning, isCompleted, terminalStatus, stage, workers }: ProgressIndicatorProps) => {
+const ProgressIndicator = ({ progress, isRunning, isCompleted, terminalStatus, stage, workers, executionId }: ProgressIndicatorProps) => {
+  const navigate = useNavigate();
   const status = isRunning
     ? 'running'
     : terminalStatus && terminalStatus in STATUS_META
@@ -141,8 +145,28 @@ const ProgressIndicator = ({ progress, isRunning, isCompleted, terminalStatus, s
         )}
 
         {status === 'completed' && (
-          <Alert color="green" variant="light">
-            El proceso se ha completado. Puede ver los resultados en la sección de Resultados.
+          <Alert
+            color="green"
+            variant="light"
+            title="Ejecución completada"
+          >
+            <Group justify="space-between" wrap="wrap" gap="sm">
+              <Text size="sm">
+                {executionId
+                  ? 'El proceso terminó. Ya puedes consultar los resultados.'
+                  : 'El proceso se ha completado.'}
+              </Text>
+              {executionId && (
+                <Button
+                  size="compact-sm"
+                  variant="light"
+                  color="green"
+                  onClick={() => navigate(`/results/${executionId}`)}
+                >
+                  Ver resultados
+                </Button>
+              )}
+            </Group>
           </Alert>
         )}
         {status === 'failed' && (

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useHistory } from '../../hooks/useHistory';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { notifications } from '@mantine/notifications';
-import { Badge, Button, Card, Center, Group, Loader, Progress, Select, Stack, Table, Text, TextInput } from '@mantine/core';
+import { Badge, Button, Card, Center, Group, Loader, Pagination, Progress, Select, Stack, Table, Text, TextInput } from '@mantine/core';
 import { CheckCircle2, CircleDashed, Clock, Eye, FileText, History as HistoryIcon, ListTree, RefreshCw, Search, Square, XCircle } from 'lucide-react';
 import type { ExecutionSummary } from '../../services/types/history.types';
 import { optimizationApi } from '../../services/api/optimizationApi';
@@ -24,6 +24,7 @@ const STATUS_META: Record<string, { label: string; color: string; icon: React.Re
 };
 
 const ACTIVE_STATUSES = new Set(['pending', 'running']);
+const PAGE_SIZE = 10;
 
 // `execution.mode` en BD puede ser 'individual' | 'map' | 'weighted':
 // para el algoritmo ponderado + cromosoma individual el backend guarda
@@ -73,6 +74,7 @@ const History = () => {
   const [modeFilter, setModeFilter] = useState<string | null>(null);
   const [logsExecutionId, setLogsExecutionId] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -83,6 +85,13 @@ const History = () => {
       return true;
     });
   }, [history, search, statusFilter, modeFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageRows = useMemo(
+    () => filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [filtered, safePage],
+  );
 
   // Scroll a la fila enfocada una sola vez por focusId (no en cada push WS).
   useEffect(() => {
@@ -144,7 +153,7 @@ const History = () => {
                 placeholder="Buscar por ID de ejecución…"
                 leftSection={<Search size={14} />}
                 value={search}
-                onChange={(e) => setSearch(e.currentTarget.value)}
+                onChange={(e) => { setSearch(e.currentTarget.value); setPage(1); }}
                 w={{ base: '100%', sm: 280 }}
                 size="sm"
               />
@@ -152,7 +161,7 @@ const History = () => {
                 placeholder="Todos los estados"
                 data={Object.entries(STATUS_META).map(([value, m]) => ({ value, label: m.label }))}
                 value={statusFilter}
-                onChange={setStatusFilter}
+                onChange={(v) => { setStatusFilter(v); setPage(1); }}
                 clearable
                 w={{ base: '100%', sm: 200 }}
                 size="sm"
@@ -161,7 +170,7 @@ const History = () => {
                 placeholder="Todos los modos"
                 data={MODE_FILTER_OPTIONS}
                 value={modeFilter}
-                onChange={setModeFilter}
+                onChange={(v) => { setModeFilter(v); setPage(1); }}
                 clearable
                 w={{ base: '100%', sm: 200 }}
                 size="sm"
@@ -195,7 +204,7 @@ const History = () => {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {filtered.map((execution) => {
+              {pageRows.map((execution) => {
                 const status = getStatusMeta(execution.status);
                 const fitness = execution.best_fitness;
                 const isActive = ACTIVE_STATUSES.has(execution.status);
@@ -274,7 +283,26 @@ const History = () => {
                       </Text>
                     </Table.Td>
                     <Table.Td>
-                      {fitness != null ? (
+                      {execution.algorithm_mode === 'nsga2' || execution.algorithm_mode === 'nsga3' ? (
+                        // NSGA optimiza el frente de Pareto: el fitness escalar
+                        // es un subproducto sin escala comparable — la métrica
+                        // real de convergencia es el hipervolumen.
+                        <Group gap={6} wrap="nowrap">
+                          {execution.hypervolume != null && (
+                            <Text size="xs" fw={700} ff="monospace" c="brand">
+                              HV {execution.hypervolume.toFixed(3)}
+                            </Text>
+                          )}
+                          {fitness != null && (
+                            <Text size="xs" c="dimmed" ff="monospace">
+                              f {fitness.toFixed(3)}
+                            </Text>
+                          )}
+                          {execution.hypervolume == null && fitness == null && (
+                            <Text size="sm" c="dimmed">N/A</Text>
+                          )}
+                        </Group>
+                      ) : fitness != null ? (
                         <Group gap="xs" wrap="nowrap">
                           <div className="fitness-meter">
                             <span style={{ width: `${Math.min(100, Math.max(4, fitness * 100))}%` }} />
@@ -341,6 +369,21 @@ const History = () => {
             </Table.Tbody>
           </Table>
             </Table.ScrollContainer>
+          )}
+          {filtered.length > PAGE_SIZE && (
+            <Group justify="space-between" wrap="wrap">
+              <Text size="xs" c="dimmed">
+                Página {safePage} de {totalPages} · {filtered.length} registros
+              </Text>
+              <Pagination
+                total={totalPages}
+                value={safePage}
+                onChange={setPage}
+                size="sm"
+                radius="sm"
+                withEdges
+              />
+            </Group>
           )}
         </Stack>
       </Card>
