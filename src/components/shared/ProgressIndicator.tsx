@@ -90,7 +90,9 @@ const ProgressIndicator = ({ progress, isRunning, isCompleted, terminalStatus, s
         ? 'completed'
         : 'pending';
   const meta = STATUS_META[status];
-  const stageLabel = isRunning ? executionStageLabel(stage) : null;
+  // La etapa también aplica en 'pending': 'queued' es justamente la etapa
+  // de espera en cola — sin esto el badge decía "Pendiente" sin contexto.
+  const stageLabel = (isRunning || status === 'pending') ? executionStageLabel(stage) : null;
   const showWorkers = isRunning && !!workers?.length;
 
   return (
