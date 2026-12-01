@@ -1,7 +1,8 @@
-import { Alert, Badge, Card, Group, Stack, Text } from '@mantine/core';
+import { Alert, Badge, Card, Group, Stack, Text, Tooltip } from '@mantine/core';
 import { Activity, CheckCircle2, CircleDashed, Loader2, OctagonX, XCircle } from 'lucide-react';
 import SectionHeader from '../ui/SectionHeader';
 import { executionStageLabel } from '../../utils/executionStage';
+import type { ExecutionWorkerProgress } from '../../services/types/optimization.types';
 
 interface ProgressIndicatorProps {
   progress: number;
@@ -9,8 +10,10 @@ interface ProgressIndicatorProps {
   isCompleted: boolean;
   /** Estado terminal reportado por el backend (completed/failed/cancelled). */
   terminalStatus?: string | null;
-  /** Etapa de arranque del motor (boot/seeding/…); efímera, solo en inicio. */
+  /** Etapa del pipeline (queued/loading_data/evolving/…); ver executionStage. */
   stage?: string | null;
+  /** Progreso por tarea de franja (modo slots); una mini-barra por worker. */
+  workers?: ExecutionWorkerProgress[] | null;
 }
 
 const STATUS_META = {
@@ -22,7 +25,63 @@ const STATUS_META = {
   pending: { label: 'Pendiente', color: 'gray', icon: <CircleDashed size={14} /> },
 } as const;
 
-const ProgressIndicator = ({ progress, isRunning, isCompleted, terminalStatus, stage }: ProgressIndicatorProps) => {
+/** "Franja 0 · R3" — misma convención que el gráfico de evolución Pareto. */
+const workerLabel = (w: ExecutionWorkerProgress): string => {
+  const parts: string[] = [];
+  if (w.slot != null) parts.push(`Franja ${w.slot}`);
+  if (w.route != null) parts.push(`R${w.route}`);
+  return parts.length ? parts.join(' · ') : 'Worker';
+};
+
+const WorkerBars = ({ workers }: { workers: ExecutionWorkerProgress[] }) => {
+  const sorted = [...workers].sort(
+    (a, b) => (a.slot ?? 0) - (b.slot ?? 0) || (a.route ?? 0) - (b.route ?? 0),
+  );
+  return (
+    <Stack gap={6}>
+      <Text size="xs" c="dimmed">
+        Progreso por franja ({sorted.length} tarea{sorted.length === 1 ? '' : 's'})
+      </Text>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 10px' }}>
+        {sorted.map((w, i) => {
+          const pct = Math.min(100, Math.max(0, w.progress ?? 0));
+          const gen = w.generation != null && w.total_generations != null
+            ? ` · gen ${w.generation}/${w.total_generations}`
+            : '';
+          return (
+            <Tooltip
+              key={`${w.slot ?? 'x'}-${w.route ?? 'x'}-${i}`}
+              label={`${workerLabel(w)} — ${Math.round(pct)}%${gen}`}
+              withArrow
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5, minWidth: 0 }}>
+                <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
+                  {workerLabel(w)}
+                </Text>
+                <div
+                  className="progress-track"
+                  style={{ width: 56, height: 6, flexShrink: 0 }}
+                  role="progressbar"
+                  aria-valuenow={Math.round(pct)}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className="progress-fill"
+                    data-state="running"
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+              </div>
+            </Tooltip>
+          );
+        })}
+      </div>
+    </Stack>
+  );
+};
+
+const ProgressIndicator = ({ progress, isRunning, isCompleted, terminalStatus, stage, workers }: ProgressIndicatorProps) => {
   const status = isRunning
     ? 'running'
     : terminalStatus && terminalStatus in STATUS_META
@@ -32,6 +91,7 @@ const ProgressIndicator = ({ progress, isRunning, isCompleted, terminalStatus, s
         : 'pending';
   const meta = STATUS_META[status];
   const stageLabel = isRunning ? executionStageLabel(stage) : null;
+  const showWorkers = isRunning && !!workers?.length;
 
   return (
     <Card withBorder padding="lg" radius="lg" className="section-card">
@@ -68,6 +128,8 @@ const ProgressIndicator = ({ progress, isRunning, isCompleted, terminalStatus, s
             style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
           />
         </div>
+
+        {showWorkers && <WorkerBars workers={workers} />}
 
         {stageLabel && (
           <Group gap={6} wrap="nowrap">

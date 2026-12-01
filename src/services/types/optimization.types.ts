@@ -178,6 +178,12 @@ export interface ParetoSolution {
   total_distance: number | null;
   total_demand: number | null;
   objective_vector: Record<string, number>;
+  /** Scores raw por familia ({familia: {métrica: valor}}), unidades reales. */
+  raw_scores?: Record<string, Record<string, number>> | null;
+  /** Tri-estado: true factible, false infactible, null/undefined no verificada. */
+  feasible?: boolean | null;
+  /** Rank TOPSIS dentro de la franja (no comparable entre slots). */
+  topsis_rank?: number | null;
   topsis_score: number | null;
 }
 
@@ -298,6 +304,7 @@ export interface ExecutionInfo {
   completed_at?: string;
   estimated_completion?: string;
   duration_seconds?: number;
+  population_size?: number;
   error_message?: string;
   created_at: string;
   updated_at: string;
@@ -423,6 +430,17 @@ export interface OptimizationStartResponse {
   websocket_url: string;
 }
 
+/** Progreso de una tarea de franja (worker) reportado en vivo. */
+export interface ExecutionWorkerProgress {
+  slot?: number;
+  route?: number;
+  generation?: number;
+  total_generations?: number;
+  stage?: string;
+  /** Fracción 0-100 del encargo de ESA tarea (no del global). */
+  progress?: number;
+}
+
 export interface OptimizationStatus {
   execution_id: string;
   status: string;
@@ -434,8 +452,12 @@ export interface OptimizationStatus {
   best_fitness?: number;
   started_at?: string;
   estimated_completion?: string;
-  /** Etapa de arranque del motor (efímera: solo mientras inicializa). */
+  /** Etapa del pipeline (efímera durante preparación; ver executionStage). */
   stage?: string;
+  /** Detalle por tarea de franja mientras corre en modo slots. */
+  workers?: ExecutionWorkerProgress[];
+  workers_held?: number;
+  workers_desired?: number;
 }
 
 export interface RetrainRequest {

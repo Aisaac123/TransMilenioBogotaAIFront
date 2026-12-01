@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
-import type { OptimizationParams, OptimizationStatus } from '../services/types/optimization.types';
+import type { ExecutionWorkerProgress, OptimizationParams, OptimizationStatus } from '../services/types/optimization.types';
 import { optimizationApi } from '../services/api/optimizationApi';
 import { API_CONFIG, API_ENDPOINTS } from '../config/api';
 import { useWebSocket } from './useWebSocket';
@@ -29,6 +29,7 @@ export const useOptimization = () => {
   const [logs, setLogs] = useState<string[]>([]);
   const [progress, setProgress] = useState(0);
   const [stage, setStage] = useState<string | null>(null);
+  const [workers, setWorkers] = useState<ExecutionWorkerProgress[]>([]);
   const [executionId, setExecutionId] = useState<string | null>(null);
   const [logsWsUrl, setLogsWsUrl] = useState<string | null>(null);
   const runningRef = useRef(false);
@@ -99,6 +100,7 @@ export const useOptimization = () => {
       const status = JSON.parse(raw) as OptimizationStatus & { type?: string };
       if (status.type !== 'status' || !status.execution_id) return;
       if (typeof status.progress === 'number') setProgress(status.progress);
+      if (Array.isArray(status.workers)) setWorkers(status.workers);
 
       // Etapa de arranque (efímera): se limpia cuando ya corre la gen 0.
       const nextStage = status.stage ?? null;
@@ -137,6 +139,7 @@ export const useOptimization = () => {
       setTerminalStatus(null);
       setProgress(0);
       setStage(null);
+      setWorkers([]);
       setLogs([]);
       setExecutionId(null);
       setLogsWsUrl(null);
@@ -195,6 +198,7 @@ export const useOptimization = () => {
     logs,
     progress,
     stage,
+    workers,
     executionId,
     updateParams,
     startOptimization,
