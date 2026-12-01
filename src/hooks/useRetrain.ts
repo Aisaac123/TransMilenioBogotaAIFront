@@ -28,6 +28,8 @@ const wsBase = () => API_CONFIG.BASE_URL.replace(/^http/, 'ws');
 export const useRetrain = () => {
   const [isRunning, setIsRunning] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
+  // Estado terminal real (completed/failed/cancelled) para el badge de la UI.
+  const [terminalStatus, setTerminalStatus] = useState<string | null>(null);
   const [logs, setLogs] = useState<string[]>([]);
   const [progress, setProgress] = useState(0);
   const [stage, setStage] = useState<string | null>(null);
@@ -47,6 +49,7 @@ export const useRetrain = () => {
     if (!TERMINAL_STATUSES.includes(statusValue)) return false;
     runningRef.current = false;
     setIsRunning(false);
+    setTerminalStatus(statusValue);
     if (statusValue === 'completed') {
       setIsCompleted(true);
       addLog('Reentrenamiento completado exitosamente');
@@ -57,13 +60,8 @@ export const useRetrain = () => {
   }, [addLog]);
 
   const processLog = useCallback((log: WebSocketLog) => {
-    if (log.message.includes('[progreso]')) {
-      const match = log.message.match(/\[progreso\]\s*(\d+)%/);
-      if (match) {
-        setProgress(parseInt(match[1]));
-      }
-    }
-
+    // El % lo reporta /ws/status (fracción ponderada por tarea); las líneas
+    // "[progreso]" del log usan otra escala (15->80) y pelearían con ella.
     const timestamp = new Date(log.timestamp).toLocaleTimeString();
     setLogs(prev => [...prev.slice(-(MAX_LOG_LINES - 1)), `[${timestamp}] [${log.level.toUpperCase()}] ${log.message}`]);
   }, []);
@@ -130,6 +128,7 @@ export const useRetrain = () => {
       setIsRunning(true);
       runningRef.current = true;
       setIsCompleted(false);
+      setTerminalStatus(null);
       setProgress(0);
       setStage(null);
       setWorkers([]);
@@ -198,12 +197,14 @@ export const useRetrain = () => {
     }
     runningRef.current = false;
     setIsRunning(false);
+    setTerminalStatus('cancelled');
     setLogsWsUrl(null);
   }, [executionId, addLog]);
 
   return {
     isRunning,
     isCompleted,
+    terminalStatus,
     logs,
     progress,
     stage,

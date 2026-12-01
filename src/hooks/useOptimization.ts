@@ -60,14 +60,8 @@ export const useOptimization = () => {
   }, [addLog]);
 
   const processLog = useCallback((log: WebSocketLog) => {
-    // Extraer progreso del mensaje (la barra); el cierre lo da /ws/status.
-    if (log.message.includes('[progreso]')) {
-      const match = log.message.match(/\[progreso\]\s*(\d+)%/);
-      if (match) {
-        setProgress(parseInt(match[1]));
-      }
-    }
-
+    // El % lo reporta /ws/status (fracción ponderada por tarea); las líneas
+    // "[progreso]" del log usan otra escala (15->80) y pelearían con ella.
     const timestamp = new Date(log.timestamp).toLocaleTimeString();
     setLogs(prev => [...prev.slice(-(MAX_LOG_LINES - 1)), `[${timestamp}] [${log.level.toUpperCase()}] ${log.message}`]);
   }, []);
