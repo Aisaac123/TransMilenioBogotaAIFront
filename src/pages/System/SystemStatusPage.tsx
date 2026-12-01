@@ -389,8 +389,8 @@ const SystemStatusPage = () => {
               {pool && <WorkerPoolGrid pool={pool} />}
               <SimpleGrid cols={3} mt="lg">
                 <Stat label="Total" value={pool?.total ?? '—'} />
-                <Stat label="Ocupados" value={pool?.held ?? '—'} accent="yellow" />
-                <Stat label="Libres" value={pool?.free ?? '—'} accent="var(--brand)" />
+                <Stat label="Ocupados" value={pool?.held ?? '—'} accent="var(--brand)" />
+                <Stat label="Libres" value={pool?.free ?? '—'} accent="var(--mantine-color-dimmed)" />
               </SimpleGrid>
             </Card>
 

@@ -19,9 +19,18 @@ export const WorkerPoolGrid = ({ pool }: { pool: SystemPool }) => {
     <Box>
       <Group justify="space-between" mb={10}>
         <Group gap={6}>
-          <Box style={{ width: 8, height: 8, borderRadius: 2, background: 'var(--brand)' }} />
+          <Box style={{ width: 8, height: 8, borderRadius: 2, background: 'var(--brand)', boxShadow: '0 0 6px var(--brand-glow)' }} />
           <Text fz={11} c="dimmed">en uso</Text>
-          <Box ml={8} style={{ width: 8, height: 8, borderRadius: 2, border: '1px solid var(--mantine-color-dimmed)' }} />
+          <Box
+            ml={8}
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: 2,
+              background: 'color-mix(in srgb, var(--mantine-color-dimmed) 18%, transparent)',
+              border: '1px solid color-mix(in srgb, var(--mantine-color-dimmed) 40%, transparent)',
+            }}
+          />
           <Text fz={11} c="dimmed">libre</Text>
         </Group>
         <Text fz={11} c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
@@ -53,8 +62,11 @@ export const WorkerPoolGrid = ({ pool }: { pool: SystemPool }) => {
                       boxShadow: '0 0 8px var(--brand-glow), inset 0 0 0 1px rgba(255,255,255,0.15)',
                     }
                   : {
-                      background: 'transparent',
-                      border: '1px solid var(--mantine-color-default-border)',
+                      // Libre: relleno gris cálido visible sobre el fondo
+                      // casi negro — el transparent+border anterior casi no
+                      // se distinguía de la tarjeta.
+                      background: 'color-mix(in srgb, var(--mantine-color-dimmed) 16%, transparent)',
+                      border: '1px solid color-mix(in srgb, var(--mantine-color-dimmed) 38%, transparent)',
                     }),
               }}
             />
