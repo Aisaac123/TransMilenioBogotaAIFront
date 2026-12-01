@@ -41,13 +41,13 @@ const STATUS_META: Record<string, { label: string; color: string; icon: React.Re
   completed: { label: 'Completada', color: 'green', icon: <CheckCircle2 size={13} /> },
   failed: { label: 'Fallida', color: 'red', icon: <Info size={13} /> },
   error: { label: 'Fallida', color: 'red', icon: <Info size={13} /> },
-  running: { label: 'En curso', color: 'yellow', icon: <Loader2 size={13} /> },
-  pending: { label: 'En cola', color: 'blue', icon: <Loader2 size={13} /> },
+  running: { label: 'En curso', color: 'yellow', icon: <Loader2 size={13} className="icon-spin" /> },
+  pending: { label: 'En cola', color: 'blue', icon: <Loader2 size={13} className="icon-spin" /> },
   cancelled: { label: 'Detenida', color: 'orange', icon: <Info size={13} /> },
   canceled: { label: 'Detenida', color: 'orange', icon: <Info size={13} /> },
 };
 
-const ALGORITHM_LABELS: Record<string, string> = {
+export const ALGORITHM_LABELS: Record<string, string> = {
   weighted: 'Ponderado',
   nsga2: 'NSGA-II',
   nsga3: 'NSGA-III',
@@ -55,7 +55,7 @@ const ALGORITHM_LABELS: Record<string, string> = {
 
 // 'weighted' en BD = algoritmo ponderado con cromosoma individual
 // (alias de 'individual' en el motor v1).
-const MODE_LABELS: Record<string, string> = {
+export const MODE_LABELS: Record<string, string> = {
   individual: 'Rutas individuales',
   map: 'Mapa de rutas',
   mapa: 'Mapa de rutas',

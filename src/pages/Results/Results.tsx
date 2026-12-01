@@ -5,6 +5,7 @@ import { Alert, Button, Card, Center, Loader, SimpleGrid, Stack, Text } from '@m
 import { BarChart3, Dna, GitFork, Scale } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import MapaRutas from './MapaRutas';
+import ExecutionLivePanel from './ExecutionLivePanel';
 import InformacionEjecucion from './InformacionEjecucion';
 import RouteDetailsTable from './RouteDetailsTable';
 import FitnessEvolutionChart from '../../components/charts/FitnessEvolutionChart';
@@ -67,12 +68,16 @@ const Results = () => {
   const isRunning = data.execution.status === 'running';
 
   // Solo una ejecución completada tiene resultados: fallida, en curso,
-  // en cola o detenida se muestran como incompletas (antes una 'cancelled'
-  // sin error_message renderizaba la página de resultados vacía).
+  // en cola o detenida muestran la vista en vivo (progreso, franjas, logs)
+  // en vez de la tabla de KPIs, que solo tiene sentido al terminar.
   if (data.execution.status !== 'completed') {
     return (
       <Stack gap="lg">
-        <Alert color="red" variant="light" title="Ejecución no completada">
+        <Alert
+          color={isFailed ? 'red' : isRunning ? 'blue' : 'gray'}
+          variant="light"
+          title={isFailed ? 'Ejecución fallida' : isRunning ? 'Ejecución en curso' : 'Ejecución no completada'}
+        >
           <Text size="sm" mb="xs">
             La ejecución <Text span ff="monospace" fw={700}>{data.execution.execution_id}</Text>{' '}
             {isFailed ? 'falló' : isRunning ? 'sigue en curso' : 'no completó'} durante el proceso de optimización.
@@ -83,7 +88,7 @@ const Results = () => {
             </Text>
           )}
         </Alert>
-        <InformacionEjecucion execution={data.execution} kpis={data.kpis} />
+        <ExecutionLivePanel execution={data.execution} />
       </Stack>
     );
   }
