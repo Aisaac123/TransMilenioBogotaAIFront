@@ -1,12 +1,24 @@
+import type { FitnessWeights } from './optimization.types';
+
 export interface ExecutionSummary {
   execution_id: string;
   timestamp: string;
   mode: string;
   status: string;
+  progress?: number;
+  current_generation?: number;
+  total_generations?: number;
   duration_seconds?: number;
   best_fitness?: number;
-  parameters?: Record<string, any>;
-  last_checkpoint?: string;
+  /** Hipervolumen del frente Pareto (solo ejecuciones NSGA-II/III). */
+  hypervolume?: number | null;
+  parameters?: Record<string, unknown>;
+  /** Algoritmo usado: 'weighted' | 'nsga2' | 'nsga3' (si el backend lo expone). */
+  algorithm_mode?: string | null;
+  /** Pool compartido de workers (solo mientras corre). */
+  workers?: Array<{ slot?: number; route?: number }> | null;
+  workers_held?: number | null;
+  workers_desired?: number | null;
 }
 
 export interface HistoryListResponse {
@@ -30,10 +42,11 @@ export interface ExecutionDetail {
   started_at?: string;
   estimated_completion?: string;
   error_message?: string;
-  parameters?: Record<string, any>;
-  fitness_weights?: Record<string, any>;
-  results_by_slot?: Record<string, any>;
-  kpis?: Record<string, any>;
+  parameters?: Record<string, unknown>;
+  fitness_weights?: Partial<FitnessWeights>;
+  results_by_slot?: Record<string, unknown>;
+  kpis?: Record<string, unknown>;
   duration_seconds?: number;
   population_size?: number;
+  algorithm_mode?: string | null;
 }

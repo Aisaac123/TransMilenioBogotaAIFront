@@ -1,4 +1,7 @@
 import { useNavigate } from 'react-router-dom';
+import { Card, Group, Stack, Text, ThemeIcon, UnstyledButton } from '@mantine/core';
+import { ArrowUpRight, Zap } from 'lucide-react';
+import SectionHeader from '../../components/ui/SectionHeader';
 
 interface QuickAction {
   id: string;
@@ -11,31 +14,52 @@ interface QuickActionsProps {
   actions: QuickAction[];
 }
 
-const QuickActionsPresenter = ({ actions }: QuickActionsProps) => {
+const QuickActions = ({ actions }: QuickActionsProps) => {
   const navigate = useNavigate();
 
   return (
-    <div className="bg-white dark:bg-[#1a1a2e] rounded-2xl shadow-xl p-6 border border-[#3EA32A]/20 dark:border-[#015EB0]/20 animate-slide-in">
-      <h3 className="text-xl font-bold text-[#191c1e] dark:text-white mb-6 flex items-center gap-2">
-        <span className="w-2 h-8 bg-[#3EA32A] rounded-full"></span>
-        Acciones Rápidas
-      </h3>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {actions.map((action) => (
-          <button
-            key={action.id}
-            onClick={() => navigate(action.path)}
-            className="flex items-center gap-4 p-5 rounded-xl border-2 border-[#3EA32A]/20 dark:border-[#015EB0]/30 hover:border-[#3EA32A] dark:hover:border-[#3EA32A] hover:bg-gradient-to-br hover:from-[#3EA32A]/5 hover:to-[#2E7A1F]/5 dark:hover:from-[#015EB0]/10 dark:hover:to-[#3EA32A]/10 transition-all duration-300 group transform hover:-translate-y-1 hover:shadow-lg"
-          >
-            <div className="text-[#3EA32A] dark:text-[#3EA32A] group-hover:scale-110 transition-transform duration-300">
-              {action.icon}
-            </div>
-            <span className="font-bold text-[#191c1e] dark:text-white group-hover:text-[#3EA32A] dark:group-hover:text-[#3EA32A] transition-colors">{action.label}</span>
-          </button>
-        ))}
-      </div>
-    </div>
+    <Card withBorder padding="lg" radius="lg" h="100%">
+      <Stack gap="lg">
+        <SectionHeader
+          title="Acciones Rápidas"
+          description="Siguiente paso del flujo de trabajo"
+          icon={<Zap size={18} />}
+        />
+        <Stack gap="xs">
+          {actions.map((action) => (
+            <UnstyledButton
+              key={action.id}
+              onClick={() => navigate(action.path)}
+              p="sm"
+              style={{
+                borderRadius: 'var(--mantine-radius-md)',
+                border: '1px solid var(--mantine-color-default-border)',
+                transition: 'border-color 150ms ease, background-color 150ms ease, transform 150ms ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = 'color-mix(in srgb, var(--mantine-color-dimmed) 40%, transparent)';
+                e.currentTarget.style.backgroundColor = 'var(--mantine-color-default-hover)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = 'var(--mantine-color-default-border)';
+                e.currentTarget.style.backgroundColor = 'transparent';
+              }}
+            >
+              <Group justify="space-between" wrap="nowrap">
+                <Group gap="sm" wrap="nowrap">
+                  <ThemeIcon variant="default" radius="md" size="md" className="icon-tile-accent">
+                    {action.icon}
+                  </ThemeIcon>
+                  <Text size="sm" fw={600}>{action.label}</Text>
+                </Group>
+                <ArrowUpRight size={16} style={{ color: 'var(--mantine-color-dimmed)' }} />
+              </Group>
+            </UnstyledButton>
+          ))}
+        </Stack>
+      </Stack>
+    </Card>
   );
 };
 
-export default QuickActionsPresenter;
+export default QuickActions;

@@ -1,4 +1,5 @@
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
+import { apiFetch } from './http';
 import type { DashboardResponse } from '../types/dashboard.types';
 
 export class DashboardApi {
@@ -9,14 +10,10 @@ export class DashboardApi {
   }
 
   async getDashboardData(): Promise<DashboardResponse> {
-    const response = await fetch(`${this.baseUrl}${API_ENDPOINTS.DASHBOARD}`, {
-      headers: {
-        'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-      },
-    });
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.DASHBOARD}`);
 
     if (!response.ok) {
-      throw new Error('Error fetching dashboard data');
+      throw new Error('Error al obtener los datos del panel');
     }
 
     return response.json();

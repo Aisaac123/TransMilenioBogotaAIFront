@@ -1,107 +1,150 @@
+import { Badge, Card, Stack, Table, Text } from '@mantine/core';
+import { Route as RouteIcon } from 'lucide-react';
+import SectionHeader from '../../components/ui/SectionHeader';
+import EmptyState from '../../components/ui/EmptyState';
+import { slotLabel } from '../../utils/format';
+
 interface RouteDetailsTableProps {
-  resultsBySlot: Record<string, any>;
+  resultsBySlot: Record<string, unknown>;
 }
 
-const RouteDetailsTable = ({ resultsBySlot }: RouteDetailsTableProps) => {
-  console.log('[RouteDetailsTable] resultsBySlot:', resultsBySlot);
-  const slotKeys = Object.keys(resultsBySlot);
+const adjustRouteName = (routeName: string): string => {
+  // "Ruta 0-3" → "Ruta 4": la franja ya se muestra en su propia columna.
+  const match = routeName.match(/Ruta \d+-(\d+)/);
+  if (match) return `Ruta ${parseInt(match[1], 10) + 1}`;
+  return routeName;
+};
 
-  // Función para ajustar el nombre de la ruta para que empiece en 1
-  const adjustRouteName = (routeName: string): string => {
-    // Extraer el número de ruta del nombre (ej: "Ruta 0-0" -> extraer el último número)
-    const match = routeName.match(/Ruta (\d+)-(\d+)/);
-    if (match) {
-      const slotNum = match[1];
-      const routeNum = parseInt(match[2], 10);
-      return `Ruta ${slotNum}-${routeNum + 1}`;
-    }
-    return routeName;
-  };
+interface FlatRoute {
+  slot: string;
+  routeIndex: number;
+  route_name?: string;
+  fitness_score?: number | null;
+  demand_served?: number | null;
+  total_distance_km?: number | null;
+  total_travel_time_min?: number | null;
+  num_stops?: number;
+}
 
-  // Aplanar todas las rutas de todos los slots en un solo array
-  const allRoutes: any[] = [];
-  slotKeys.forEach((slotKey) => {
+interface SlotRoute {
+  route_id?: string;
+  route_name?: string;
+  fitness_score?: number | null;
+  demand_served?: number | null;
+  total_distance_km?: number | null;
+  total_travel_time_min?: number | null;
+  stops?: unknown[];
+}
+
+const isSlotRoute = (value: unknown): value is SlotRoute =>
+  typeof value === 'object' && value !== null;
+
+const flattenRoutes = (resultsBySlot: Record<string, unknown>): FlatRoute[] => {
+  const allRoutes: FlatRoute[] = [];
+
+  Object.keys(resultsBySlot).forEach((slotKey) => {
     const slotData = resultsBySlot[slotKey];
-    console.log(`[RouteDetailsTable] slotKey: ${slotKey}, slotData:`, slotData);
+
     if (Array.isArray(slotData)) {
-      slotData.forEach((route: any, index: number) => {
-        console.log(`[RouteDetailsTable] route ${index}:`, route);
+      slotData.forEach((route: unknown, index: number) => {
+        if (!isSlotRoute(route)) return;
         allRoutes.push({
           slot: slotKey,
           routeIndex: index,
-          route_id: route.route_id,
           route_name: route.route_name ? adjustRouteName(route.route_name) : `Ruta ${index + 1}`,
           fitness_score: route.fitness_score,
           demand_served: route.demand_served,
           total_distance_km: route.total_distance_km,
           total_travel_time_min: route.total_travel_time_min,
-          num_stops: route.stops ? route.stops.length : 0
+          num_stops: route.stops ? route.stops.length : 0,
         });
-      });
-    } else if (slotData && typeof slotData === 'object') {
-      // Si slotData es un objeto con resumen, no hay rutas individuales
-      // En este caso, creamos una entrada con el resumen
-      allRoutes.push({
-        slot: slotKey,
-        routeIndex: 0,
-        fitness: slotData.best_fitness,
-        demand_served: slotData.demand_served,
-        avg_travel_time: slotData.avg_travel_time,
-        distance: slotData.total_distance,
-        num_stops: slotData.num_stops
       });
     }
   });
 
+  return allRoutes;
+};
+
+const fmt = (value: number | null | undefined, decimals = 2, suffix = '') =>
+  value != null ? `${value.toFixed(decimals)}${suffix}` : 'N/A';
+
+const RouteDetailsTable = ({ resultsBySlot }: RouteDetailsTableProps) => {
+  const allRoutes = flattenRoutes(resultsBySlot);
+
   return (
-    <div className="bg-white dark:bg-[#1a1a2e] rounded-2xl shadow-xl p-6 border border-[#3EA32A]/20 dark:border-[#015EB0]/20 animate-slide-in">
-      <h3 className="text-xl font-bold text-[#191c1e] dark:text-white mb-6 flex items-center gap-2">
-        <span className="w-2 h-8 bg-[#3EA32A] rounded-full"></span>
-        Detalle de Rutas Generadas
-      </h3>
-      {allRoutes.length === 0 ? (
-        <p className="text-sm text-[#5d3f3c] dark:text-gray-400">No hay rutas disponibles</p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b-2 border-[#3EA32A]/20 dark:border-[#015EB0]/20">
-                <th className="text-left py-3 px-4 font-bold text-[#191c1e] dark:text-white">Franja</th>
-                <th className="text-left py-3 px-4 font-bold text-[#191c1e] dark:text-white">Ruta</th>
-                <th className="text-left py-3 px-4 font-bold text-[#191c1e] dark:text-white">Fitness</th>
-                <th className="text-left py-3 px-4 font-bold text-[#191c1e] dark:text-white">Demanda</th>
-                <th className="text-left py-3 px-4 font-bold text-[#191c1e] dark:text-white">Distancia (km)</th>
-                <th className="text-left py-3 px-4 font-bold text-[#191c1e] dark:text-white">Tiempo (min)</th>
-                <th className="text-left py-3 px-4 font-bold text-[#191c1e] dark:text-white">Paradas</th>
-              </tr>
-            </thead>
-            <tbody>
+    <Card withBorder padding="lg" radius="lg" className="section-card">
+      <Stack gap="lg">
+        <SectionHeader
+          title="Detalle de Rutas Generadas"
+          description={`${allRoutes.length} ruta${allRoutes.length === 1 ? '' : 's'} en total`}
+          icon={<RouteIcon size={18} />}
+        />
+        {allRoutes.length === 0 ? (
+          <EmptyState
+            icon={<RouteIcon size={22} />}
+            title="Sin rutas generadas"
+            description="Esta ejecución no produjo rutas para mostrar."
+          />
+        ) : (
+          <Table highlightOnHover>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>Franja</Table.Th>
+                <Table.Th>Ruta</Table.Th>
+                <Table.Th>Fitness</Table.Th>
+                <Table.Th>Demanda</Table.Th>
+                <Table.Th>Distancia (km)</Table.Th>
+                <Table.Th>Tiempo (min)</Table.Th>
+                <Table.Th>Paradas</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
               {allRoutes.map((route, index) => (
-                <tr key={`${route.slot}-${route.routeIndex}-${index}`} className="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-[#2a2a4a]">
-                  <td className="py-3 px-4 text-[#191c1e] dark:text-white font-semibold">{route.slot}</td>
-                  <td className="py-3 px-4 text-[#191c1e] dark:text-white">{route.route_name || `Ruta ${route.routeIndex + 1}`}</td>
-                  <td className="py-3 px-4 text-[#191c1e] dark:text-white">
-                    {route.fitness_score !== undefined ? route.fitness_score.toFixed(2) : 'N/A'}
-                  </td>
-                  <td className="py-3 px-4 text-[#191c1e] dark:text-white">
-                    {route.demand_served !== undefined ? route.demand_served.toLocaleString() : 'N/A'}
-                  </td>
-                  <td className="py-3 px-4 text-[#191c1e] dark:text-white">
-                    {route.total_distance_km !== undefined ? route.total_distance_km.toFixed(2) : 'N/A'}
-                  </td>
-                  <td className="py-3 px-4 text-[#191c1e] dark:text-white">
-                    {route.total_travel_time_min !== undefined ? Math.round(route.total_travel_time_min) : 'N/A'}
-                  </td>
-                  <td className="py-3 px-4 text-[#191c1e] dark:text-white">
-                    {route.num_stops !== undefined ? route.num_stops : 'N/A'}
-                  </td>
-                </tr>
+                <Table.Tr key={`${route.slot}-${route.routeIndex}-${index}`}>
+                  <Table.Td>
+                    <Badge variant="light" color="gray" size="sm" radius="sm">
+                      {slotLabel(route.slot)}
+                    </Badge>
+                  </Table.Td>
+                  <Table.Td>
+                    <Text size="sm" fw={600}>{route.route_name || `Ruta ${route.routeIndex + 1}`}</Text>
+                  </Table.Td>
+                  <Table.Td>
+                    {route.fitness_score != null ? (
+                      <Badge
+                        variant="light"
+                        color={route.fitness_score >= 0.7 ? 'green' : route.fitness_score >= 0.4 ? 'yellow' : 'gray'}
+                        size="sm"
+                        radius="sm"
+                        style={{ fontFamily: 'ui-monospace, monospace' }}
+                      >
+                        {route.fitness_score.toFixed(3)}
+                      </Badge>
+                    ) : (
+                      'N/A'
+                    )}
+                  </Table.Td>
+                  <Table.Td>
+                    <Text size="sm" ff="monospace">
+                      {route.demand_served != null ? route.demand_served.toLocaleString() : 'N/A'}
+                    </Text>
+                  </Table.Td>
+                  <Table.Td>
+                    <Text size="sm" ff="monospace" c="dimmed">{fmt(route.total_distance_km)}</Text>
+                  </Table.Td>
+                  <Table.Td>
+                    <Text size="sm" ff="monospace" c="dimmed">{fmt(route.total_travel_time_min, 0)}</Text>
+                  </Table.Td>
+                  <Table.Td>
+                    <Text size="sm" fw={600}>{route.num_stops ?? 'N/A'}</Text>
+                  </Table.Td>
+                </Table.Tr>
               ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
+            </Table.Tbody>
+          </Table>
+        )}
+      </Stack>
+    </Card>
   );
 };
 

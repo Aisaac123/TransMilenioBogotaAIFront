@@ -25,8 +25,6 @@ export const useReports = () => {
       });
       downloadBlob(blob, `${executionId}_report.pdf`);
       return { success: true };
-    } catch (error) {
-      throw error;
     } finally {
       setIsGenerating(false);
     }
@@ -41,8 +39,6 @@ export const useReports = () => {
       });
       downloadBlob(blob, `${executionId}_report.xlsx`);
       return { success: true };
-    } catch (error) {
-      throw error;
     } finally {
       setIsGenerating(false);
     }
@@ -57,8 +53,6 @@ export const useReports = () => {
       });
       downloadBlob(blob, `${executionId}_report.html`);
       return { success: true };
-    } catch (error) {
-      throw error;
     } finally {
       setIsGenerating(false);
     }

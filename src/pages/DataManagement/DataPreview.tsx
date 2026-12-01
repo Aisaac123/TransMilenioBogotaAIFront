@@ -1,113 +1,98 @@
+import { ActionIcon, Badge, Card, Group, Stack, Text, ThemeIcon, Tooltip } from '@mantine/core';
+import { Database, FileSpreadsheet, FileText, Trash2 } from 'lucide-react';
 import type { UploadedFile } from '../../hooks/useDataManagement';
+import SectionHeader from '../../components/ui/SectionHeader';
+import EmptyState from '../../components/ui/EmptyState';
 
 interface DataPreviewProps {
   files: UploadedFile[];
   onDelete: (fileId: string) => void;
 }
 
-const DataPreviewPresenter = ({ files, onDelete }: DataPreviewProps) => {
-  const getStatusColor = (status: UploadedFile['status']) => {
-    switch (status) {
-      case 'valid':
-        return 'bg-[#3EA32A]/10 dark:bg-[#3EA32A]/20 text-[#3EA32A] dark:text-[#3EA32A] border border-[#3EA32A]/30';
-      case 'invalid':
-        return 'bg-[#ffdad6] dark:bg-red-900/20 text-[#93000a] dark:text-red-200 border border-[#ba1a1a] dark:border-red-600';
-      case 'validating':
-        return 'bg-[#0f172a]/10 dark:bg-[#015EB0]/20 text-[#0f172a] dark:text-[#015EB0] border border-[#0f172a]/30';
-      default:
-        return 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-300 dark:border-gray-600';
-    }
-  };
+const formatFileSize = (bytes: number) => {
+  if (bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.min(sizes.length - 1, Math.floor(Math.log(bytes) / Math.log(k)));
+  return `${Math.round(bytes / Math.pow(k, i) * 100) / 100} ${sizes[i]}`;
+};
 
-  const getStatusLabel = (status: UploadedFile['status']) => {
-    switch (status) {
-      case 'valid':
-        return 'Válido';
-      case 'invalid':
-        return 'Inválido';
-      case 'validating':
-        return 'Validando...';
-      default:
-        return status;
-    }
-  };
+const fileIcon = (type: UploadedFile['type']) =>
+  type === 'gtfs' ? <Database size={16} /> : <FileSpreadsheet size={16} />;
 
-  const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
-  };
-
+const DataPreview = ({ files, onDelete }: DataPreviewProps) => {
   return (
-    <div className="bg-white dark:bg-[#1a1a2e] rounded-2xl shadow-xl p-6 border border-[#3EA32A]/20 dark:border-[#015EB0]/20 animate-slide-in">
-      <h3 className="text-xl font-bold text-[#191c1e] dark:text-white mb-6 flex items-center gap-2">
-        <span className="w-2 h-8 bg-[#3EA32A] rounded-full"></span>
-        Archivos Cargados
-      </h3>
-      {files.length === 0 ? (
-        <div className="text-center py-12">
-          <div className="w-16 h-16 mx-auto mb-4 bg-[#3EA32A]/10 dark:bg-[#3EA32A]/10 rounded-full flex items-center justify-center">
-            <div className="w-8 h-8 bg-[#3EA32A]/20 dark:bg-[#3EA32A]/20 rounded-full"></div>
-          </div>
-          <p className="text-gray-500 dark:text-gray-400 text-sm">No hay archivos cargados</p>
-        </div>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-[#3EA32A]/20 dark:divide-[#015EB0]/20">
-            <thead className="bg-[#3EA32A]/5 dark:bg-[#015EB0]/10">
-              <tr>
-                <th className="px-6 py-4 text-left text-xs font-bold text-[#191c1e] dark:text-white uppercase tracking-wider">
-                  Nombre
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-[#191c1e] dark:text-white uppercase tracking-wider">
-                  Tipo
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-[#191c1e] dark:text-white uppercase tracking-wider">
-                  Tamaño
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-[#191c1e] dark:text-white uppercase tracking-wider">
-                  Estado
-                </th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-[#191c1e] dark:text-white uppercase tracking-wider">
-                  Acciones
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white dark:bg-[#1a1a2e] divide-y divide-[#3EA32A]/20 dark:divide-[#015EB0]/20">
-              {files.map((file) => (
-                <tr key={file.id} className="hover:bg-[#3EA32A]/5 dark:hover:bg-[#015EB0]/10 transition-colors">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-[#191c1e] dark:text-white">
-                    {file.name}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-[#5d3f3c] dark:text-gray-400">
-                    {file.type === 'gtfs' ? 'GTFS' : 'Demanda'}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-[#5d3f3c] dark:text-gray-400">
-                    {formatFileSize(file.size)}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full ${getStatusColor(file.status)}`}>
-                      {getStatusLabel(file.status)}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm">
-                    <button
-                      onClick={() => onDelete(file.id)}
-                      className="px-4 py-2 bg-[#3EA32A] hover:bg-[#2E7A1F] text-white rounded-lg transition-colors font-semibold text-xs shadow-md hover:shadow-lg"
+    <Card withBorder padding="lg" radius="lg" className="section-card">
+      <Stack gap="lg">
+        <SectionHeader
+          title="Archivos en sesión"
+          description={files.length > 0 ? `${files.length} archivo${files.length === 1 ? '' : 's'} verificado${files.length === 1 ? '' : 's'} localmente` : 'Verificación local de formato y tamaño'}
+          icon={<FileText size={18} />}
+        />
+
+        {files.length === 0 ? (
+          <EmptyState
+            icon={<FileText size={22} />}
+            title="Sin archivos en sesión"
+            description="Arrastra un GTFS .zip o una matriz de demanda para verificarlo."
+          />
+        ) : (
+          <Stack gap="xs">
+            {files.map((file) => (
+              <div key={file.id} className="file-row" style={{ padding: '10px 14px' }}>
+                <Group justify="space-between" wrap="nowrap" gap="sm">
+                  <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
+                    <ThemeIcon
+                      variant="default"
+                      radius="md"
+                      size="md"
+                      className="icon-tile-accent"
+                      style={file.status === 'invalid' ? { color: 'var(--mantine-color-red-6)' } : undefined}
                     >
-                      Eliminar
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
+                      {fileIcon(file.type)}
+                    </ThemeIcon>
+                    <div style={{ minWidth: 0 }}>
+                      <Text size="sm" fw={600} ff="monospace" truncate>
+                        {file.name}
+                      </Text>
+                      <Text size="xs" c="dimmed">
+                        {formatFileSize(file.size)} · {file.type === 'gtfs' ? 'GTFS' : 'Matriz de demanda'}
+                      </Text>
+                      {file.error && (
+                        <Text size="xs" c="red">{file.error}</Text>
+                      )}
+                    </div>
+                  </Group>
+                  <Group gap="xs" wrap="nowrap">
+                    <Badge
+                      size="sm"
+                      variant="light"
+                      color={file.status === 'valid' ? 'green' : 'red'}
+                      radius="sm"
+                    >
+                      {file.status === 'valid' ? 'Válido' : 'No válido'}
+                    </Badge>
+                    <Tooltip label="Quitar de la sesión">
+                      <ActionIcon
+                        variant="subtle"
+                        color="red"
+                        size="md"
+                        radius="md"
+                        onClick={() => onDelete(file.id)}
+                        aria-label={`Quitar ${file.name}`}
+                      >
+                        <Trash2 size={15} />
+                      </ActionIcon>
+                    </Tooltip>
+                  </Group>
+                </Group>
+              </div>
+            ))}
+          </Stack>
+        )}
+      </Stack>
+    </Card>
   );
 };
 
-export default DataPreviewPresenter;
+export default DataPreview;

@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useRetrain } from '../../hooks/useRetrain';
 import { useHistory } from '../../hooks/useHistory';
 import { resultsApi } from '../../services/api/resultsApi';
@@ -7,143 +7,53 @@ import ProgressIndicator from '../../components/shared/ProgressIndicator';
 import ExecutionLogs from '../../components/shared/ExecutionLogs';
 import OperationalParams from '../OptimizationEngine/OperationalParams';
 import GAParams from '../OptimizationEngine/GAParams';
-import FitnessSliders from '../OptimizationEngine/FitnessSliders';
+import WeightsSection from '../OptimizationEngine/WeightsSection';
+import AlgorithmConfig from '../OptimizationEngine/AlgorithmConfig';
 import VisualizationParams from '../OptimizationEngine/VisualizationParams';
 import BusinessParams from '../OptimizationEngine/BusinessParams';
-import { Square, ArrowRight, RefreshCw } from 'lucide-react';
-import type { OptimizationParams } from '../../services/types/optimization.types';
-import type { ExecutionSummary } from '../../services/types/history.types';
+import { ArrowRight, CheckCircle2, Database, RefreshCw, Square, XCircle } from 'lucide-react';
+import { Alert, Badge, Button, Card, Group, NumberInput, Select, SimpleGrid, Stack, Text } from '@mantine/core';
+import PageHeader from '../../components/ui/PageHeader';
+import SectionHeader from '../../components/ui/SectionHeader';
+import type { BusinessConfig } from '../../services/types/optimization.types';
+import { defaultOptimizationParams } from '../../config/defaultOptimizationParams';
 
-const RetrainEngineContainer = () => {
+const RetrainEngine = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isRunning, isCompleted, logs, progress, startRetrain, stopRetrain } = useRetrain();
+  const { isRunning, isCompleted, terminalStatus, logs, progress, stage, workers, startRetrain, stopRetrain, executionId: retrainExecutionId } = useRetrain();
   const historyParams = useMemo(() => ({ status: 'completed' }), []);
   const { history: executions } = useHistory(historyParams);
-  const [selectedExecution, setSelectedExecution] = useState<ExecutionSummary | null>(null);
-  const [checkpointPath, setCheckpointPath] = useState<string | null>(null);
+  const [searchParams] = useSearchParams();
+  const [selectedExecutionId, setSelectedExecutionId] = useState<string>(
+    () =>
+      (location.state as { selectedExecutionId?: string })?.selectedExecutionId ??
+      searchParams.get('exec') ??
+      ''
+  );
   const [additionalGenerations, setAdditionalGenerations] = useState(10);
-  const [params, setParams] = useState<OptimizationParams>({
-    operational: {
-      service_hours_start: 5,
-      service_hours_end: 23,
-      time_slot_interval: 30,
-      num_routes_per_slot: 10,
-      enable_time_slots: true
-    },
-    parameters: {
-      population_size: 100,
-      generations: 50,
-      mutation_rate: 0.1,
-      crossover_rate: 0.9,
-      elitism_count: 5,
-      tournament_size: 3,
-      min_route_length: 5,
-      max_route_length: 30,
-      distance_bias_km: [{ min: 0, max: 5, weight: 1.0 }],
-      enable_dijkstra_decoding: true,
-      max_travel_time_min: 60,
-      bus_capacity: 80,
-      checkpoint_interval: 10,
-      log_interval: 1,
-      demand_sample_ratio: 1.0,
-      demand_filter_threshold: 0,
-      enable_numpy_vectorization: true,
-      enable_spatial_index: true,
-      enable_performance_timer: false,
-      enable_connectivity_validation: true,
-      connectivity_penalty: 1000
-    },
-    fitness_weights: {
-      efficiency: 0.15,
-      economy: 0.15,
-      equity: 0.1,
-      coverage: 0.15,
-      transfers: 0.1,
-      speed: 0.1,
-      speed_max: 0.05,
-      road_capacity: 0.05,
-      road_class: 0.05,
-      travel_time_real: 0.05,
-      operating_cost: 0.05,
-      frequency: 0.05,
-      accessibility: 0.05,
-      bus_type_compatibility: 0.05,
-      population_density: 0.05,
-      redundancy: 0.05
-    },
-    visualization_config: {
-      visualization_graph: 'integrated_osm',
-      enable_visualization: true
-    },
-    business_config: {
-      morning_peak_start: 7,
-      morning_peak_end: 9,
-      afternoon_peak_start: 17,
-      afternoon_peak_end: 19,
-      peak_hour_speed_factor: 0.7,
-      urban_default_speed: 30,
-      highway_default_speed: 60,
-      trunk_default_speed: 40,
-      residential_default_speed: 20,
-      max_speed: 80,
-      crs_target: 'EPSG:4326',
-      crs_source: 'EPSG:4326',
-      min_stops: 10,
-      max_stops: 50,
-      min_routes_per_stop: 2,
-      max_distance: 20000,
-      min_distance: 1000,
-      demand_default: 100,
-      demand_min_threshold: 10,
-      demand_max_threshold: 1000,
-      demand_peak_hour_factor: 1.5,
-      stratification_default: 3,
-      stratification_buckets: null,
-      stratification_weights: null,
-      max_transfers: 3,
-      transfer_average_time: 5,
-      coverage_stop_radius: 500,
-      coverage_min: 0.7,
-      coverage_target: 0.9
-    },
-    mode: 'individual'
-  });
-  const [_hasSelectedExecution, _setHasSelectedExecution] = useState(false);
+  const [params, setParams] = useState(defaultOptimizationParams);
+  const [error, setError] = useState<string | null>(null);
 
-  // Cargar ejecución pre-seleccionada si viene de historial
-  useEffect(() => {
-    const state = location.state as { selectedExecutionId?: string };
-    if (state?.selectedExecutionId) {
-      const exec = executions.find(e => e.execution_id === state.selectedExecutionId);
-      if (exec) {
-        setSelectedExecution(exec);
-        _setHasSelectedExecution(true);
-        // Aquí cargaríamos los parámetros del endpoint
-        loadExecutionParams(state.selectedExecutionId);
-      }
-    }
-  }, [location.state, executions]);
+  const selectedExecution = useMemo(
+    () => executions.find(e => e.execution_id === selectedExecutionId) ?? null,
+    [executions, selectedExecutionId]
+  );
 
-  const loadExecutionParams = async (executionId: string) => {
+  const loadExecutionParams = useCallback(async (executionId: string) => {
     try {
       const results = await resultsApi.getResults(executionId);
-      console.log('Estructura de resultados del backend:', results);
-      
-      // Mapear la configuración del backend al formato del frontend
+
       if (results.ga_config) {
         const gaConfig = results.ga_config;
         setParams(prev => {
-          // Convertir distance_bias_km al formato correcto si viene como objeto simple
           let distanceBias = prev.parameters.distance_bias_km;
           if (gaConfig.distance_bias_km) {
             if (Array.isArray(gaConfig.distance_bias_km)) {
               distanceBias = gaConfig.distance_bias_km;
             } else if (typeof gaConfig.distance_bias_km === 'object') {
-              // Si viene como objeto simple {min, max, weight}, convertir a array
               distanceBias = [gaConfig.distance_bias_km];
             } else if (typeof gaConfig.distance_bias_km === 'number') {
-              // Si viene como número simple, crear un rango por defecto
               distanceBias = [{ min: 0, max: gaConfig.distance_bias_km, weight: 1.0 }];
             }
           }
@@ -152,50 +62,49 @@ const RetrainEngineContainer = () => {
             ...prev,
             parameters: {
               ...prev.parameters,
-              population_size: gaConfig.population_size || prev.parameters.population_size,
-              generations: gaConfig.generations || prev.parameters.generations,
-              mutation_rate: gaConfig.mutation_rate || prev.parameters.mutation_rate,
-              crossover_rate: gaConfig.crossover_rate || prev.parameters.crossover_rate,
-              elitism_count: gaConfig.elitism_count || prev.parameters.elitism_count,
-              tournament_size: gaConfig.tournament_size || prev.parameters.tournament_size,
-              min_route_length: gaConfig.min_route_length || prev.parameters.min_route_length,
-              max_route_length: gaConfig.max_route_length || prev.parameters.max_route_length,
+              population_size: gaConfig.population_size ?? prev.parameters.population_size,
+              generations: gaConfig.generations ?? prev.parameters.generations,
+              mutation_rate: gaConfig.mutation_rate ?? prev.parameters.mutation_rate,
+              crossover_rate: gaConfig.crossover_rate ?? prev.parameters.crossover_rate,
+              elitism_count: gaConfig.elitism_count ?? prev.parameters.elitism_count,
+              tournament_size: gaConfig.tournament_size ?? prev.parameters.tournament_size,
+              min_route_length: gaConfig.min_route_length ?? prev.parameters.min_route_length,
+              max_route_length: gaConfig.max_route_length ?? prev.parameters.max_route_length,
               distance_bias_km: distanceBias,
-              enable_dijkstra_decoding: gaConfig.enable_dijkstra_decoding ?? prev.parameters.enable_dijkstra_decoding,
-              max_travel_time_min: gaConfig.max_travel_time_min || prev.parameters.max_travel_time_min
+              max_travel_time_min: gaConfig.max_travel_time_min ?? prev.parameters.max_travel_time_min
             }
           };
         });
       }
-      
+
       if (results.operational_config) {
         const operationalConfig = results.operational_config;
         setParams(prev => ({
           ...prev,
           operational: {
-            service_hours_start: operationalConfig.service_hours_start || prev.operational.service_hours_start,
-            service_hours_end: operationalConfig.service_hours_end || prev.operational.service_hours_end,
-            time_slot_interval: operationalConfig.time_slot_interval || prev.operational.time_slot_interval,
-            num_routes_per_slot: operationalConfig.num_routes_per_slot || prev.operational.num_routes_per_slot,
+            service_hours_start: operationalConfig.service_hours_start ?? prev.operational.service_hours_start,
+            service_hours_end: operationalConfig.service_hours_end ?? prev.operational.service_hours_end,
+            time_slot_interval: operationalConfig.time_slot_interval ?? prev.operational.time_slot_interval,
+            num_routes_per_slot: operationalConfig.num_routes_per_slot ?? prev.operational.num_routes_per_slot,
             enable_time_slots: operationalConfig.enable_time_slots ?? prev.operational.enable_time_slots
           },
           parameters: {
             ...prev.parameters,
-            bus_capacity: operationalConfig.bus_capacity || prev.parameters.bus_capacity
+            bus_capacity: operationalConfig.bus_capacity ?? prev.parameters.bus_capacity
           }
         }));
       }
-      
+
       if (results.technical_config) {
         const technicalConfig = results.technical_config;
         setParams(prev => ({
           ...prev,
           parameters: {
             ...prev.parameters,
-            checkpoint_interval: technicalConfig.checkpoint_interval || prev.parameters.checkpoint_interval,
-            log_interval: technicalConfig.log_interval || prev.parameters.log_interval,
-            demand_sample_ratio: technicalConfig.demand_sample_ratio || prev.parameters.demand_sample_ratio,
-            demand_filter_threshold: technicalConfig.demand_filter_threshold || prev.parameters.demand_filter_threshold,
+            checkpoint_interval: technicalConfig.checkpoint_interval ?? prev.parameters.checkpoint_interval,
+            log_interval: technicalConfig.log_interval ?? prev.parameters.log_interval,
+            demand_sample_ratio: technicalConfig.demand_sample_ratio ?? prev.parameters.demand_sample_ratio,
+            demand_filter_threshold: technicalConfig.demand_filter_threshold ?? prev.parameters.demand_filter_threshold,
             enable_numpy_vectorization: technicalConfig.enable_numpy_vectorization ?? prev.parameters.enable_numpy_vectorization,
             enable_spatial_index: technicalConfig.enable_spatial_index ?? prev.parameters.enable_spatial_index,
             enable_performance_timer: technicalConfig.enable_performance_timer ?? prev.parameters.enable_performance_timer
@@ -206,27 +115,23 @@ const RetrainEngineContainer = () => {
           }
         }));
       }
-      
+
       if (results.fitness_weights) {
         const fitnessWeights = results.fitness_weights;
         setParams(prev => {
-          // Calcular la suma de los 6 pesos del backend
-          const backendSum = 
+          const backendSum =
             (fitnessWeights.efficiency || 0) +
             (fitnessWeights.economy || 0) +
             (fitnessWeights.equity || 0) +
             (fitnessWeights.coverage || 0) +
             (fitnessWeights.transfers || 0) +
             (fitnessWeights.speed || 0);
-          
-          // Calcular el remainder para completar 100%
+
           const remainder = Math.max(0, 1 - backendSum);
-          
-          // Distribuir el remainder entre los 9 campos faltantes
+
           const missingFields = [
-            'speed_max', 'road_capacity', 'road_class', 'travel_time_real',
-            'operating_cost', 'frequency', 'accessibility', 'bus_type_compatibility',
-            'population_density', 'redundancy'
+            'speed_max', 'route_directness', 'travel_time_real', 'operating_cost',
+            'accessibility', 'population_density', 'redundancy', 'emissions_estimate'
           ];
           const defaultValue = remainder / missingFields.length;
 
@@ -234,202 +139,230 @@ const RetrainEngineContainer = () => {
             ...prev,
             fitness_weights: {
               ...prev.fitness_weights,
-              efficiency: fitnessWeights.efficiency !== undefined ? fitnessWeights.efficiency : prev.fitness_weights.efficiency,
-              economy: fitnessWeights.economy !== undefined ? fitnessWeights.economy : prev.fitness_weights.economy,
-              equity: fitnessWeights.equity !== undefined ? fitnessWeights.equity : prev.fitness_weights.equity,
-              coverage: fitnessWeights.coverage !== undefined ? fitnessWeights.coverage : prev.fitness_weights.coverage,
-              transfers: fitnessWeights.transfers !== undefined ? fitnessWeights.transfers : prev.fitness_weights.transfers,
-              speed: fitnessWeights.speed !== undefined ? fitnessWeights.speed : prev.fitness_weights.speed,
-              // Campos faltantes con valores calculados para completar 100%
-              speed_max: fitnessWeights.speed_max !== undefined ? fitnessWeights.speed_max : defaultValue,
-              road_capacity: fitnessWeights.road_capacity !== undefined ? fitnessWeights.road_capacity : defaultValue,
-              road_class: fitnessWeights.road_class !== undefined ? fitnessWeights.road_class : defaultValue,
-              travel_time_real: fitnessWeights.travel_time_real !== undefined ? fitnessWeights.travel_time_real : defaultValue,
-              operating_cost: fitnessWeights.operating_cost !== undefined ? fitnessWeights.operating_cost : defaultValue,
-              frequency: fitnessWeights.frequency !== undefined ? fitnessWeights.frequency : defaultValue,
-              accessibility: fitnessWeights.accessibility !== undefined ? fitnessWeights.accessibility : defaultValue,
-              bus_type_compatibility: fitnessWeights.bus_type_compatibility !== undefined ? fitnessWeights.bus_type_compatibility : defaultValue,
-              population_density: fitnessWeights.population_density !== undefined ? fitnessWeights.population_density : defaultValue,
-              redundancy: fitnessWeights.redundancy !== undefined ? fitnessWeights.redundancy : defaultValue
+              efficiency: fitnessWeights.efficiency != null ? fitnessWeights.efficiency : prev.fitness_weights.efficiency,
+              economy: fitnessWeights.economy != null ? fitnessWeights.economy : prev.fitness_weights.economy,
+              equity: fitnessWeights.equity != null ? fitnessWeights.equity : prev.fitness_weights.equity,
+              coverage: fitnessWeights.coverage != null ? fitnessWeights.coverage : prev.fitness_weights.coverage,
+              transfers: fitnessWeights.transfers != null ? fitnessWeights.transfers : prev.fitness_weights.transfers,
+              speed: fitnessWeights.speed != null ? fitnessWeights.speed : prev.fitness_weights.speed,
+              speed_max: fitnessWeights.speed_max != null ? fitnessWeights.speed_max : defaultValue,
+              route_directness: fitnessWeights.route_directness != null ? fitnessWeights.route_directness : defaultValue,
+              travel_time_real: fitnessWeights.travel_time_real != null ? fitnessWeights.travel_time_real : defaultValue,
+              operating_cost: fitnessWeights.operating_cost != null ? fitnessWeights.operating_cost : defaultValue,
+              accessibility: fitnessWeights.accessibility != null ? fitnessWeights.accessibility : defaultValue,
+              population_density: fitnessWeights.population_density != null ? fitnessWeights.population_density : defaultValue,
+              redundancy: fitnessWeights.redundancy != null ? fitnessWeights.redundancy : defaultValue,
+              emissions_estimate: fitnessWeights.emissions_estimate != null ? fitnessWeights.emissions_estimate : defaultValue
             }
           };
         });
       }
-      
+
+      // `results.parameters` mezcla campos GA/operacionales: solo se
+      // rescatan las claves que realmente pertenecen a BusinessConfig.
       if (results.parameters) {
+        const businessKeys = Object.keys(defaultOptimizationParams.business_config ?? {});
+        const businessPatch = Object.fromEntries(
+          Object.entries(results.parameters).filter(([k]) => businessKeys.includes(k))
+        );
+        if (Object.keys(businessPatch).length > 0) {
+          setParams(prev => ({
+            ...prev,
+            business_config: { ...prev.business_config, ...businessPatch } as BusinessConfig,
+          }));
+        }
+      }
+
+      // Restaurar modo cromosoma + bloque multi-objetivo del snapshot
+      // (request v2). Sin esto, reentrenar una ejecución 'map' o NSGA
+      // degradaría a 'individual'/'weighted' porque `mode` del config
+      // sobreescribe optimization_mode en apply_config_dict.
+      const chromosomeMode = results.multi_objective?.optimization_mode
+        ?? (results.execution?.mode === 'map' ? 'map' : results.execution?.mode === 'mapa' ? 'map' : 'individual');
+      const mo = results.multi_objective;
+      if (mo) {
+        const isNsga = mo.algorithm_mode === 'nsga2' || mo.algorithm_mode === 'nsga3';
+        // `island` viaja como flag booleano; island_params puede venir {}.
+        // Si venía vacío, el backend aplicó los defaults de IslandParams
+        // (num_islands=4, ring, ...): hay que reenviarlos o el retrain
+        // resolvería num_islands=1 y apagaría las islas.
+        // El backend enciende islas con `island OR island_params` (OR
+        // inclusivo), así que el flag solo no basta para apagarlas.
+        const islandEnabled = isNsga && (mo.island === true || mo.island_params != null);
+        const ISLAND_DEFAULTS = {
+          num_islands: 4, topology: 'ring' as const, migration_interval: 5,
+          migrants_count: 1, migrant_policy: 'crowding' as const, adaptive: true,
+        };
         setParams(prev => ({
           ...prev,
-          business_config: {
-            ...prev.business_config,
-            ...results.parameters
-          }
+          mode: chromosomeMode,
+          algorithm_mode: mo.algorithm_mode ?? prev.algorithm_mode,
+          objectives: mo.objectives ?? prev.objectives,
+          normalization_mode: mo.normalization_mode ?? prev.normalization_mode,
+          nsga_params: mo.nsga_params ?? prev.nsga_params,
+          island_params: islandEnabled ? { ...ISLAND_DEFAULTS, ...(mo.island_params ?? {}) } : null,
+        }));
+      } else {
+        setParams(prev => ({
+          ...prev,
+          mode: chromosomeMode,
+          ...(results.execution?.algorithm_mode
+            ? { algorithm_mode: results.execution.algorithm_mode }
+            : {}),
         }));
       }
-      
-      // Guardar el checkpoint path de kpis
-      if (results.kpis && results.kpis.last_checkpoint) {
-        setCheckpointPath(results.kpis.last_checkpoint);
-        console.log('[RetrainEngine] checkpointPath guardado:', results.kpis.last_checkpoint);
-      }
-      
-      console.log('Parámetros cargados para ejecución:', executionId);
-    } catch (error) {
-      console.error('Error al cargar parámetros:', error);
+
+    } catch {
+      setError('Error al cargar los parámetros de la ejecución seleccionada.');
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedExecutionId) return;
+    const executionId = selectedExecutionId;
+    void Promise.resolve().then(() => loadExecutionParams(executionId));
+  }, [selectedExecutionId, loadExecutionParams]);
 
   const handleStartRetrain = () => {
     if (selectedExecution) {
-      // Usar checkpointPath guardado de kpis.last_checkpoint
-      if (!checkpointPath) {
-        alert('No se puede reentrenar: no hay checkpoint disponible para esta ejecución. El backend no devolvió el path del checkpoint en kpis.last_checkpoint.');
-        return;
-      }
-      console.log('[RetrainEngine] checkpointPath:', checkpointPath);
+      setError(null);
       startRetrain({
-        checkpoint_path: checkpointPath,
+        source_execution_id: selectedExecution.execution_id,
         additional_generations: additionalGenerations,
         config: params
       });
     }
   };
 
-  const handleOperationalChange = (operational: typeof params.operational) => {
-    setParams({ ...params, operational });
+  const STATUS_LABELS: Record<string, string> = {
+    completed: 'Completada',
+    failed: 'Fallida',
+    running: 'En curso',
+    pending: 'En cola',
+    cancelled: 'Detenida',
+    canceled: 'Detenida',
   };
-
-  const handleGAChange = (parameters: typeof params.parameters) => {
-    setParams({ ...params, parameters });
-  };
-
-  const handleFitnessChange = (fitness_weights: typeof params.fitness_weights) => {
-    setParams({ ...params, fitness_weights });
-  };
-
-  const handleVisualizationChange = (visualization_config: typeof params.visualization_config) => {
-    setParams({ ...params, visualization_config });
-  };
-
-  const handleBusinessChange = (business_config: typeof params.business_config) => {
-    setParams({ ...params, business_config });
-  };
+  const executionOptions = executions.map((exec) => ({
+    value: exec.execution_id,
+    label: `${exec.execution_id} — ${STATUS_LABELS[exec.status] ?? exec.status}`,
+  }));
 
   return (
-    <div className="space-y-8 animate-fade-in">
-      <div className="bg-gradient-to-r from-[#3EA32A] to-[#2E7A1F] dark:from-[#1a3a5c] dark:to-[#015EB0] rounded-2xl p-8 shadow-2xl">
-        <h1 className="text-4xl font-bold text-white mb-2">Reentrenar Modelo</h1>
-        <p className="text-gray-200 dark:text-gray-300">Continúa el entrenamiento de un modelo existente desde un checkpoint</p>
-      </div>
+    <Stack gap="xl">
+      <PageHeader
+        title="Reentrenar Modelo"
+        description="Continúa el entrenamiento de un modelo existente desde un checkpoint"
+      />
+
+      {error && <Alert color="red" variant="light">{error}</Alert>}
 
       {!isRunning && !isCompleted && (
         <>
-          <div className="bg-white dark:bg-[#1a1a2e] rounded-2xl shadow-xl p-6 border border-[#926f6b] dark:border-[#015EB0]/20">
-            <h3 className="text-xl font-bold text-[#191c1e] dark:text-white mb-6 flex items-center gap-2">
-              <span className="w-2 h-8 bg-[#e31e24] rounded-full"></span>
-              Seleccionar Ejecución
-            </h3>
-            
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-semibold text-[#191c1e] dark:text-white mb-2">
-                  Ejecución a Reentrenar
-                </label>
-                <select
-                  value={selectedExecution?.execution_id || ''}
-                  onChange={(e) => {
-                    const exec = executions.find(ex => ex.execution_id === e.target.value);
-                    setSelectedExecution(exec || null);
-                    _setHasSelectedExecution(!!exec);
-                    if (exec) {
-                      loadExecutionParams(exec.execution_id);
-                    }
-                  }}
-                  className="w-full px-4 py-3 rounded-lg border-2 border-[#926f6b] dark:border-[#015EB0]/30 bg-white dark:bg-[#2a2a4a] text-[#191c1e] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#3EA32A]"
-                >
-                  <option value="">Selecciona una ejecución...</option>
-                  {executions.map((exec) => (
-                    <option key={exec.execution_id} value={exec.execution_id}>
-                      {exec.execution_id} - {exec.status}
-                    </option>
-                  ))}
-                </select>
-              </div>
+          <Card withBorder padding="lg" radius="lg" className="section-card">
+            <Stack gap="lg">
+              <SectionHeader
+                title="Seleccionar Ejecución"
+                description="Elige el modelo base y los parámetros de continuación"
+                icon={<Database size={18} />}
+              />
+
+              <Select
+                label="Ejecución a Reentrenar"
+                placeholder="Selecciona una ejecución..."
+                data={executionOptions}
+                value={selectedExecution?.execution_id || null}
+                onChange={(value) => setSelectedExecutionId(value ?? '')}
+                searchable
+              />
 
               {selectedExecution && (
-                <div className="bg-[#f7f9fb] dark:bg-[#2a2a4a] rounded-lg p-4 border border-[#926f6b] dark:border-[#015EB0]/30">
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <span className="font-semibold text-[#191c1e] dark:text-white">ID:</span>
-                      <span className="text-[#191c1e] dark:text-gray-300 ml-2">{selectedExecution.execution_id}</span>
+                <Card withBorder padding="md" radius="lg">
+                  <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="sm">
+                    <div className="spec-tile">
+                      <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }} mb={2}>ID</Text>
+                      <Text size="sm" fw={600} ff="monospace">{selectedExecution.execution_id.slice(0, 13)}</Text>
                     </div>
-                    <div>
-                      <span className="font-semibold text-[#191c1e] dark:text-white">Estado:</span>
-                      <span className="text-[#191c1e] dark:text-gray-300 ml-2">{selectedExecution.status}</span>
+                    <div className="spec-tile">
+                      <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }} mb={2}>Estado</Text>
+                      <Badge
+                        variant="light"
+                        size="sm"
+                        radius="sm"
+                        color={selectedExecution.status === 'completed' ? 'green' : selectedExecution.status === 'failed' ? 'red' : 'yellow'}
+                        leftSection={selectedExecution.status === 'completed' ? <CheckCircle2 size={12} /> : selectedExecution.status === 'failed' ? <XCircle size={12} /> : undefined}
+                      >
+                        {STATUS_LABELS[selectedExecution.status] ?? selectedExecution.status}
+                      </Badge>
                     </div>
-                    <div>
-                      <span className="font-semibold text-[#191c1e] dark:text-white">Fecha:</span>
-                      <span className="text-[#191c1e] dark:text-gray-300 ml-2">{new Date(selectedExecution.timestamp).toLocaleString('es-CO')}</span>
+                    <div className="spec-tile">
+                      <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }} mb={2}>Fecha</Text>
+                      <Text size="sm">{new Date(selectedExecution.timestamp).toLocaleString('es-CO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</Text>
                     </div>
-                    <div>
-                      <span className="font-semibold text-[#191c1e] dark:text-white">Checkpoint:</span>
-                      <span className="text-[#191c1e] dark:text-gray-300 ml-2">/data/checkpoints/{selectedExecution.execution_id}.pkl</span>
+                    <div className="spec-tile">
+                      <Text size="xs" c="dimmed" tt="uppercase" fw={700} style={{ letterSpacing: '0.06em' }} mb={2}>Checkpoint</Text>
+                      <Text size="sm" c="dimmed">Se usa el modelo guardado de esta ejecución</Text>
                     </div>
-                  </div>
-                </div>
+                  </SimpleGrid>
+                </Card>
               )}
 
-              <div>
-                <label className="block text-sm font-semibold text-[#191c1e] dark:text-white mb-2">
-                  Generaciones Adicionales
-                </label>
-                <input
-                  type="number"
-                  value={additionalGenerations}
-                  onChange={(e) => setAdditionalGenerations(parseInt(e.target.value))}
-                  min="1"
-                  max="1000"
-                  className="w-full px-4 py-3 rounded-lg border-2 border-[#926f6b] dark:border-[#015EB0]/30 bg-white dark:bg-[#2a2a4a] text-[#191c1e] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#3EA32A]"
-                />
-              </div>
+              <NumberInput
+                label="Generaciones Adicionales"
+                description="Iteraciones extra sobre el checkpoint seleccionado"
+                value={additionalGenerations}
+                onChange={(v) => setAdditionalGenerations(typeof v === 'number' ? v : 10)}
+                min={1}
+                max={1000}
+                w={240}
+              />
 
-              <div className="flex gap-4">
-                <button
+              <div>
+                <Button
+                  variant="filled"
+                  leftSection={<RefreshCw size={18} />}
                   onClick={handleStartRetrain}
                   disabled={!selectedExecution}
-                  className="flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-[#3EA32A] to-[#2E7A1F] text-white rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed font-bold shadow-md"
+                  size="lg"
                 >
-                  <RefreshCw className="w-5 h-5" />
                   Iniciar Reentrenamiento
-                </button>
+                </Button>
               </div>
-            </div>
-          </div>
+            </Stack>
+          </Card>
 
           {selectedExecution && (
             <>
-              <OperationalParams 
-                params={params.operational} 
-                onChange={handleOperationalChange}
+              <OperationalParams
+                params={params.operational}
+                onChange={(operational) => setParams({ ...params, operational })}
+                disabled={isRunning}
+                mode={params.mode}
+              />
+              <GAParams
+                params={params.parameters}
+                onChange={(parameters) => setParams({ ...params, parameters })}
                 disabled={isRunning}
               />
-              <GAParams 
-                params={params.parameters} 
-                onChange={handleGAChange}
+              <WeightsSection
+                weights={params.fitness_weights}
+                onChange={(fitness_weights) => setParams({ ...params, fitness_weights })}
+                disabled={isRunning}
+                algorithmMode={params.algorithm_mode}
+                chromosomeMode={params.mode}
+              />
+              <AlgorithmConfig
+                params={params}
+                onChange={(p) => setParams(p)}
                 disabled={isRunning}
               />
-              <FitnessSliders 
-                weights={params.fitness_weights} 
-                onChange={handleFitnessChange}
-                disabled={isRunning}
-              />
-              <VisualizationParams 
+              <VisualizationParams
                 params={params.visualization_config || { visualization_graph: 'integrated_osm', enable_visualization: true }}
-                onChange={handleVisualizationChange}
+                onChange={(visualization_config) => setParams({ ...params, visualization_config })}
                 disabled={isRunning}
               />
-              <BusinessParams 
+              <BusinessParams
                 params={params.business_config || {}}
-                onChange={handleBusinessChange}
+                onChange={(business_config) => setParams({ ...params, business_config })}
                 disabled={isRunning}
               />
             </>
@@ -439,31 +372,34 @@ const RetrainEngineContainer = () => {
 
       {(isRunning || isCompleted) && (
         <>
-          <div className="flex gap-4 mb-6">
-            <button
+          <Group gap="sm">
+            <Button
+              size="lg"
+              variant="light"
+              color="red"
+              leftSection={<Square size={18} />}
               onClick={stopRetrain}
               disabled={!isRunning}
-              className="flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-[#e31e24] to-[#c00014] text-white rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed font-bold shadow-md"
             >
-              <Square className="w-5 h-5" />
               Detener
-            </button>
-            <button
-              onClick={() => navigate('/results')}
-              disabled={!isCompleted}
-              className="flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-[#0f172a] to-[#475569] text-white rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed font-bold shadow-md"
+            </Button>
+            <Button
+              size="lg"
+              variant="light"
+              rightSection={<ArrowRight size={18} />}
+              onClick={() => navigate(retrainExecutionId ? `/results/${retrainExecutionId}` : '/results')}
+              disabled={!retrainExecutionId && !isCompleted}
             >
-              <ArrowRight className="w-5 h-5" />
-              Ver Resultados
-            </button>
-          </div>
+              {isRunning ? 'Ver Detalles' : 'Ver Resultados'}
+            </Button>
+          </Group>
 
-          <ProgressIndicator progress={progress} isRunning={isRunning} isCompleted={isCompleted} />
+          <ProgressIndicator progress={progress} isRunning={isRunning} isCompleted={isCompleted} terminalStatus={terminalStatus} stage={stage} workers={workers} executionId={retrainExecutionId} />
           <ExecutionLogs logs={logs} />
         </>
       )}
-    </div>
+    </Stack>
   );
 };
 
-export default RetrainEngineContainer;
+export default RetrainEngine;

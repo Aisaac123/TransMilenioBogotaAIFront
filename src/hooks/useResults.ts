@@ -2,31 +2,40 @@ import { useState, useEffect } from 'react';
 import type { OptimizationResults } from '../services/types/optimization.types';
 import { resultsApi } from '../services/api/resultsApi';
 
-export const useResults = (executionId?: string) => {
-  const [data, setData] = useState<OptimizationResults | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  
-  useEffect(() => {
-    const loadResults = async () => {
-      if (!executionId) {
-        setIsLoading(false);
-        return;
-      }
+interface ResultsState {
+  forId: string;
+  data?: OptimizationResults;
+  error?: string;
+}
 
-      try {
-        setIsLoading(true);
-        const results = await resultsApi.getResults(executionId);
-        setData(results);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Error loading results');
-      } finally {
-        setIsLoading(false);
-      }
+export const useResults = (executionId?: string, refreshKey = 0) => {
+  const [state, setState] = useState<ResultsState | null>(null);
+
+  useEffect(() => {
+    if (!executionId) return;
+    let cancelled = false;
+    resultsApi
+      .getResults(executionId)
+      .then((data) => {
+        if (!cancelled) setState({ forId: executionId, data });
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setState({
+            forId: executionId,
+            error: err instanceof Error ? err.message : 'Error al cargar los resultados',
+          });
+        }
+      });
+    return () => {
+      cancelled = true;
     };
-    
-    loadResults();
-  }, [executionId]);
-  
-  return { data, isLoading, error };
+  }, [executionId, refreshKey]);
+
+  const isCurrent = !!executionId && state?.forId === executionId;
+  return {
+    data: isCurrent ? state?.data ?? null : null,
+    isLoading: !!executionId && !isCurrent,
+    error: isCurrent ? state?.error ?? null : null,
+  };
 };

@@ -1,4 +1,5 @@
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
+import { apiFetch } from './http';
 import type { HistoryListResponse, ExecutionDetail } from '../types/history.types';
 
 export class HistoryApi {
@@ -25,52 +26,37 @@ export class HistoryApi {
       });
     }
 
-    const response = await fetch(
-      `${this.baseUrl}${API_ENDPOINTS.HISTORY}?${queryParams}`,
-      {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-        },
-      }
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.HISTORY}?${queryParams}`
     );
 
     if (!response.ok) {
-      throw new Error('Error fetching history');
+      throw new Error('Error al obtener el historial');
     }
 
     return response.json();
   }
 
   async getExecutionDetail(executionId: string): Promise<ExecutionDetail> {
-    const response = await fetch(
-      `${this.baseUrl}${API_ENDPOINTS.HISTORY_DETAIL(executionId)}`,
-      {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-        },
-      }
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.HISTORY_DETAIL(executionId)}`
     );
 
     if (!response.ok) {
-      throw new Error('Error fetching execution detail');
+      throw new Error('Error al obtener el detalle de la ejecución');
     }
 
     return response.json();
   }
 
   async deleteExecution(executionId: string): Promise<void> {
-    const response = await fetch(
+    const response = await apiFetch(
       `${this.baseUrl}${API_ENDPOINTS.HISTORY_DELETE(executionId)}`,
-      {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-        },
-      }
+      { method: 'DELETE' }
     );
 
     if (!response.ok) {
-      throw new Error('Error deleting execution');
+      throw new Error('Error al eliminar la ejecución');
     }
   }
 }

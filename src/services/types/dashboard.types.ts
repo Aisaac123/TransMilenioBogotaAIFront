@@ -3,7 +3,7 @@ export interface DashboardKPIs {
   completed_executions: number;
   failed_executions: number;
   avg_duration_seconds: number;
-  best_fitness_all_time: number;
+  best_fitness_all_time: number | null;
 }
 
 export interface DashboardExecution {
@@ -11,7 +11,7 @@ export interface DashboardExecution {
   timestamp: string;
   mode: string;
   status: string;
-  best_fitness: number;
+  best_fitness: number | null;
 }
 
 export interface SystemStatus {

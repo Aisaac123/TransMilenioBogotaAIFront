@@ -1,29 +1,31 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './auth/context/AuthContext';
-import { ThemeProvider } from './contexts/ThemeContext';
 import { ProtectedRoute } from './auth/components/ProtectedRoute';
 import Login from './auth/components/Login';
 import Register from './auth/components/Register';
-import MainLayout from './components/layout/MainLayout';
+import AppLayout from './components/layout/AppLayout';
 import Dashboard from './pages/Dashboard/Dashboard';
 import DataManagement from './pages/DataManagement/DataManagement';
 import OptimizationEngine from './pages/OptimizationEngine/OptimizationEngine';
 import RetrainEngine from './pages/RetrainEngine/RetrainEngine';
 import Results from './pages/Results/Results';
+import ParetoExplorer from './pages/Results/ParetoExplorer';
 import History from './pages/History/History';
 import Reports from './pages/Reports/Reports';
+import SystemStatusPage from './pages/System/SystemStatusPage';
+import ErrorBoundary from './components/ui/ErrorBoundary';
 
 const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      
+
       <Route
         path="/"
         element={
           <ProtectedRoute>
-            <MainLayout />
+            <AppLayout />
           </ProtectedRoute>
         }
       >
@@ -33,24 +35,28 @@ const AppRoutes = () => {
         <Route path="optimization" element={<OptimizationEngine />} />
         <Route path="retrain" element={<RetrainEngine />} />
         <Route path="results" element={<Results />} />
+        <Route path="results/:executionId" element={<Results />} />
+        <Route path="pareto/:executionId" element={<ParetoExplorer />} />
         <Route path="history" element={<History />} />
         <Route path="reports" element={<Reports />} />
+        <Route path="sistema" element={<SystemStatusPage />} />
       </Route>
-      
-      <Route path="*" element={<Navigate to="/login" replace />} />
+
+      {/* Ruta desconocida → home: ProtectedRoute decide login vs dashboard. */}
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 };
 
 const App = () => {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <ErrorBoundary>
           <AppRoutes />
-        </BrowserRouter>
-      </AuthProvider>
-    </ThemeProvider>
+        </ErrorBoundary>
+      </BrowserRouter>
+    </AuthProvider>
   );
 };
 

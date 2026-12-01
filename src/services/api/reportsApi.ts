@@ -1,4 +1,5 @@
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
+import { apiFetch } from './http';
 import type { ReportRequest } from '../types/reports.types';
 
 export class ReportsApi {
@@ -9,60 +10,57 @@ export class ReportsApi {
   }
 
   async generatePdfReport(request: ReportRequest): Promise<Blob> {
-    const response = await fetch(
+    const response = await apiFetch(
       `${this.baseUrl}${API_ENDPOINTS.REPORTS_PDF}`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
         },
         body: JSON.stringify(request),
       }
     );
 
     if (!response.ok) {
-      throw new Error('Error generating PDF report');
+      throw new Error('Error al generar el informe PDF');
     }
 
     return response.blob();
   }
 
   async generateExcelReport(request: ReportRequest): Promise<Blob> {
-    const response = await fetch(
+    const response = await apiFetch(
       `${this.baseUrl}${API_ENDPOINTS.REPORTS_EXCEL}`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
         },
         body: JSON.stringify(request),
       }
     );
 
     if (!response.ok) {
-      throw new Error('Error generating Excel report');
+      throw new Error('Error al generar el informe Excel');
     }
 
     return response.blob();
   }
 
   async generateHtmlReport(request: ReportRequest): Promise<Blob> {
-    const response = await fetch(
+    const response = await apiFetch(
       `${this.baseUrl}${API_ENDPOINTS.REPORTS_HTML}`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
         },
         body: JSON.stringify(request),
       }
     );
 
     if (!response.ok) {
-      throw new Error('Error generating HTML report');
+      throw new Error('Error al generar el informe HTML');
     }
 
     return response.blob();

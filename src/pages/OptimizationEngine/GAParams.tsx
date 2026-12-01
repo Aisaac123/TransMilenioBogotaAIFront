@@ -1,15 +1,27 @@
-import type { GAParams, DistanceBiasRange } from '../../services/types/optimization.types';
-import { Plus, Trash2 } from 'lucide-react';
+import { useMemo } from 'react';
+import { Accordion, ActionIcon, Button, Card, Group, NumberInput, Stack, Text } from '@mantine/core';
+import { Dna, Plus, SlidersHorizontal, Trash2 } from 'lucide-react';
+import type { GAParams as GAParamsData, DistanceBiasRange } from '../../services/types/optimization.types';
 import InfoTooltip from '../../components/ui/InfoTooltip';
+import { BoolField, FieldGrid, IntSliderField, NumField, SectionCard, SelectField, SubsectionLabel } from '../../components/ui/ParamField';
 
 interface GAParamsProps {
-  params: GAParams;
-  onChange: (params: GAParams) => void;
+  params: GAParamsData;
+  onChange: (params: GAParamsData) => void;
   disabled: boolean;
 }
 
-const GAParamsPresenter = ({ params, onChange, disabled }: GAParamsProps) => {
-  const handleChange = (field: keyof GAParams, value: number | boolean) => {
+/** Presets de esfuerzo: solo tocan población y generaciones. */
+const EFFORT_PRESETS = [
+  { key: 'quick', label: 'Prueba rápida', population: 10, generations: 10, hint: 'Minutos — para validar configuración' },
+  { key: 'balanced', label: 'Equilibrada', population: 30, generations: 30, hint: 'Balance tiempo/calidad' },
+  { key: 'production', label: 'Producción', population: 60, generations: 100, hint: 'Máxima calidad — horas' },
+] as const;
+
+const pct = (v: number) => `${(v * 100).toFixed(0)}%`;
+
+const GAParamsEditor = ({ params, onChange, disabled }: GAParamsProps) => {
+  const handleChange = (field: keyof GAParamsData, value: number | boolean | string) => {
     onChange({ ...params, [field]: value });
   };
 
@@ -25,292 +37,199 @@ const GAParamsPresenter = ({ params, onChange, disabled }: GAParamsProps) => {
   };
 
   const removeDistanceBiasRange = (index: number) => {
-    const newDistanceBias = params.distance_bias_km.filter((_, i) => i !== index);
-    onChange({ ...params, distance_bias_km: newDistanceBias });
+    onChange({ ...params, distance_bias_km: params.distance_bias_km.filter((_, i) => i !== index) });
+  };
+
+  const activePreset = useMemo(
+    () => EFFORT_PRESETS.find(
+      (p) => p.population === params.population_size && p.generations === params.generations,
+    )?.key ?? null,
+    [params.population_size, params.generations],
+  );
+
+  const applyPreset = (key: (typeof EFFORT_PRESETS)[number]['key']) => {
+    const preset = EFFORT_PRESETS.find((p) => p.key === key);
+    if (preset) {
+      onChange({ ...params, population_size: preset.population, generations: preset.generations });
+    }
   };
 
   return (
-    <div className="bg-white dark:bg-[#1a1a2e] rounded-2xl shadow-xl p-6 border border-[#926f6b] dark:border-[#015EB0]/20 animate-slide-in">
-      <h3 className="text-xl font-bold text-[#191c1e] dark:text-white mb-6 flex items-center gap-2">
-        <span className="w-2 h-8 bg-[#e31e24] rounded-full"></span>
-        Parámetros del Algoritmo Genético
-      </h3>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div>
-          <label className="block text-sm text-[#191c1e] dark:text-white mb-2 tracking-wide flex items-center">Tamaño población<InfoTooltip content="Número de individuos en cada generación del algoritmo genético. Valores mayores aumentan la diversidad pero requieren más tiempo." /></label>
-          <input
-            type="number"
-            value={params.population_size}
-            onChange={(e) => handleChange('population_size', parseInt(e.target.value))}
-            disabled={disabled}
-            className="w-full px-4 py-3 border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e31e24] focus:border-[#e31e24] disabled:opacity-50 bg-[#f7f9fb] dark:bg-[#121212] text-[#191c1e] dark:text-white font-semibold transition-all duration-300 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm text-[#191c1e] dark:text-white mb-2 tracking-wide flex items-center">Generaciones<InfoTooltip content="Número de iteraciones del algoritmo genético. Más generaciones pueden mejorar la solución pero aumentan el tiempo de ejecución." /></label>
-          <input
-            type="number"
-            value={params.generations}
-            onChange={(e) => handleChange('generations', parseInt(e.target.value))}
-            disabled={disabled}
-            className="w-full px-4 py-3 border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e31e24] focus:border-[#e31e24] disabled:opacity-50 bg-[#f7f9fb] dark:bg-[#121212] text-[#191c1e] dark:text-white font-semibold transition-all duration-300 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm text-[#191c1e] dark:text-white mb-2 tracking-wide flex items-center">Tasa mutación<InfoTooltip content="Probabilidad de que un individuo sufra mutación aleatoria. Valores típicos: 0.01-0.2. Valores altos aumentan la exploración pero pueden perder buenas soluciones." /></label>
-          <input
-            type="number"
-            step="0.01"
-            value={params.mutation_rate}
-            onChange={(e) => handleChange('mutation_rate', parseFloat(e.target.value))}
-            disabled={disabled}
-            className="w-full px-4 py-3 border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e31e24] focus:border-[#e31e24] disabled:opacity-50 bg-[#f7f9fb] dark:bg-[#121212] text-[#191c1e] dark:text-white font-semibold transition-all duration-300 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm text-[#191c1e] dark:text-white mb-2 tracking-wide flex items-center">Tasa crossover<InfoTooltip content="Probabilidad de que dos padres se crucen para crear descendencia. Valores típicos: 0.7-0.9. Valores altos fomentan la explotación de buenas soluciones." /></label>
-          <input
-            type="number"
-            step="0.01"
-            value={params.crossover_rate}
-            onChange={(e) => handleChange('crossover_rate', parseFloat(e.target.value))}
-            disabled={disabled}
-            className="w-full px-4 py-3 border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e31e24] focus:border-[#e31e24] disabled:opacity-50 bg-[#f7f9fb] dark:bg-[#121212] text-[#191c1e] dark:text-white font-semibold transition-all duration-300 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm text-[#191c1e] dark:text-white mb-2 tracking-wide flex items-center">Elitismo<InfoTooltip content="Número de mejores individuos que se preservan sin cambios en la siguiente generación. Garantiza que las mejores soluciones no se pierdan." /></label>
-          <input
-            type="number"
-            value={params.elitism_count}
-            onChange={(e) => handleChange('elitism_count', parseInt(e.target.value))}
-            disabled={disabled}
-            className="w-full px-4 py-3 border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e31e24] focus:border-[#e31e24] disabled:opacity-50 bg-[#f7f9fb] dark:bg-[#121212] text-[#191c1e] dark:text-white font-semibold transition-all duration-300 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm text-[#191c1e] dark:text-white mb-2 tracking-wide flex items-center">Tamaño torneo<InfoTooltip content="Número de individuos que compiten en el torneo de selección. Valores mayores aumentan la presión de selección." /></label>
-          <input
-            type="number"
-            value={params.tournament_size}
-            onChange={(e) => handleChange('tournament_size', parseInt(e.target.value))}
-            disabled={disabled}
-            className="w-full px-4 py-3 border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e31e24] focus:border-[#e31e24] disabled:opacity-50 bg-[#f7f9fb] dark:bg-[#121212] text-[#191c1e] dark:text-white font-semibold transition-all duration-300 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm text-[#191c1e] dark:text-white mb-2 tracking-wide flex items-center">Longitud mínima ruta<InfoTooltip content="Número mínimo de paradas que debe tener una ruta generada. Valores bajos pueden crear rutas muy cortas e ineficientes." /></label>
-          <input
-            type="number"
-            value={params.min_route_length}
-            onChange={(e) => handleChange('min_route_length', parseInt(e.target.value))}
-            disabled={disabled}
-            className="w-full px-4 py-3 border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e31e24] focus:border-[#e31e24] disabled:opacity-50 bg-[#f7f9fb] dark:bg-[#121212] text-[#191c1e] dark:text-white font-semibold transition-all duration-300 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm text-[#191c1e] dark:text-white mb-2 tracking-wide flex items-center">Longitud máxima ruta<InfoTooltip content="Número máximo de paradas que puede tener una ruta generada. Valores altos pueden crear rutas muy largas e ineficientes." /></label>
-          <input
-            type="number"
-            value={params.max_route_length}
-            onChange={(e) => handleChange('max_route_length', parseInt(e.target.value))}
-            disabled={disabled}
-            className="w-full px-4 py-3 border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e31e24] focus:border-[#e31e24] disabled:opacity-50 bg-[#f7f9fb] dark:bg-[#121212] text-[#191c1e] dark:text-white font-semibold transition-all duration-300 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50"
-          />
-        </div>
-        <div className="md:col-span-2 lg:col-span-3">
-          <label className="block text-sm text-[#191c1e] dark:text-white mb-2 tracking-wide flex items-center">Sesgo distancia (km)<InfoTooltip content="Rangos de distancia con pesos para preferir rutas de cierta longitud. Mayor peso = mayor preferencia para ese rango de distancia." /></label>
-          <div className="space-y-3">
-            {params.distance_bias_km.map((range, index) => (
-              <div key={index} className="flex items-center gap-3 bg-[#f7f9fb] dark:bg-[#121212] p-3 rounded-xl border-2 border-[#926f6b] dark:border-[#015EB0]/30">
-                <div className="flex-1">
-                  <label className="block text-xs font-bold text-[#5d3f3c] dark:text-gray-400 mb-1">Min</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={range.min}
-                    onChange={(e) => handleDistanceBiasChange(index, 'min', parseFloat(e.target.value))}
-                    disabled={disabled}
-                    className="w-full px-3 py-2 border border-[#926f6b] dark:border-[#015EB0]/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e31e24] disabled:opacity-50 bg-white dark:bg-[#1a1a2e] text-[#191c1e] dark:text-white font-semibold"
-                  />
-                </div>
-                <div className="flex-1">
-                  <label className="block text-xs font-bold text-[#5d3f3c] dark:text-gray-400 mb-1">Max</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={range.max}
-                    onChange={(e) => handleDistanceBiasChange(index, 'max', parseFloat(e.target.value))}
-                    disabled={disabled}
-                    className="w-full px-3 py-2 border border-[#926f6b] dark:border-[#015EB0]/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e31e24] disabled:opacity-50 bg-white dark:bg-[#1a1a2e] text-[#191c1e] dark:text-white font-semibold"
-                  />
-                </div>
-                <div className="flex-1">
-                  <label className="block text-xs font-bold text-[#5d3f3c] dark:text-gray-400 mb-1">Peso</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={range.weight}
-                    onChange={(e) => handleDistanceBiasChange(index, 'weight', parseFloat(e.target.value))}
-                    disabled={disabled}
-                    className="w-full px-3 py-2 border border-[#926f6b] dark:border-[#015EB0]/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#e31e24] disabled:opacity-50 bg-white dark:bg-[#1a1a2e] text-[#191c1e] dark:text-white font-semibold"
-                  />
-                </div>
-                <button
-                  onClick={() => removeDistanceBiasRange(index)}
-                  disabled={disabled}
-                  className="mt-5 p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg disabled:opacity-50 transition-colors"
-                >
-                  <Trash2 className="w-5 h-5" />
-                </button>
-              </div>
-            ))}
-            <button
-              onClick={addDistanceBiasRange}
+    <Stack gap="lg">
+      {/* Esfuerzo: preset + sliders de los 4 parámetros que más se tocan */}
+      <Stack gap="md">
+        <SubsectionLabel>Esfuerzo de búsqueda</SubsectionLabel>
+        <Group gap="xs" wrap="wrap">
+          {EFFORT_PRESETS.map((preset) => (
+            <Button
+              key={preset.key}
+              size="compact-sm"
+              variant={activePreset === preset.key ? 'filled' : 'light'}
+              color={activePreset === preset.key ? 'brand' : 'gray'}
+              onClick={() => applyPreset(preset.key)}
               disabled={disabled}
-              className="flex items-center gap-2 px-4 py-2 bg-[#3EA32A] text-white rounded-lg hover:bg-[#2E7A1F] disabled:opacity-50 transition-colors font-semibold"
+              title={preset.hint}
             >
-              <Plus className="w-4 h-4" />
-              Agregar Rango
-            </button>
-          </div>
-        </div>
-        <div>
-          <label className="block text-sm text-[#191c1e] dark:text-white mb-2 tracking-wide flex items-center">Tiempo máximo viaje (min)<InfoTooltip content="Tiempo máximo permitido para un viaje completo en el sistema de transporte. Rutas que excedan este tiempo serán penalizadas." /></label>
-          <input
-            type="number"
-            step="0.1"
-            value={params.max_travel_time_min}
-            onChange={(e) => handleChange('max_travel_time_min', parseFloat(e.target.value))}
-            disabled={disabled}
-            className="w-full px-4 py-3 border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e31e24] focus:border-[#e31e24] disabled:opacity-50 bg-[#f7f9fb] dark:bg-[#121212] text-[#191c1e] dark:text-white font-semibold transition-all duration-300 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm text-[#191c1e] dark:text-white mb-2 tracking-wide flex items-center">Capacidad bus<InfoTooltip content="Número máximo de pasajeros que puede transportar un bus simultáneamente. Afecta el cálculo de frecuencia y capacidad del sistema." /></label>
-          <input
-            type="number"
-            value={params.bus_capacity}
-            onChange={(e) => handleChange('bus_capacity', parseInt(e.target.value))}
-            disabled={disabled}
-            className="w-full px-4 py-3 border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e31e24] focus:border-[#e31e24] disabled:opacity-50 bg-[#f7f9fb] dark:bg-[#121212] text-[#191c1e] dark:text-white font-semibold transition-all duration-300 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm text-[#191c1e] dark:text-white mb-2 tracking-wide flex items-center">Intervalo checkpoint<InfoTooltip content="Número de generaciones entre cada punto de control para guardar el progreso. Valores menores guardan más frecuentemente pero usan más espacio." /></label>
-          <input
-            type="number"
-            value={params.checkpoint_interval}
-            onChange={(e) => handleChange('checkpoint_interval', parseInt(e.target.value))}
-            disabled={disabled}
-            className="w-full px-4 py-3 border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e31e24] focus:border-[#e31e24] disabled:opacity-50 bg-[#f7f9fb] dark:bg-[#121212] text-[#191c1e] dark:text-white font-semibold transition-all duration-300 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm text-[#191c1e] dark:text-white mb-2 tracking-wide flex items-center">Intervalo log<InfoTooltip content="Número de generaciones entre cada registro de progreso en los logs. Valores menores generan más logs detallados." /></label>
-          <input
-            type="number"
-            value={params.log_interval}
-            onChange={(e) => handleChange('log_interval', parseInt(e.target.value))}
-            disabled={disabled}
-            className="w-full px-4 py-3 border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e31e24] focus:border-[#e31e24] disabled:opacity-50 bg-[#f7f9fb] dark:bg-[#121212] text-[#191c1e] dark:text-white font-semibold transition-all duration-300 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm text-[#191c1e] dark:text-white mb-2 tracking-wide flex items-center">Ratio muestra demanda<InfoTooltip content="Proporción de datos de demanda a usar para el cálculo (0-1). 1.0 usa todos los datos, valores menores usan una muestra aleatoria para acelerar el cálculo." /></label>
-          <input
-            type="number"
-            step="0.01"
-            value={params.demand_sample_ratio}
-            onChange={(e) => handleChange('demand_sample_ratio', parseFloat(e.target.value))}
-            disabled={disabled}
-            className="w-full px-4 py-3 border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e31e24] focus:border-[#e31e24] disabled:opacity-50 bg-[#f7f9fb] dark:bg-[#121212] text-[#191c1e] dark:text-white font-semibold transition-all duration-300 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm text-[#191c1e] dark:text-white mb-2 tracking-wide flex items-center">Umbral filtro demanda<InfoTooltip content="Valor mínimo de demanda para incluir una parada en el cálculo. Paradas con demanda menor a este valor serán ignoradas." /></label>
-          <input
-            type="number"
-            step="0.01"
-            value={params.demand_filter_threshold}
-            onChange={(e) => handleChange('demand_filter_threshold', parseFloat(e.target.value))}
-            disabled={disabled}
-            className="w-full px-4 py-3 border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e31e24] focus:border-[#e31e24] disabled:opacity-50 bg-[#f7f9fb] dark:bg-[#121212] text-[#191c1e] dark:text-white font-semibold transition-all duration-300 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50"
-          />
-        </div>
-        <div>
-          <label className="block text-sm text-[#191c1e] dark:text-white mb-2 tracking-wide flex items-center">Penalización conectividad<InfoTooltip content="Penalización aplicada a rutas que no están bien conectadas al resto del sistema. Valores mayores fomentan mejor conectividad." /></label>
-          <input
-            type="number"
-            value={params.connectivity_penalty}
-            onChange={(e) => handleChange('connectivity_penalty', parseInt(e.target.value))}
-            disabled={disabled}
-            className="w-full px-4 py-3 border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e31e24] focus:border-[#e31e24] disabled:opacity-50 bg-[#f7f9fb] dark:bg-[#121212] text-[#191c1e] dark:text-white font-semibold transition-all duration-300 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50"
-          />
-        </div>
-        <div className="flex items-center bg-[#f7f9fb] dark:bg-[#121212] border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl px-4 py-3 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50 transition-all duration-300">
-          <label className="flex items-center gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={params.enable_dijkstra_decoding}
-              onChange={(e) => handleChange('enable_dijkstra_decoding', e.target.checked)}
+              {preset.label}
+            </Button>
+          ))}
+          {activePreset === null && (
+            <Text size="xs" c="dimmed">Valores personalizados</Text>
+          )}
+        </Group>
+
+        <Card withBorder radius="md" padding="md">
+          <Stack gap="md">
+            <Group justify="space-between" wrap="nowrap">
+              <Text size="sm" fw={600}>Parámetros principales</Text>
+              <Group gap={4}>
+                <Text size="xs" c="dimmed">El tiempo crece con franjas × rutas × población × generaciones</Text>
+                <InfoTooltip content="Cada franja y cada ruta corre su propia evolución. Duplicar la población o las generaciones duplica (aprox.) el tiempo total." />
+              </Group>
+            </Group>
+            <IntSliderField
+              label="Tamaño de población"
+              tooltip="Cuántas rutas candidatas explora el algoritmo en cada generación. Más población = más diversidad, más lento."
+              value={params.population_size}
+              onChange={(v) => handleChange('population_size', v)}
+              min={5} max={200} step={5}
               disabled={disabled}
-              className="w-5 h-5 accent-[#e31e24] rounded focus:ring-2 focus:ring-[#e31e24] disabled:opacity-50"
             />
-            <span className="text-sm text-[#191c1e] dark:text-white tracking-wide">Habilitar Dijkstra<InfoTooltip content="Usa el algoritmo de Dijkstra para optimizar las rutas generadas. Mejora la calidad de las rutas pero aumenta el tiempo de cómputo." /></span>
-          </label>
-        </div>
-        <div className="flex items-center bg-[#f7f9fb] dark:bg-[#121212] border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl px-4 py-3 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50 transition-all duration-300">
-          <label className="flex items-center gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={params.enable_numpy_vectorization}
-              onChange={(e) => handleChange('enable_numpy_vectorization', e.target.checked)}
+            <IntSliderField
+              label="Generaciones"
+              tooltip="Cuántas rondas de mejora ejecuta el algoritmo. Más generaciones = más refinamiento, más lento."
+              value={params.generations}
+              onChange={(v) => handleChange('generations', v)}
+              min={5} max={300} step={5}
               disabled={disabled}
-              className="w-5 h-5 accent-[#e31e24] rounded focus:ring-2 focus:ring-[#e31e24] disabled:opacity-50"
             />
-            <span className="text-sm text-[#191c1e] dark:text-white tracking-wide">Vectorización NumPy<InfoTooltip content="Usa operaciones vectorizadas de NumPy para acelerar cálculos. Significativamente más rápido para grandes conjuntos de datos." /></span>
-          </label>
-        </div>
-        <div className="flex items-center bg-[#f7f9fb] dark:bg-[#121212] border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl px-4 py-3 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50 transition-all duration-300">
-          <label className="flex items-center gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={params.enable_spatial_index}
-              onChange={(e) => handleChange('enable_spatial_index', e.target.checked)}
+            <IntSliderField
+              label="Tasa de mutación"
+              tooltip="Probabilidad de que una ruta candidata sufra un cambio aleatorio. Típico: 1–20%."
+              value={params.mutation_rate}
+              onChange={(v) => handleChange('mutation_rate', v)}
+              min={0} max={0.5} step={0.01}
+              format={pct}
               disabled={disabled}
-              className="w-5 h-5 accent-[#e31e24] rounded focus:ring-2 focus:ring-[#e31e24] disabled:opacity-50"
             />
-            <span className="text-sm text-[#191c1e] dark:text-white tracking-wide">Índice espacial<InfoTooltip content="Usa índices espaciales para acelerar búsquedas geográficas. Útil para grandes redes de transporte." /></span>
-          </label>
-        </div>
-        <div className="flex items-center bg-[#f7f9fb] dark:bg-[#121212] border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl px-4 py-3 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50 transition-all duration-300">
-          <label className="flex items-center gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={params.enable_performance_timer}
-              onChange={(e) => handleChange('enable_performance_timer', e.target.checked)}
+            <IntSliderField
+              label="Tasa de cruce"
+              tooltip="Probabilidad de que dos rutas se combinen para crear descendencia. Típico: 70–90%."
+              value={params.crossover_rate}
+              onChange={(v) => handleChange('crossover_rate', v)}
+              min={0} max={1} step={0.05}
+              format={pct}
               disabled={disabled}
-              className="w-5 h-5 accent-[#e31e24] rounded focus:ring-2 focus:ring-[#e31e24] disabled:opacity-50"
             />
-            <span className="text-sm text-[#191c1e] dark:text-white tracking-wide">Timer rendimiento<InfoTooltip content="Mide el tiempo de ejecución de cada componente del algoritmo. Útil para identificar cuellos de botella en el rendimiento." /></span>
-          </label>
-        </div>
-        <div className="flex items-center bg-[#f7f9fb] dark:bg-[#121212] border-2 border-[#926f6b] dark:border-[#015EB0]/30 rounded-xl px-4 py-3 hover:border-[#e31e24]/40 dark:hover:border-[#015EB0]/50 transition-all duration-300">
-          <label className="flex items-center gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={params.enable_connectivity_validation}
-              onChange={(e) => handleChange('enable_connectivity_validation', e.target.checked)}
-              disabled={disabled}
-              className="w-5 h-5 accent-[#e31e24] rounded focus:ring-2 focus:ring-[#e31e24] disabled:opacity-50"
-            />
-            <span className="text-sm text-[#191c1e] dark:text-white tracking-wide">Validación conectividad<InfoTooltip content="Verifica que las rutas generadas estén conectadas correctamente. Rechaza rutas inválidas antes de evaluar su fitness." /></span>
-          </label>
-        </div>
-      </div>
-    </div>
+            <FieldGrid>
+              <NumField label="Elitismo" tooltip="Cuántas de las mejores rutas se conservan intactas en la siguiente generación." value={params.elitism_count} onChange={(v) => handleChange('elitism_count', v)} disabled={disabled} min={0} />
+              <NumField label="Tamaño de torneo" tooltip="Cuántas candidatas compiten al elegir padres. Más grande = más presión hacia las buenas, menos variedad." value={params.tournament_size} onChange={(v) => handleChange('tournament_size', v)} disabled={disabled} min={2} />
+            </FieldGrid>
+          </Stack>
+        </Card>
+      </Stack>
+
+      {/* Ajustes finos: colapsados por defecto para no abrumar */}
+      <Accordion variant="separated" radius="md">
+        <Accordion.Item value="advanced">
+          <Accordion.Control>
+            <Group gap="xs">
+              <SlidersHorizontal size={15} />
+              <Text size="sm" fw={600}>Ajustes avanzados</Text>
+              <Text size="xs" c="dimmed">Restricciones de ruta, datos, población inicial y rendimiento</Text>
+            </Group>
+          </Accordion.Control>
+          <Accordion.Panel>
+            <Stack gap="lg" pt="sm">
+              <div>
+                <SubsectionLabel>Restricciones de rutas</SubsectionLabel>
+                <FieldGrid>
+                  <NumField label="Paradas mín. por ruta" tooltip="Número mínimo de paradas que debe tener una ruta generada." value={params.min_route_length} onChange={(v) => handleChange('min_route_length', v)} disabled={disabled} />
+                  <NumField label="Paradas máx. por ruta" tooltip="Número máximo de paradas que puede tener una ruta generada." value={params.max_route_length} onChange={(v) => handleChange('max_route_length', v)} disabled={disabled} />
+                  <NumField label="Tiempo máx. de viaje (min)" tooltip="Tiempo máximo permitido para un viaje completo. Rutas que lo excedan son penalizadas." value={params.max_travel_time_min} onChange={(v) => handleChange('max_travel_time_min', v)} disabled={disabled} step={0.1} decimalScale={1} />
+                  <NumField label="Capacidad del bus" tooltip="Número máximo de pasajeros que puede transportar un bus simultáneamente." value={params.bus_capacity} onChange={(v) => handleChange('bus_capacity', v)} disabled={disabled} />
+                  <NumField label="Penalización conectividad" tooltip="Penalización aplicada a rutas mal conectadas con el resto del sistema." value={params.connectivity_penalty} onChange={(v) => handleChange('connectivity_penalty', v)} disabled={disabled} />
+                </FieldGrid>
+              </div>
+
+              <div>
+                <SubsectionLabel>Datos y seguimiento</SubsectionLabel>
+                <FieldGrid>
+                  <NumField label="Cada cuántas generaciones guardar checkpoint" tooltip="Punto de guardado del progreso; permite reanudar si la ejecución se interrumpe." value={params.checkpoint_interval} onChange={(v) => handleChange('checkpoint_interval', v)} disabled={disabled} />
+                  <NumField label="Cada cuántas generaciones registrar log" tooltip="Frecuencia de líneas de progreso en los logs de la ejecución." value={params.log_interval} onChange={(v) => handleChange('log_interval', v)} disabled={disabled} />
+                  <NumField label="Proporción de datos de demanda" tooltip="Qué fracción de los datos de demanda usar (1.0 = todos; menor = más rápido pero menos preciso)." value={params.demand_sample_ratio} onChange={(v) => handleChange('demand_sample_ratio', v)} disabled={disabled} step={0.01} decimalScale={2} />
+                  <NumField label="Umbral mínimo de demanda" tooltip="Paradas con demanda menor a este valor se excluyen del cálculo." value={params.demand_filter_threshold} onChange={(v) => handleChange('demand_filter_threshold', v)} disabled={disabled} step={0.01} decimalScale={2} />
+                </FieldGrid>
+              </div>
+
+              <div>
+                <SubsectionLabel>Población inicial</SubsectionLabel>
+                <FieldGrid>
+                  <SelectField
+                    label="Estrategia de arranque"
+                    tooltip="Cómo se generan las rutas candidatas iniciales: aleatoria, guiada por la demanda real, desde rutas existentes (warm start) o una mezcla."
+                    value={params.seeding_strategy ?? 'random'}
+                    onChange={(v) => handleChange('seeding_strategy', v)}
+                    options={[
+                      { value: 'random', label: 'Aleatoria' },
+                      { value: 'demand_guided', label: 'Guiada por demanda' },
+                      { value: 'warm_start', label: 'Desde rutas existentes' },
+                      { value: 'hybrid', label: 'Mixta (recomendada)' },
+                    ]}
+                    disabled={disabled}
+                  />
+                </FieldGrid>
+              </div>
+
+              <div>
+                <Group gap={4} mb="xs">
+                  <Text size="sm" fw={500}>Preferencia por distancia de ruta (km)</Text>
+                  <InfoTooltip content="Rangos de distancia con un peso cada uno: el algoritmo favorece rutas cuya longitud caiga en los rangos con mayor peso. Usa varios rangos para premiar longitudes distintas." />
+                </Group>
+                <Stack gap="xs">
+                  {params.distance_bias_km.map((range, index) => (
+                    <Group key={index} gap="sm" wrap="nowrap" align="flex-end">
+                      <NumberInput label="De (km)" style={{ flex: 1 }} value={range.min} onChange={(v) => handleDistanceBiasChange(index, 'min', typeof v === 'number' ? v : Number(v) || 0)} disabled={disabled} step={0.1} decimalScale={1} allowDecimal />
+                      <NumberInput label="A (km)" style={{ flex: 1 }} value={range.max} onChange={(v) => handleDistanceBiasChange(index, 'max', typeof v === 'number' ? v : Number(v) || 0)} disabled={disabled} step={0.1} decimalScale={1} allowDecimal />
+                      <NumberInput label="Peso" style={{ flex: 1 }} value={range.weight} onChange={(v) => handleDistanceBiasChange(index, 'weight', typeof v === 'number' ? v : Number(v) || 0)} disabled={disabled} step={0.1} decimalScale={1} allowDecimal />
+                      <ActionIcon variant="subtle" color="red" onClick={() => removeDistanceBiasRange(index)} disabled={disabled} mb={4} aria-label="Eliminar rango">
+                        <Trash2 size={16} />
+                      </ActionIcon>
+                    </Group>
+                  ))}
+                  <div>
+                    <Button size="compact-sm" variant="light" leftSection={<Plus size={14} />} onClick={addDistanceBiasRange} disabled={disabled}>
+                      Agregar rango
+                    </Button>
+                  </div>
+                </Stack>
+              </div>
+
+              <div>
+                <SubsectionLabel>Rendimiento</SubsectionLabel>
+                <FieldGrid>
+                  <BoolField label="Cálculos vectorizados (NumPy)" tooltip="Acelera los cálculos con operaciones vectorizadas. Déjalo activado salvo para depurar." checked={params.enable_numpy_vectorization} onChange={(v) => handleChange('enable_numpy_vectorization', v)} disabled={disabled} />
+                  <BoolField label="Índice espacial" tooltip="Acelera las búsquedas geográficas en redes grandes. Actívalo si el mapa es extenso." checked={params.enable_spatial_index} onChange={(v) => handleChange('enable_spatial_index', v)} disabled={disabled} />
+                  <BoolField label="Medir tiempos por componente" tooltip="Registra cuánto tarda cada parte del algoritmo. Útil para encontrar cuellos de botella." checked={params.enable_performance_timer} onChange={(v) => handleChange('enable_performance_timer', v)} disabled={disabled} />
+                  <BoolField label="Validar conectividad de rutas" tooltip="Descarta rutas inválidas antes de evaluarlas. Recomendado activado." checked={params.enable_connectivity_validation} onChange={(v) => handleChange('enable_connectivity_validation', v)} disabled={disabled} />
+                </FieldGrid>
+              </div>
+            </Stack>
+          </Accordion.Panel>
+        </Accordion.Item>
+      </Accordion>
+    </Stack>
   );
 };
 
-export default GAParamsPresenter;
+const GAParams = (props: GAParamsProps) => (
+  <SectionCard
+    title="Parámetros del Algoritmo Genético"
+    description="Qué tan a fondo busca el algoritmo la mejor ruta. Los presets ajustan población y generaciones; el resto son refinamientos."
+    icon={<Dna size={18} />}
+  >
+    <GAParamsEditor {...props} />
+  </SectionCard>
+);
+
+export default GAParams;

@@ -1,6 +1,7 @@
 import type { Credentials, AuthResult, User } from '../types/auth.types';
 import type { AuthStrategy } from './AuthService';
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
+import { apiFetch, refreshSession, scheduleSessionRefresh, stopSessionRefresh } from '../../services/api/http';
 
 export class ApiAuthStrategy implements AuthStrategy {
   async login(credentials: Credentials): Promise<AuthResult> {
@@ -15,7 +16,12 @@ export class ApiAuthStrategy implements AuthStrategy {
       });
 
       if (!response.ok) {
-        throw new Error('Credenciales inválidas');
+        const detail = await response.json().catch(() => null);
+        throw new Error(
+          typeof detail?.detail === 'string' && detail.detail
+            ? detail.detail
+            : 'Credenciales inválidas'
+        );
       }
 
       const data = await response.json();
@@ -27,6 +33,7 @@ export class ApiAuthStrategy implements AuthStrategy {
       localStorage.setItem('auth_token', data.access_token);
       localStorage.setItem('auth_refresh_token', data.refresh_token);
       localStorage.setItem('auth_user', JSON.stringify(user));
+      scheduleSessionRefresh();
 
       return { success: true, user, token: data.access_token };
     } catch (error) {
@@ -38,7 +45,7 @@ export class ApiAuthStrategy implements AuthStrategy {
     }
   }
 
-  async register(name: string, username: string, password: string): Promise<AuthResult> {
+  async register(name: string, username: string, email: string, password: string): Promise<AuthResult> {
     try {
       const response = await fetch(`${API_CONFIG.BASE_URL}${API_ENDPOINTS.AUTH_REGISTER}`, {
         method: 'POST',
@@ -47,14 +54,19 @@ export class ApiAuthStrategy implements AuthStrategy {
         },
         body: JSON.stringify({
           username: username,
-          email: `${username}@example.com`,
+          email: email,
           full_name: name,
           password: password,
         }),
       });
 
       if (!response.ok) {
-        throw new Error('Error al registrar usuario');
+        const detail = await response.json().catch(() => null);
+        throw new Error(
+          typeof detail?.detail === 'string' && detail.detail
+            ? detail.detail
+            : 'Error al registrar usuario'
+        );
       }
 
       // Hacer login automático después del registro
@@ -87,6 +99,7 @@ export class ApiAuthStrategy implements AuthStrategy {
       console.error('Error en logout:', error);
     } finally {
       // Limpiar localStorage independientemente del resultado
+      stopSessionRefresh();
       localStorage.removeItem('auth_token');
       localStorage.removeItem('auth_refresh_token');
       localStorage.removeItem('auth_user');
@@ -94,41 +107,8 @@ export class ApiAuthStrategy implements AuthStrategy {
   }
 
   async refreshToken(): Promise<string> {
-    try {
-      const refreshToken = localStorage.getItem('auth_refresh_token');
-      
-      if (!refreshToken) {
-        throw new Error('No hay refresh token disponible');
-      }
-
-      const response = await fetch(`${API_CONFIG.BASE_URL}${API_ENDPOINTS.AUTH_REFRESH}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          refresh_token: refreshToken,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Error al refrescar token');
-      }
-
-      const data = await response.json();
-      
-      // Guardar nuevo access token
-      localStorage.setItem('auth_token', data.access_token);
-      
-      return data.access_token;
-    } catch (error) {
-      console.error('Error al refrescar token:', error);
-      // Si falla el refresh, limpiar tokens
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('auth_refresh_token');
-      localStorage.removeItem('auth_user');
-      throw error;
-    }
+    // Delega en el refresh single-flight centralizado (rota ambos tokens).
+    return refreshSession();
   }
 
   private async getCurrentUser(token: string): Promise<User> {
@@ -148,22 +128,17 @@ export class ApiAuthStrategy implements AuthStrategy {
 
       // Mapear respuesta del backend a User
       return {
-        id: data.id || data.username || Date.now().toString(),
+        id: data.id || data.username,
         username: data.username || '',
         name: data.full_name || data.username || 'Usuario',
+        email: data.email || '',
         city: 'TransMilenio Bogotá',
         createdAt: data.created_at || new Date().toISOString(),
       };
     } catch (error) {
+      // No fabricar un usuario falso: si /auth/me falla, el login debe fallar.
       console.error('Error al obtener usuario:', error);
-      // Retornar usuario por defecto si falla
-      return {
-        id: Date.now().toString(),
-        username: '',
-        name: 'Usuario',
-        city: 'TransMilenio Bogotá',
-        createdAt: new Date().toISOString(),
-      };
+      throw error;
     }
   }
 
@@ -174,11 +149,10 @@ export class ApiAuthStrategy implements AuthStrategy {
         throw new Error('No hay token de autenticación');
       }
 
-      const response = await fetch(`${API_CONFIG.BASE_URL}${API_ENDPOINTS.AUTH_UPDATE_PROFILE}`, {
+      const response = await apiFetch(`${API_CONFIG.BASE_URL}${API_ENDPOINTS.AUTH_UPDATE_PROFILE}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify(data),
       });
@@ -195,6 +169,7 @@ export class ApiAuthStrategy implements AuthStrategy {
         id: updatedUser.id || updatedUser.username || Date.now().toString(),
         username: updatedUser.username || '',
         name: updatedUser.full_name || updatedUser.username || 'Usuario',
+        email: updatedUser.email || '',
         city: 'TransMilenio Bogotá',
         createdAt: updatedUser.created_at || new Date().toISOString(),
       };

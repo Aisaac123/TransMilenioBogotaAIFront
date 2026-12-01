@@ -1,66 +1,89 @@
+import { Button, Card, Group, Progress, Stack, Text } from '@mantine/core';
+import { ArrowRight, Cpu, HardDrive, MemoryStick } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { SystemStatus } from '../../services/types/dashboard.types';
-import { Cpu, HardDrive, Activity } from 'lucide-react';
+import { useSystemStatus } from '../../hooks/useSystemStatus';
+import SectionHeader from '../../components/ui/SectionHeader';
 
-interface SystemStatusProps {
-  status: SystemStatus;
+interface SystemStatusCardProps {
+  /** Snapshot REST inicial del dashboard; el WS /ws/system lo refresca ~10s. */
+  status?: SystemStatus;
 }
 
-const SystemStatusPresenter = ({ status }: SystemStatusProps) => {
+const meterColor = (pct: number) =>
+  pct >= 90 ? 'red' : pct >= 70 ? 'yellow' : 'brand';
+
+const UsageRow = ({
+  icon,
+  label,
+  value,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: number;
+}) => {
+  const pct = Math.min(100, Math.max(0, value));
   return (
-    <div className="bg-white dark:bg-[#1a1a2e] rounded-2xl shadow-xl p-6 border border-[#3EA32A]/20 dark:border-[#015EB0]/20 animate-slide-in">
-      <h3 className="text-xl font-bold text-[#191c1e] dark:text-white mb-6 flex items-center gap-2">
-        <span className="w-2 h-8 bg-[#3EA32A] rounded-full"></span>
-        Estado del Sistema
-      </h3>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-gray-50 dark:bg-[#2a2a4a] rounded-xl p-4">
-          <div className="flex items-center gap-3 mb-2">
-            <Cpu className="w-5 h-5 text-[#3EA32A]" />
-            <span className="text-sm font-semibold text-[#191c1e] dark:text-white">CPU</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-              <div 
-                className="bg-[#3EA32A] h-2 rounded-full transition-all duration-300"
-                style={{ width: `${status.cpu_usage}%` }}
-              />
-            </div>
-            <span className="text-xs font-bold text-[#191c1e] dark:text-white">{status.cpu_usage.toFixed(0)}%</span>
-          </div>
-        </div>
-        <div className="bg-gray-50 dark:bg-[#2a2a4a] rounded-xl p-4">
-          <div className="flex items-center gap-3 mb-2">
-            <Activity className="w-5 h-5 text-[#3EA32A]" />
-            <span className="text-sm font-semibold text-[#191c1e] dark:text-white">Memoria</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-              <div 
-                className="bg-[#3EA32A] h-2 rounded-full transition-all duration-300"
-                style={{ width: `${status.memory_usage}%` }}
-              />
-            </div>
-            <span className="text-xs font-bold text-[#191c1e] dark:text-white">{status.memory_usage.toFixed(0)}%</span>
-          </div>
-        </div>
-        <div className="bg-gray-50 dark:bg-[#2a2a4a] rounded-xl p-4">
-          <div className="flex items-center gap-3 mb-2">
-            <HardDrive className="w-5 h-5 text-[#3EA32A]" />
-            <span className="text-sm font-semibold text-[#191c1e] dark:text-white">Disco</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-              <div 
-                className="bg-[#3EA32A] h-2 rounded-full transition-all duration-300"
-                style={{ width: `${status.disk_usage}%` }}
-              />
-            </div>
-            <span className="text-xs font-bold text-[#191c1e] dark:text-white">{status.disk_usage.toFixed(0)}%</span>
-          </div>
-        </div>
-      </div>
+    <div>
+      <Group justify="space-between" mb={4} wrap="nowrap">
+        <Group gap={6} wrap="nowrap">
+          <span style={{ color: 'var(--mantine-color-dimmed)', display: 'inline-flex' }}>{icon}</span>
+          <Text size="sm" fw={600}>{label}</Text>
+        </Group>
+        <Text size="sm" fw={700} ff="monospace" c={meterColor(pct)}>
+          {pct.toFixed(0)}%
+        </Text>
+      </Group>
+      <Progress value={pct} size="sm" radius="xl" color={meterColor(pct)} />
     </div>
   );
 };
 
-export default SystemStatusPresenter;
+const SystemStatusCard = ({ status }: SystemStatusCardProps) => {
+  const { snapshot, connected } = useSystemStatus();
+
+  // El WS manda cada ~10s; hasta el primer mensaje se usa el REST del dashboard.
+  const live = snapshot?.resources;
+  const safe = live
+    ? {
+        cpu_usage: live.cpu_usage,
+        memory_usage: live.memory_usage,
+        disk_usage: live.disk_usage,
+      }
+    : status ?? { cpu_usage: 0, memory_usage: 0, disk_usage: 0 };
+
+  return (
+    <Card withBorder padding="lg" radius="lg" h="100%">
+      <Stack gap="lg">
+        <SectionHeader
+          title="Estado del Sistema"
+          description="Recursos del servidor de optimización"
+          icon={<Cpu size={18} />}
+        />
+        <Stack gap="md">
+          <UsageRow icon={<Cpu size={14} />} label="CPU" value={safe.cpu_usage} />
+          <UsageRow icon={<MemoryStick size={14} />} label="Memoria" value={safe.memory_usage} />
+          <UsageRow icon={<HardDrive size={14} />} label="Disco" value={safe.disk_usage} />
+        </Stack>
+        <Group justify="space-between" wrap="nowrap">
+          <Text size="xs" c="dimmed">
+            {connected
+              ? 'En vivo · actualización cada ~10s'
+              : 'Conectando al stream en vivo…'}
+          </Text>
+          <Button
+            component={Link}
+            to="/sistema"
+            size="compact-xs"
+            variant="light"
+            rightSection={<ArrowRight size={12} />}
+          >
+            Ver detalle
+          </Button>
+        </Group>
+      </Stack>
+    </Card>
+  );
+};
+
+export default SystemStatusCard;

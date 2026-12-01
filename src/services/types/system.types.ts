@@ -1,0 +1,62 @@
+/** Tipos del canal /ws/system y de la config de workers en caliente. */
+
+export interface SystemResources {
+  cpu_usage: number;
+  memory_usage: number;
+  memory_used_mb: number;
+  memory_total_mb: number;
+  disk_usage: number;
+  disk_used_gb: number;
+  disk_total_gb: number;
+}
+
+export interface WorkerLease {
+  slot: number | null;
+  owner: string;
+  pid: number | null;
+  age_seconds: number | null;
+}
+
+export interface SystemPool {
+  total: number;
+  free: number;
+  held: number;
+  leases: WorkerLease[];
+}
+
+export interface SystemExecution {
+  execution_id: string;
+  status: string;
+  mode: string | null;
+  algorithm_mode: string | null;
+  progress: number | null;
+  current_generation: number | null;
+  total_generations: number | null;
+  workers: unknown;
+  workers_held: number | null;
+  workers_desired: number | null;
+  phase: string | null;
+  started_at: string | null;
+}
+
+export interface SystemMonitor {
+  adjusted_workers: number | null;
+  state_updated_at: number | null;
+  running: boolean;
+}
+
+/** Respuesta de GET/PUT /system/workers. */
+export interface WorkerConfigResponse {
+  effective: Record<string, number | boolean | string | null>;
+  overrides: Record<string, number | boolean | string | null>;
+}
+
+/** Snapshot completo que empuja /ws/system cada ~10s. */
+export interface SystemSnapshot {
+  type: 'system';
+  resources: SystemResources;
+  pool: SystemPool;
+  executions: SystemExecution[];
+  monitor: SystemMonitor;
+  config: WorkerConfigResponse;
+}

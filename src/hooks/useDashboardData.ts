@@ -14,7 +14,7 @@ export const useDashboardData = () => {
         const dashboardData = await dashboardApi.getDashboardData();
         setData(dashboardData);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Error loading dashboard data');
+        setError(err instanceof Error ? err.message : 'Error al cargar los datos del panel');
       } finally {
         setIsLoading(false);
       }

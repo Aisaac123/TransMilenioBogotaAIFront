@@ -1,5 +1,5 @@
 export const API_CONFIG = {
-  BASE_URL: import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api/v1',
+  BASE_URL: import.meta.env.VITE_API_URL || 'http://transmilenio-bogota-ai-alb-1433427114.us-east-1.elb.amazonaws.com/api/v1',
   TIMEOUT: 30000,
 } as const;
 
@@ -21,21 +21,31 @@ export const API_ENDPOINTS = {
   HISTORY_DELETE: (id: string) => `/history/${id}`,
   
   // Optimization
-  OPTIMIZATION_START: '/optimization/start',
+  OPTIMIZATION_V2: '/optimization/v2',
+  OPTIMIZATION_AHP: '/optimization/ahp',
   OPTIMIZATION_STATUS: (id: string) => `/optimization/status/${id}`,
   OPTIMIZATION_CANCEL: (id: string) => `/optimization/cancel/${id}`,
   OPTIMIZATION_RETRAIN: '/optimization/retrain',
   
   // Results
   RESULTS: (id: string) => `/results/${id}`,
+  RESULTS_IMPROVEMENT_PROBABILITY: (mode: string, algorithmMode?: string, m = 5) =>
+    `/results/improvement-probability?mode=${encodeURIComponent(mode)}&algorithm_mode=${algorithmMode ?? ''}&m=${m}`,
+  RESULTS_PARETO: (id: string) => `/results/${id}/pareto`,
+  RESULTS_PARETO_HISTORY: (id: string) => `/results/${id}/pareto-history`,
   RESULTS_VISUALIZATION: (id: string, type: string) => `/results/${id}/visualization/${type}`,
   
   // Reports
   REPORTS_PDF: '/reports/pdf',
   REPORTS_EXCEL: '/reports/excel',
   REPORTS_HTML: '/reports/html',
-  REPORTS_DOWNLOAD: (id: string) => `/reports/download/${id}`,
   
   // WebSocket
   WS_LOGS: (id: string) => `/ws/logs/${id}`,
+  WS_STATUS: (id: string) => `/ws/status/${id}`,
+  WS_EXECUTIONS: '/ws/executions',
+  WS_SYSTEM: '/ws/system',
+
+  // System
+  SYSTEM_WORKERS: '/system/workers',
 } as const;

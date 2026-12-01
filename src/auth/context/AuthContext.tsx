@@ -1,16 +1,10 @@
-import { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import type { ReactNode } from 'react';
-import type { User, Credentials, AuthState } from '../types/auth.types';
+import type { User, Credentials } from '../types/auth.types';
 import { ApiAuthStrategy } from '../services/ApiAuthService';
-
-interface AuthContextValue extends AuthState {
-  login: (credentials: Credentials) => Promise<void>;
-  logout: () => Promise<void>;
-  register: (name: string, username: string, password: string) => Promise<void>;
-  updateProfile: (data: { email?: string; full_name?: string; password?: string }) => Promise<User>;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
+import { ensureFreshToken, scheduleSessionRefresh } from '../../services/api/http';
+import { AuthContext } from './auth-context';
+import type { AuthContextValue } from './auth-context';
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -22,13 +16,24 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const authStrategy = useMemo(() => new ApiAuthStrategy(), []);
   
   useEffect(() => {
+    const SESSION_EXPIRED_EVENT = 'auth:session-expired';
+
+    const onSessionExpired = () => setUser(null);
+    window.addEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
+
     const loadSession = async () => {
       try {
         const token = localStorage.getItem('auth_token');
         const userStr = localStorage.getItem('auth_user');
-        
+
         if (token && userStr) {
-          setUser(JSON.parse(userStr));
+          // Si el access token expiró con la app cerrada, intentar
+          // refrescar antes de restaurar la sesión.
+          await ensureFreshToken().catch(() => {});
+          if (localStorage.getItem('auth_token')) {
+            setUser(JSON.parse(userStr));
+            scheduleSessionRefresh();
+          }
         }
       } catch (error) {
         console.error('Error cargando sesión:', error);
@@ -36,8 +41,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setIsLoading(false);
       }
     };
-    
+
     loadSession();
+
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
   }, []);
   
   const login = useCallback(async (credentials: Credentials) => {
@@ -49,8 +56,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   }, [authStrategy]);
   
-  const register = useCallback(async (name: string, username: string, password: string) => {
-    const result = await authStrategy.register(name, username, password);
+  const register = useCallback(async (name: string, username: string, email: string, password: string) => {
+    const result = await authStrategy.register(name, username, email, password);
     if (result.success && result.user) {
       setUser(result.user);
     } else {
@@ -80,12 +87,4 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
   
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};
-
-export const useAuth = (): AuthContextValue => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth debe usarse dentro de AuthProvider');
-  }
-  return context;
 };

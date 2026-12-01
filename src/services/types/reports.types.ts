@@ -7,9 +7,3 @@ export interface ReportRequest {
     include_charts?: boolean;
   };
 }
-
-export interface ReportResponse {
-  success: boolean;
-  report_id: string;
-  download_url: string;
-}
