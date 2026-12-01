@@ -253,6 +253,13 @@ const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) =>
               >
                 {group.title}
               </Text>
+              {group.title === 'Fitness' && (
+                <Text size="xs" c="dimmed" mb="sm">
+                  El fitness es relativo a esta ruta, franja y ejecución (cada worker
+                  normaliza con sus propios rangos). Para comparar entre ejecuciones
+                  usa las métricas raw del frente Pareto.
+                </Text>
+              )}
               {grid}
             </div>
           );

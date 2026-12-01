@@ -50,8 +50,9 @@ const workerLabel = (worker: string, showRoute: boolean): string => {
 
 /**
  * Evolución del frente de Pareto generación a generación: barras con el
- * conteo de soluciones no dominadas vs dominadas (top-12) y línea con el
- * fitness medio del frente. Click en una generación muestra su detalle.
+ * conteo de soluciones no dominadas vs dominadas representativas (top-25
+ * por ruta) y línea con el fitness medio del frente. Click en una
+ * generación muestra su detalle.
  */
 const ParetoEvolutionChart = ({ executionId }: ParetoEvolutionChartProps) => {
   const { data, isLoading, error } = useParetoHistory(executionId);
@@ -232,7 +233,7 @@ const ParetoEvolutionChart = ({ executionId }: ParetoEvolutionChartProps) => {
                     <div>
                       <span style={{ color: chart.brand }}>■</span> No dominadas: <b>{p.front}</b>
                       {' · '}
-                      <span style={{ color: chart.dimmed }}>■</span> Dominadas: <b>{p.dominated}</b>
+                      <span style={{ color: chart.dimmed }}>■</span> Dominadas (top-25): <b>{p.dominated}</b>
                     </div>
                     {p.frontFitness != null && (
                       <div style={{ color: 'var(--mantine-color-dimmed)' }}>
@@ -248,7 +249,7 @@ const ParetoEvolutionChart = ({ executionId }: ParetoEvolutionChartProps) => {
             />
             <Legend wrapperStyle={{ fontSize: 11, color: chart.legendColor, paddingTop: 6 }} iconType="circle" iconSize={8} />
             {/* Barras apiladas: dominadas abajo (gris), no dominadas arriba (esmeralda) */}
-            <Bar yAxisId="count" dataKey="dominated" name="Dominadas" stackId="pop" fill={chart.dimmed} fillOpacity={0.35} radius={[0, 0, 0, 0]} />
+            <Bar yAxisId="count" dataKey="dominated" name="Dominadas (top-25)" stackId="pop" fill={chart.dimmed} fillOpacity={0.35} radius={[0, 0, 0, 0]} />
             <Bar yAxisId="count" dataKey="front" name="No dominadas" stackId="pop" fill={chart.brand} fillOpacity={0.9} radius={[3, 3, 0, 0]} />
             {/* Evolución del fitness medio: frente (oro) vs dominadas (gris) */}
             <Line
@@ -278,7 +279,7 @@ const ParetoEvolutionChart = ({ executionId }: ParetoEvolutionChartProps) => {
                 {detail.entries.filter((e) => e.p).length} no dominadas
               </Badge>
               <Badge size="sm" variant="light" color="gray">
-                {detail.entries.filter((e) => !e.p).length} dominadas
+                {detail.entries.filter((e) => !e.p).length} dominadas (top-25)
               </Badge>
             </Group>
             <Table fz="xs" withTableBorder withColumnBorders highlightOnHover>

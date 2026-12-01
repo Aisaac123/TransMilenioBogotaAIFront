@@ -387,6 +387,9 @@ const ParetoExplorer = () => {
               ) : (
                 <Badge size="sm" color="gray" variant="light" radius="sm">Dominada</Badge>
               )}
+              {selected.feasible === false && (
+                <Badge size="sm" color="red" variant="light" radius="sm">Infactible</Badge>
+              )}
             </Group>
           ) : null
         }
@@ -472,6 +475,39 @@ const ParetoExplorer = () => {
                   })}
                 </Stack>
               </div>
+
+              {/* Métricas reales (raw): unidades originales, comparables
+                  entre ejecuciones — el vector normalizado es relativo a
+                  la franja/ejecución y no sirve para comparar corridas. */}
+              {selected.raw_scores && Object.keys(selected.raw_scores).length > 0 && (
+                <div>
+                  <Text size="xs" fw={700} c="dimmed" tt="uppercase" mb="sm" style={{ letterSpacing: '0.08em' }}>
+                    Métricas reales (raw)
+                  </Text>
+                  <Stack gap={6}>
+                    {Object.entries(selected.raw_scores).flatMap(([family, metrics]) =>
+                      Object.entries(metrics ?? {}).map(([metric, value]) => (
+                        <Group key={`${family}-${metric}`} justify="space-between" wrap="nowrap">
+                          <Text size="xs" c="dimmed">
+                            {objectiveLabel(metric)}
+                          </Text>
+                          <Text size="xs" ff="monospace" fw={600}>
+                            {typeof value === 'number'
+                              ? Math.abs(value) >= 100
+                                ? value.toLocaleString('es-CO', { maximumFractionDigits: 1 })
+                                : value.toLocaleString('es-CO', { maximumFractionDigits: 3 })
+                              : '—'}
+                          </Text>
+                        </Group>
+                      )),
+                    )}
+                  </Stack>
+                  <Text size="xs" c="dimmed" mt={6}>
+                    Valores en unidades reales del criterio — comparables entre
+                    ejecuciones del mismo slot y dataset.
+                  </Text>
+                </div>
+              )}
 
               <Divider />
 
