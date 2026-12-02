@@ -51,7 +51,7 @@ export interface WorkerConfigResponse {
   overrides: Record<string, number | boolean | string | null>;
 }
 
-/** Snapshot completo que empuja /ws/system cada ~10s. */
+/** Snapshot completo que empuja /ws/system cada ~4s. */
 export interface SystemSnapshot {
   type: 'system';
   resources: SystemResources;
@@ -60,3 +60,11 @@ export interface SystemSnapshot {
   monitor: SystemMonitor;
   config: WorkerConfigResponse;
 }
+
+/** Push ligero de /ws/system cuando cambian los leases del pool (~0.5s). */
+export interface SystemPoolUpdate {
+  type: 'pool';
+  pool: SystemPool;
+}
+
+export type SystemWsMessage = SystemSnapshot | SystemPoolUpdate;

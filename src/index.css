@@ -636,6 +636,41 @@ body::after {
   }
 }
 
+/* Pool de workers: una celda que se ocupa "se enciende" con un pulso de
+   escala+glow; al liberarse se apaga con un encogimiento suave. */
+@keyframes worker-cell-in {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+    box-shadow: 0 0 0 0 var(--brand-glow);
+  }
+  55% {
+    transform: scale(1.25);
+    opacity: 1;
+    box-shadow: 0 0 18px 4px var(--brand-glow);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    box-shadow: 0 0 8px var(--brand-glow), inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+  }
+}
+
+@keyframes worker-cell-out {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  40% {
+    transform: scale(0.55);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 /* Separadores del AppShell (navbar/header/main) — sigue el hairline
    global para que TODO borde de la app use el mismo token */
 .mantine-AppShell-root {

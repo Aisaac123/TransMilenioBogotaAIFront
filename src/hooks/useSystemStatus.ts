@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { API_ENDPOINTS, wsUrl } from '../config/api';
 import { useWebSocket } from './useWebSocket';
 import { systemApi } from '../services/api/systemApi';
-import type { SystemResources, SystemSnapshot } from '../services/types/system.types';
+import type { SystemResources, SystemSnapshot, SystemWsMessage } from '../services/types/system.types';
 
 const WS_URL = wsUrl(API_ENDPOINTS.WS_SYSTEM);
 /** Muestras de recursos conservadas para las sparklines (~10 min a 10s). */
@@ -24,7 +24,16 @@ export const useSystemStatus = () => {
 
   const handleMessage = useCallback((raw: string) => {
     try {
-      const data = JSON.parse(raw) as SystemSnapshot;
+      const data = JSON.parse(raw) as SystemWsMessage;
+      if (data.type === 'pool') {
+        // Push rápido del pool (~0.5s): fusionar solo la sección pool en el
+        // último snapshot; el resto (recursos/ejecuciones/config) sigue
+        // llegando con el snapshot completo cada 4s.
+        setSnapshot((prev) => (prev ? { ...prev, pool: data.pool } : prev));
+        lastUpdateRef.current = Date.now();
+        setLastUpdate(Date.now());
+        return;
+      }
       if (data.type !== 'system') return;
       setSnapshot(data);
       setHistory((prev) => [...prev.slice(-(HISTORY_LIMIT - 1)), data.resources]);
