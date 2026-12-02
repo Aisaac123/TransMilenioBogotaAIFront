@@ -53,4 +53,16 @@ export const API_ENDPOINTS = {
 
   // System
   SYSTEM_WORKERS: '/system/workers',
+
+  // Maps (editor interactivo de datasets)
+  MAPS_DATASETS: '/maps/datasets',
+  MAPS_DATASET_ACTIVE: '/maps/datasets/active',
+  MAPS_DATASET: (id: string) => `/maps/datasets/${id}`,
+  MAPS_DATASET_DUPLICATE: (id: string) => `/maps/datasets/${id}/duplicate`,
+  MAPS_DATASET_ACTIVATE: (id: string) => `/maps/datasets/${id}/activate`,
+  MAPS_DATASET_ARCHIVE: (id: string) => `/maps/datasets/${id}/archive`,
+  MAPS_DATASET_STOPS: (id: string) => `/maps/datasets/${id}/stops`,
+  MAPS_DATASET_EXPORT: (id: string, kind: string) => `/maps/datasets/${id}/export/${kind}`,
+  MAPS_STOP: (id: number) => `/maps/stops/${id}`,
+  MAPS_STOPS_BULK: '/maps/stops/bulk',
 } as const;

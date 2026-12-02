@@ -57,5 +57,5 @@ export const useSystemStatus = () => {
     []
   );
 
-  return { snapshot, history, connected, attempt, lastUpdate, saveConfig };
+  return { snapshot, setSnapshot, history, connected, attempt, lastUpdate, saveConfig };
 };

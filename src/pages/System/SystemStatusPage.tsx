@@ -13,7 +13,7 @@ import { fmtTime, type ConfigForm, type ConfigValue } from './statusShared.const
 import type { WorkerConfigResponse } from '../../services/types/system.types';
 
 const SystemStatusPage = () => {
-  const { snapshot, history, connected, attempt, lastUpdate, saveConfig } = useSystemStatus();
+  const { snapshot, setSnapshot, history, connected, attempt, lastUpdate, saveConfig } = useSystemStatus();
   const [form, setForm] = useState<ConfigForm | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);

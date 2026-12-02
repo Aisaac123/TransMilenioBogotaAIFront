@@ -13,6 +13,7 @@ import ParetoExplorer from './pages/Results/ParetoExplorer';
 import History from './pages/History/History';
 import Reports from './pages/Reports/Reports';
 import SystemStatusPage from './pages/System/SystemStatusPage';
+import MapsPage from './pages/Maps/MapsPage';
 import ErrorBoundary from './components/ui/ErrorBoundary';
 
 const AppRoutes = () => {
@@ -40,6 +41,7 @@ const AppRoutes = () => {
         <Route path="history" element={<History />} />
         <Route path="reports" element={<Reports />} />
         <Route path="sistema" element={<SystemStatusPage />} />
+        <Route path="mapas" element={<MapsPage />} />
       </Route>
 
       {/* Ruta desconocida → home: ProtectedRoute decide login vs dashboard. */}

@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
-import { Database, FileText, History, Settings, Activity } from 'lucide-react';
+import { Database, FileText, History, Map as MapIcon, Settings, Activity } from 'lucide-react';
 
 export const navItems = [
   { to: '/data-management', label: 'Gestión de Datos', icon: Database },
+  { to: '/mapas', label: 'Mapas', icon: MapIcon },
   { to: '/optimization', label: 'Motor de Optimización', icon: Settings },
   { to: '/history', label: 'Historial', icon: History },
   { to: '/reports', label: 'Informes', icon: FileText },
@@ -12,6 +13,7 @@ export const navItems = [
 export const pageTitles: Record<string, string> = {
   '/dashboard': 'Dashboard',
   '/data-management': 'Gestión de Datos',
+  '/mapas': 'Mapas',
   '/optimization': 'Motor de Optimización',
   '/retrain': 'Reentrenamiento',
   '/results': 'Resultados',
