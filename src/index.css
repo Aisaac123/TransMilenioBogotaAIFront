@@ -636,18 +636,23 @@ body::after {
   }
 }
 
-/* Pool de workers: una celda que se ocupa "se enciende" con un pulso de
-   escala+glow; al liberarse se apaga con un encogimiento suave. */
+/* Pool de workers: una celda que se ocupa "arranca" con un resorte
+   (overshoot + glow que se asienta); al liberarse emite un anillo que se
+   expande y se apaga. El stagger por celda lo pone el componente. */
 @keyframes worker-cell-in {
   0% {
-    transform: scale(0.3);
+    transform: scale(0.2);
     opacity: 0;
     box-shadow: 0 0 0 0 var(--brand-glow);
   }
-  55% {
-    transform: scale(1.25);
+  45% {
+    transform: scale(1.28);
     opacity: 1;
-    box-shadow: 0 0 18px 4px var(--brand-glow);
+    box-shadow: 0 0 22px 6px var(--brand-glow);
+  }
+  70% {
+    transform: scale(0.92);
+    box-shadow: 0 0 12px 2px var(--brand-glow);
   }
   100% {
     transform: scale(1);
@@ -660,14 +665,41 @@ body::after {
   0% {
     transform: scale(1);
     opacity: 1;
+    box-shadow: 0 0 8px var(--brand-glow), inset 0 0 0 1px rgba(255, 255, 255, 0.15);
   }
-  40% {
-    transform: scale(0.55);
-    opacity: 0.4;
+  35% {
+    transform: scale(0.5);
+    opacity: 0.35;
+    box-shadow: 0 0 0 0 var(--brand-glow);
   }
   100% {
     transform: scale(1);
     opacity: 1;
+    box-shadow: none;
+  }
+}
+
+/* Brillo que cruza la barra de ocupación del pool. */
+@keyframes pool-bar-shimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+/* Pop sutil de los contadores cuando cambia su valor. */
+@keyframes stat-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.22);
+    color: var(--brand);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 

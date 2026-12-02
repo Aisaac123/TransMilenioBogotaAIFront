@@ -1,4 +1,4 @@
-import { Badge, Card, Divider, Group, SimpleGrid, Text } from '@mantine/core';
+import { Badge, Box, Card, Divider, Group, SimpleGrid, Text } from '@mantine/core';
 import { Gauge, Zap } from 'lucide-react';
 import SectionHeader from '../../components/ui/SectionHeader';
 import { WorkerPoolGrid } from './WorkerPoolGrid';
@@ -26,8 +26,34 @@ const PoolMonitorCards = ({
       {pool && <WorkerPoolGrid pool={pool} />}
       <SimpleGrid cols={3} mt="lg">
         <Stat label="Total" value={pool?.total ?? '—'} />
-        <Stat label="Ocupados" value={pool?.held ?? '—'} accent="var(--brand)" />
-        <Stat label="Libres" value={pool?.free ?? '—'} accent="var(--mantine-color-dimmed)" />
+        {/* key por valor: al cambiar el lease el span re-monta y el pop
+            de CSS se re-dispara — el contador "rebota" al moverse. */}
+        <Stat
+          label="Ocupados"
+          accent="var(--brand)"
+          value={
+            <Box
+              component="span"
+              key={pool?.held ?? 'none'}
+              style={{ display: 'inline-block', animation: 'stat-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1)' }}
+            >
+              {pool?.held ?? '—'}
+            </Box>
+          }
+        />
+        <Stat
+          label="Libres"
+          accent="var(--mantine-color-dimmed)"
+          value={
+            <Box
+              component="span"
+              key={pool?.free ?? 'none'}
+              style={{ display: 'inline-block', animation: 'stat-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1)' }}
+            >
+              {pool?.free ?? '—'}
+            </Box>
+          }
+        />
       </SimpleGrid>
     </Card>
 
