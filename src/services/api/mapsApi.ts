@@ -13,11 +13,16 @@ import type {
   MapJob,
   MapJobCreated,
   MapJobReport,
+  MapRouteDraft,
+  MapSavedView,
   MapSnapResult,
   MapStop,
   MapStopListItem,
   MapStopPatch,
   MapStopUpsert,
+  MapVirtualEdge,
+  MapZone,
+  ZonesGeoJSON,
 } from '../types/maps.types';
 
 export interface StopsQuery {
@@ -319,6 +324,208 @@ export class MapsApi {
     });
     if (!response.ok) {
       await throwForStatus(response, 'Error al ajustar a la red vial');
+    }
+    return response.json();
+  }
+
+  // ------------------------------------------------------------------
+  // Zonas (Fase 3)
+  // ------------------------------------------------------------------
+
+  async zonesGeoJSON(datasetId: string): Promise<ZonesGeoJSON> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_ZONES(datasetId)}`);
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al cargar las zonas');
+    }
+    return response.json();
+  }
+
+  async listZones(datasetId: string, kind?: string): Promise<MapZone[]> {
+    const qs = kind ? `?kind=${encodeURIComponent(kind)}` : '';
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_ZONES_LIST(datasetId)}${qs}`
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al listar las zonas');
+    }
+    return response.json();
+  }
+
+  async createZone(datasetId: string, payload: Partial<MapZone> & { code: string }): Promise<MapZone> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_ZONES(datasetId)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al crear la zona');
+    }
+    return response.json();
+  }
+
+  async updateZone(
+    datasetId: string,
+    code: string,
+    payload: Partial<MapZone>,
+    kind?: string
+  ): Promise<MapZone> {
+    const qs = kind ? `?kind=${encodeURIComponent(kind)}` : '';
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_ZONE(datasetId, code)}${qs}`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al actualizar la zona');
+    }
+    return response.json();
+  }
+
+  async deleteZone(datasetId: string, code: string, kind?: string): Promise<void> {
+    const qs = kind ? `?kind=${encodeURIComponent(kind)}` : '';
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_ZONE(datasetId, code)}${qs}`,
+      { method: 'DELETE' }
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al eliminar la zona');
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Rutas draft (Fase 3)
+  // ------------------------------------------------------------------
+
+  async listRoutes(datasetId: string): Promise<MapRouteDraft[]> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_ROUTES(datasetId)}`);
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al listar las rutas');
+    }
+    return response.json();
+  }
+
+  async createRoute(datasetId: string, name: string, stopKeys: string[]): Promise<MapRouteDraft> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_ROUTES(datasetId)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, stop_keys: stopKeys }),
+    });
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al crear la ruta');
+    }
+    return response.json();
+  }
+
+  async patchRoute(
+    routeId: number,
+    payload: { name?: string; stop_keys?: string[]; is_active?: boolean }
+  ): Promise<MapRouteDraft> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_ROUTE(routeId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al actualizar la ruta');
+    }
+    return response.json();
+  }
+
+  async deleteRoute(routeId: number): Promise<void> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_ROUTE(routeId)}`, {
+      method: 'DELETE',
+    });
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al eliminar la ruta');
+    }
+  }
+
+  async recomputeRoute(routeId: number): Promise<MapRouteDraft> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_ROUTE_RECOMPUTE(routeId)}`, {
+      method: 'POST',
+    });
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al recalcular la ruta');
+    }
+    return response.json();
+  }
+
+  // ------------------------------------------------------------------
+  // Vistas guardadas (Fase 3)
+  // ------------------------------------------------------------------
+
+  async listViews(datasetId: string): Promise<MapSavedView[]> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_VIEWS(datasetId)}`);
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al listar las vistas');
+    }
+    return response.json();
+  }
+
+  async createView(
+    datasetId: string,
+    payload: {
+      name: string;
+      viewport: { center: [number, number]; zoom: number };
+      layers?: Record<string, unknown>;
+      annotations?: Record<string, unknown>;
+      is_default?: boolean;
+    }
+  ): Promise<MapSavedView> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_VIEWS(datasetId)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al guardar la vista');
+    }
+    return response.json();
+  }
+
+  async updateView(
+    viewId: string,
+    payload: Partial<{
+      name: string;
+      viewport: { center: [number, number]; zoom: number };
+      layers: Record<string, unknown>;
+      annotations: Record<string, unknown> | null;
+      is_default: boolean;
+    }>
+  ): Promise<MapSavedView> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_VIEW(viewId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al actualizar la vista');
+    }
+    return response.json();
+  }
+
+  async deleteView(viewId: string): Promise<void> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_VIEW(viewId)}`, {
+      method: 'DELETE',
+    });
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al eliminar la vista');
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Aristas virtuales (Fase 3, solo lectura para la capa)
+  // ------------------------------------------------------------------
+
+  async listVirtualEdges(datasetId: string): Promise<MapVirtualEdge[]> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_VIRTUAL_EDGES(datasetId)}`
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al listar las aristas virtuales');
     }
     return response.json();
   }

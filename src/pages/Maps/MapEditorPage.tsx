@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Button,
@@ -6,10 +6,12 @@ import {
   Center,
   Group,
   Loader,
+  Modal,
   Paper,
   Progress,
   Stack,
   Text,
+  TextInput,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import {
@@ -18,19 +20,27 @@ import {
   RefreshCw,
   Upload,
 } from 'lucide-react';
+import type L from 'leaflet';
 import PageHeader from '../../components/ui/PageHeader';
 import { apiFetch } from '../../services/api/http';
 import { mapsApi } from '../../services/api/mapsApi';
 import { useMapDataset } from '../../hooks/useMapDataset';
 import { useMapEditor } from '../../hooks/useMapEditor';
-import { useMapJobs, useMapStops } from '../../hooks/useMapEditorData';
-import type { MapJobStatus, MapStopListItem } from '../../services/types/maps.types';
+import { useMapJobs, useMapLayersData, useMapStops } from '../../hooks/useMapEditorData';
+import type {
+  HeatmapConfig,
+  MapJobStatus,
+  MapSavedView,
+  MapStopListItem,
+} from '../../services/types/maps.types';
 import MapCanvas from './editor/MapCanvas';
 import StopInspector from './editor/StopInspector';
 import MapImportDialog from './MapImportDialog';
 import MapToolbar from './editor/MapToolbar';
 import MapLegend from './editor/MapLegend';
 import HeatmapPanel from './editor/HeatmapPanel';
+import SavedViewsPanel from './editor/SavedViewsPanel';
+import DatasetSettingsPanel from './editor/DatasetSettingsPanel';
 
 const JOB_STATUS_COLOR: Record<MapJobStatus, string> = {
   pending: 'blue',
@@ -53,11 +63,16 @@ const MapEditorPage = () => {
   const { dataset, isLoading, error, refresh } = useMapDataset(datasetId ?? null);
   const { stops, isLoading: stopsLoading, refresh: refreshStops } = useMapStops(datasetId ?? null);
   const { jobs, refresh: refreshJobs } = useMapJobs(datasetId ?? null);
+  const { zones, routes, virtualEdges, refreshLayers } = useMapLayersData(datasetId ?? null);
   const editor = useMapEditor(datasetId ?? null);
 
   const [selectedStop, setSelectedStop] = useState<MapStopListItem | null>(null);
   const [importOpened, setImportOpened] = useState(false);
   const [recomputing, setRecomputing] = useState(false);
+  const [routeName, setRouteName] = useState('');
+  const [routeSaveOpen, setRouteSaveOpen] = useState(false);
+  const [savingRoute, setSavingRoute] = useState(false);
+  const mapRef = useRef<L.Map | null>(null);
 
   const onImported = useCallback(() => {
     void refreshStops();
@@ -147,9 +162,50 @@ const MapEditorPage = () => {
         : 'Haz click en la parada origen'
       : editor.tool === 'add'
         ? 'Click en el mapa para crear una parada (se ajusta a la red vial)'
-        : editor.tool === 'delete'
-          ? 'Click en una parada para eliminarla'
-          : null;
+        : editor.tool === 'route'
+          ? editor.routeDraft
+            ? `${editor.routeDraft.stopKeys.length} paradas — click en otra para añadir, en la última para deshacer`
+            : 'Click en las paradas en orden para dibujar la ruta'
+          : editor.tool === 'delete'
+            ? 'Click en una parada para eliminarla'
+            : null;
+
+  const saveRoute = async () => {
+    if (!routeName.trim()) return;
+    setSavingRoute(true);
+    try {
+      const route = await editor.saveRouteDraft(routeName.trim());
+      if (route) {
+        notifications.show({ color: 'green', message: `Ruta "${route.name}" guardada` });
+        setRouteSaveOpen(false);
+        setRouteName('');
+        void refreshLayers();
+      }
+    } catch (err) {
+      notifications.show({
+        color: 'red',
+        message: err instanceof Error ? err.message : 'Error al guardar la ruta',
+      });
+    } finally {
+      setSavingRoute(false);
+    }
+  };
+
+  /** Restaura capas de la vista (heatmap) — el viewport ya lo hizo el panel. */
+  const applyViewLayers = useCallback((view: MapSavedView) => {
+    const heat = (view.layers_json as { heatmap?: HeatmapConfig | null }).heatmap;
+    if (heat && typeof heat === 'object' && 'variable' in heat) {
+      editor.setHeatmap(heat);
+      editor.setHeatmapOn(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor.setHeatmap, editor.setHeatmapOn]);
+
+  /** Estado de capas que se persiste con cada vista guardada. */
+  const currentLayers = {
+    heatmap: editor.heatmapOn ? editor.heatmap : null,
+    tool: editor.tool,
+  };
 
   if (isLoading) {
     return (
@@ -213,6 +269,26 @@ const MapEditorPage = () => {
               onToggleHeatmap={() => editor.setHeatmapOn(!editor.heatmapOn)}
               connectHint={connectHint}
             />
+            {editor.routeDraft && (
+              <>
+                <Button
+                  size="compact-sm"
+                  color="green"
+                  onClick={() => setRouteSaveOpen(true)}
+                  disabled={editor.routeDraft.stopKeys.length < 2}
+                >
+                  Guardar ruta ({editor.routeDraft.stopKeys.length})
+                </Button>
+                <Button
+                  size="compact-xs"
+                  variant="subtle"
+                  color="gray"
+                  onClick={editor.clearRouteDraft}
+                >
+                  Descartar
+                </Button>
+              </>
+            )}
             {editor.heatmapOn && (
               <HeatmapPanel
                 stops={stops}
@@ -220,6 +296,15 @@ const MapEditorPage = () => {
                 onChange={editor.setHeatmap}
               />
             )}
+            {datasetId && (
+              <SavedViewsPanel
+                datasetId={datasetId}
+                mapRef={mapRef}
+                layers={currentLayers}
+                onApplied={applyViewLayers}
+              />
+            )}
+            <DatasetSettingsPanel dataset={dataset} onSaved={() => void refresh()} />
           </Group>
           <Group gap="xs">
             <Text size="xs" c="dimmed">Exportar:</Text>
@@ -253,9 +338,14 @@ const MapEditorPage = () => {
                   selectedStopId={selectedStop?.id ?? null}
                   connectFirstId={editor.connectFirst?.id ?? null}
                   connection={editor.connection}
+                  routeDraft={editor.routeDraft}
+                  zones={zones}
+                  routes={routes}
+                  virtualEdges={virtualEdges}
                   mapClickEnabled={editor.tool === 'add'}
                   onMapClick={handleMapClick}
                   onStopClick={handleStopClick}
+                  mapRef={mapRef}
                 />
               )}
             </div>
@@ -336,6 +426,34 @@ const MapEditorPage = () => {
           onImported={onImported}
         />
       )}
+
+      <Modal
+        opened={routeSaveOpen}
+        onClose={() => setRouteSaveOpen(false)}
+        title="Guardar ruta draft"
+        size="sm"
+      >
+        <Stack gap="sm">
+          <Text size="sm" c="dimmed">
+            {editor.routeDraft?.stopKeys.length ?? 0} paradas en la secuencia.
+            La distancia por la red se recalcula al guardar.
+          </Text>
+          <TextInput
+            label="Nombre de la ruta"
+            placeholder="p.ej. Corredor Chapinero"
+            value={routeName}
+            onChange={(e) => setRouteName(e.currentTarget.value)}
+          />
+          <Group justify="flex-end">
+            <Button variant="light" onClick={() => setRouteSaveOpen(false)}>
+              Cancelar
+            </Button>
+            <Button onClick={() => void saveRoute()} loading={savingRoute} disabled={!routeName.trim()}>
+              Guardar
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
     </Stack>
   );
 };

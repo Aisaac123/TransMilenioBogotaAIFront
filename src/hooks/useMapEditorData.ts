@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { mapsApi } from '../services/api/mapsApi';
-import type { MapJob, MapStopListItem } from '../services/types/maps.types';
+import type {
+  MapJob,
+  MapRouteDraft,
+  MapStopListItem,
+  MapVirtualEdge,
+  ZonesGeoJSON,
+} from '../services/types/maps.types';
 
 /** Jobs recientes del dataset + refresh manual tras encolar uno nuevo. */
 export const useMapJobs = (datasetId: string | null) => {
@@ -59,4 +65,37 @@ export const useMapStops = (datasetId: string | null) => {
   }, [refresh]);
 
   return { stops, isLoading, error, refresh };
+};
+
+/** Capas auxiliares del editor (Fase 3): zonas GeoJSON, rutas draft y
+ * aristas virtuales. Fetch único al montar/cambiar dataset — son datos
+ * pequeños comparados con las paradas. */
+export const useMapLayersData = (datasetId: string | null) => {
+  const [zones, setZones] = useState<ZonesGeoJSON | null>(null);
+  const [routes, setRoutes] = useState<MapRouteDraft[]>([]);
+  const [virtualEdges, setVirtualEdges] = useState<MapVirtualEdge[]>([]);
+
+  const refresh = useCallback(async () => {
+    if (!datasetId) {
+      setZones(null);
+      setRoutes([]);
+      setVirtualEdges([]);
+      return;
+    }
+    const [z, r, ve] = await Promise.allSettled([
+      mapsApi.zonesGeoJSON(datasetId),
+      mapsApi.listRoutes(datasetId),
+      mapsApi.listVirtualEdges(datasetId),
+    ]);
+    setZones(z.status === 'fulfilled' ? z.value : null);
+    setRoutes(r.status === 'fulfilled' ? r.value : []);
+    setVirtualEdges(ve.status === 'fulfilled' ? ve.value : []);
+  }, [datasetId]);
+
+  useEffect(() => {
+    const id = setTimeout(() => { void refresh(); }, 0);
+    return () => clearTimeout(id);
+  }, [refresh]);
+
+  return { zones, routes, virtualEdges, refreshLayers: refresh };
 };

@@ -5,6 +5,7 @@ import {
   MousePointer2,
   Route,
   Trash2,
+  Waypoints,
 } from 'lucide-react';
 import type { MapTool } from '../../../hooks/useMapEditor';
 
@@ -20,6 +21,7 @@ const TOOLS: { value: MapTool; label: string; icon: React.ReactNode }[] = [
   { value: 'pan', label: 'Seleccionar', icon: <MousePointer2 size={15} /> },
   { value: 'add', label: 'Añadir parada', icon: <MapPinPlus size={15} /> },
   { value: 'connect', label: 'Conectar paradas', icon: <Route size={15} /> },
+  { value: 'route', label: 'Dibujar ruta', icon: <Waypoints size={15} /> },
   { value: 'delete', label: 'Eliminar parada', icon: <Trash2 size={15} /> },
 ];
 

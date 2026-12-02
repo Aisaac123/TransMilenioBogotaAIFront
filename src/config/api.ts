@@ -74,4 +74,13 @@ export const API_ENDPOINTS = {
   MAPS_DISTANCE: '/maps/distance',
   MAPS_DISTANCE_MATRIX: '/maps/distance-matrix',
   MAPS_DATASET_SNAP: (id: string) => `/maps/datasets/${id}/snap`,
+  MAPS_DATASET_ZONES: (id: string) => `/maps/datasets/${id}/zones`,
+  MAPS_DATASET_ZONES_LIST: (id: string) => `/maps/datasets/${id}/zones/list`,
+  MAPS_ZONE: (datasetId: string, code: string) => `/maps/datasets/${datasetId}/zones/${encodeURIComponent(code)}`,
+  MAPS_DATASET_ROUTES: (id: string) => `/maps/datasets/${id}/routes`,
+  MAPS_ROUTE: (id: number) => `/maps/routes/${id}`,
+  MAPS_ROUTE_RECOMPUTE: (id: number) => `/maps/routes/${id}/recompute`,
+  MAPS_DATASET_VIEWS: (id: string) => `/maps/datasets/${id}/views`,
+  MAPS_VIEW: (id: string) => `/maps/views/${id}`,
+  MAPS_DATASET_VIRTUAL_EDGES: (id: string) => `/maps/datasets/${id}/virtual-edges`,
 } as const;

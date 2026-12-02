@@ -49,13 +49,22 @@ export const useMapDistance = (datasetId: string | null) => {
   return { result, isLoading, error, compute, clear };
 };
 
-export type MapTool = 'pan' | 'add' | 'connect' | 'delete';
+export type MapTool = 'pan' | 'add' | 'connect' | 'delete' | 'route';
 
 export interface ConnectionLine {
   a: [number, number];
   b: [number, number];
   label: string;
 }
+
+/** Secuencia en edición de DrawRouteTool (§9.2): clicks de paradas en
+ * orden; al guardar → POST /routes con esos stop_keys. */
+export interface RouteDraft {
+  stopKeys: string[];
+  coords: [number, number][];
+}
+
+const MAX_ROUTE_STOPS = 100;
 
 /**
  * Estado del editor: herramienta activa, heatmap, conexión stop↔stop.
@@ -67,6 +76,7 @@ export const useMapEditor = (datasetId: string | null) => {
   const [heatmapOn, setHeatmapOn] = useState(false);
   const [connection, setConnection] = useState<ConnectionLine | null>(null);
   const [connectFirst, setConnectFirst] = useState<MapStopListItem | null>(null);
+  const [routeDraft, setRouteDraft] = useState<RouteDraft | null>(null);
   const distance = useMapDistance(datasetId);
 
   const resetConnection = useCallback(() => {
@@ -79,6 +89,7 @@ export const useMapEditor = (datasetId: string | null) => {
     (next: MapTool) => {
       setTool(next);
       if (next !== 'connect') resetConnection();
+      if (next !== 'route') setRouteDraft(null);
     },
     [resetConnection]
   );
@@ -120,6 +131,26 @@ export const useMapEditor = (datasetId: string | null) => {
         await actions.onDelete(stop);
         return;
       }
+      if (tool === 'route') {
+        // DrawRouteTool: acumula la secuencia; click repetido deshace el
+        // último tramo (undo simple), no duplica la parada.
+        setRouteDraft((draft) => {
+          const current = draft ?? { stopKeys: [], coords: [] };
+          const idx = current.stopKeys.lastIndexOf(stop.stop_key);
+          if (idx === current.stopKeys.length - 1 && idx >= 0) {
+            return {
+              stopKeys: current.stopKeys.slice(0, -1),
+              coords: current.coords.slice(0, -1),
+            };
+          }
+          if (current.stopKeys.length >= MAX_ROUTE_STOPS) return current;
+          return {
+            stopKeys: [...current.stopKeys, stop.stop_key],
+            coords: [...current.coords, [stop.lat, stop.lon] as [number, number]],
+          };
+        });
+        return;
+      }
       // pan / add: seleccionar para inspección.
       actions.onSelect(stop);
     },
@@ -154,6 +185,19 @@ export const useMapEditor = (datasetId: string | null) => {
     [tool, datasetId]
   );
 
+  /** Guarda el borrador de ruta (DrawRouteTool) → POST /routes. */
+  const saveRouteDraft = useCallback(
+    async (name: string) => {
+      if (!datasetId || !routeDraft || routeDraft.stopKeys.length < 2) return null;
+      const route = await mapsApi.createRoute(datasetId, name, routeDraft.stopKeys);
+      setRouteDraft(null);
+      return route;
+    },
+    [datasetId, routeDraft]
+  );
+
+  const clearRouteDraft = useCallback(() => setRouteDraft(null), []);
+
   return {
     tool,
     selectTool,
@@ -163,9 +207,12 @@ export const useMapEditor = (datasetId: string | null) => {
     setHeatmapOn,
     connection,
     connectFirst,
+    routeDraft,
     distance,
     handleStopClick,
     handleMapClick,
     resetConnection,
+    saveRouteDraft,
+    clearRouteDraft,
   };
 };

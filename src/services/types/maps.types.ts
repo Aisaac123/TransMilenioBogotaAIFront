@@ -232,3 +232,77 @@ export interface HeatmapConfig {
   gradient: HeatGradient;
   normalize: HeatNormalize;
 }
+
+// ---------------------------------------------------------------------------
+// Zonas / rutas draft / vistas / aristas virtuales (Fase 3)
+// ---------------------------------------------------------------------------
+
+export type ZoneKind = 'upz' | 'comuna' | 'zone';
+
+export interface MapZone {
+  id: number;
+  dataset_id: string;
+  code: string;
+  kind: ZoneKind;
+  name: string | null;
+  loc_code: string | null;
+  stratum_mean: number | null;
+  stratum_median: number | null;
+  stratum_mode: number | null;
+  stratum_min: number | null;
+  stratum_max: number | null;
+  stratum_count: number | null;
+  population: number | null;
+}
+
+export interface ZoneFeature {
+  type: 'Feature';
+  geometry: { type: string; coordinates: unknown };
+  properties: {
+    code: string;
+    kind: ZoneKind;
+    name: string | null;
+    loc_code: string | null;
+    stratum_mean: number | null;
+    population: number | null;
+  };
+}
+
+export interface ZonesGeoJSON {
+  type: 'FeatureCollection';
+  features: ZoneFeature[];
+}
+
+export interface MapRouteDraft {
+  id: number;
+  dataset_id: string;
+  name: string;
+  stop_keys: string[];
+  geom_geojson: { type: string; coordinates: number[][] } | null;
+  total_distance_km: number | null;
+  is_active: boolean;
+}
+
+export interface MapSavedView {
+  id: string;
+  dataset_id: string;
+  name: string;
+  viewport_json: { center: [number, number]; zoom: number } & Record<string, unknown>;
+  layers_json: Record<string, unknown>;
+  annotations_json: Record<string, unknown> | null;
+  is_default: boolean;
+  created_by: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface MapVirtualEdge {
+  id: number;
+  stop_key_a: string;
+  stop_key_b: string;
+  weight_km: number | null;
+  a_lat: number | null;
+  a_lon: number | null;
+  b_lat: number | null;
+  b_lon: number | null;
+}

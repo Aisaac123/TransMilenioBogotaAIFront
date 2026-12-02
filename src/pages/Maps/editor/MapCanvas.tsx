@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type MutableRefObject } from 'react';
 import {
   MapContainer,
   Marker,
@@ -9,10 +9,19 @@ import {
 } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import type { HeatmapConfig, MapStopListItem } from '../../../services/types/maps.types';
-import type { ConnectionLine } from '../../../hooks/useMapEditor';
+import type {
+  HeatmapConfig,
+  MapRouteDraft,
+  MapStopListItem,
+  MapVirtualEdge,
+  ZonesGeoJSON,
+} from '../../../services/types/maps.types';
+import type { ConnectionLine, RouteDraft } from '../../../hooks/useMapEditor';
 import StopsLayer from './StopsLayer';
 import HeatmapLayer from './HeatmapLayer';
+import ZonesLayer from './ZonesLayer';
+import RoutesLayer from './RoutesLayer';
+import VirtualEdgesLayer from './VirtualEdgesLayer';
 
 const BOGOTA_CENTER: [number, number] = [4.6097, -74.0817];
 const ESRI_URL =
@@ -24,10 +33,32 @@ interface MapCanvasProps {
   selectedStopId: number | null;
   connectFirstId: number | null;
   connection: ConnectionLine | null;
+  routeDraft: RouteDraft | null;
+  zones: ZonesGeoJSON | null;
+  routes: MapRouteDraft[];
+  virtualEdges: MapVirtualEdge[];
   mapClickEnabled: boolean;
   onMapClick: (lat: number, lon: number) => void;
   onStopClick: (stop: MapStopListItem) => void;
+  /** Ref opcional a la instancia Leaflet (SavedViewsPanel hace setView). */
+  mapRef?: MutableRefObject<L.Map | null>;
 }
+
+/** Expone la instancia del mapa al padre sin acoplar el canvas. */
+const MapInstanceBridge = ({
+  mapRef,
+}: {
+  mapRef?: MutableRefObject<L.Map | null>;
+}) => {
+  const map = useMap();
+  useEffect(() => {
+    if (mapRef) mapRef.current = map;
+    return () => {
+      if (mapRef) mapRef.current = null;
+    };
+  }, [map, mapRef]);
+  return null;
+};
 
 /** Encuadra el mapa cuando el dataset carga (vacío -> con puntos). */
 const FitBounds = ({ stops }: { stops: MapStopListItem[] }) => {
@@ -95,9 +126,14 @@ const MapCanvas = ({
   selectedStopId,
   connectFirstId,
   connection,
+  routeDraft,
+  zones,
+  routes,
+  virtualEdges,
   mapClickEnabled,
   onMapClick,
   onStopClick,
+  mapRef,
 }: MapCanvasProps) => {
   // Renderer canvas compartido: miles de CircleMarker SVG son lentos.
   const canvasRenderer = useMemo(() => L.canvas({ padding: 0.5 }), []);
@@ -114,6 +150,7 @@ const MapCanvas = ({
         attribution='Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics'
         maxZoom={19}
       />
+      {mapRef && <MapInstanceBridge mapRef={mapRef} />}
       <FitBounds stops={stops} />
       <MapClickHandler enabled={mapClickEnabled} onMapClick={onMapClick} />
       <StopsLayer
@@ -125,6 +162,15 @@ const MapCanvas = ({
       />
       {connection && <ConnectionLabel connection={connection} />}
       {heatmapConfig && <HeatmapLayer stops={stops} config={heatmapConfig} />}
+      <ZonesLayer zones={zones} />
+      <RoutesLayer routes={routes} stops={stops} />
+      <VirtualEdgesLayer edges={virtualEdges} />
+      {routeDraft && routeDraft.coords.length >= 2 && (
+        <Polyline
+          positions={routeDraft.coords}
+          pathOptions={{ color: '#2f9e44', weight: 3, dashArray: '2 6' }}
+        />
+      )}
     </MapContainer>
   );
 };
