@@ -1,69 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useHistory } from '../../hooks/useHistory';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { notifications } from '@mantine/notifications';
-import { Badge, Button, Card, Center, Group, Loader, Pagination, Progress, Select, Stack, Table, Text, TextInput } from '@mantine/core';
-import { CheckCircle2, CircleDashed, Clock, Eye, FileText, History as HistoryIcon, ListTree, RefreshCw, Search, Square, XCircle } from 'lucide-react';
-import type { ExecutionSummary } from '../../services/types/history.types';
+import { Card, Center, Group, Loader, Pagination, Select, Stack, Table, Text, TextInput } from '@mantine/core';
+import { History as HistoryIcon, Search } from 'lucide-react';
 import { optimizationApi } from '../../services/api/optimizationApi';
 import PageHeader from '../../components/ui/PageHeader';
 import SectionHeader from '../../components/ui/SectionHeader';
 import EmptyState from '../../components/ui/EmptyState';
 import ExecutionLogsModal from '../../components/shared/ExecutionLogsModal';
-
-const STATUS_META: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
-  completed: { label: 'Completado', color: 'green', icon: <CheckCircle2 size={13} /> },
-  failed: { label: 'Fallido', color: 'red', icon: <XCircle size={13} /> },
-  running: { label: 'En curso', color: 'yellow', icon: <Clock size={13} /> },
-  pending: { label: 'En cola', color: 'blue', icon: <CircleDashed size={13} /> },
-  cancelled: { label: 'Detenida', color: 'orange', icon: <Square size={13} /> },
-  canceled: { label: 'Detenida', color: 'orange', icon: <Square size={13} /> },
-  under_review: { label: 'En Revisión', color: 'yellow', icon: <Clock size={13} /> },
-  applied: { label: 'Aplicado', color: 'blue', icon: <CheckCircle2 size={13} /> },
-  discarded: { label: 'Descartado', color: 'gray', icon: <CircleDashed size={13} /> },
-};
-
-const ACTIVE_STATUSES = new Set(['pending', 'running']);
-const PAGE_SIZE = 10;
-
-// `execution.mode` en BD puede ser 'individual' | 'map' | 'weighted':
-// para el algoritmo ponderado + cromosoma individual el backend guarda
-// 'weighted' (alias de 'individual' en el motor v1). NSGA nunca aparece
-// aquí — el algoritmo viaja en `algorithm_mode`.
-const MODE_LABELS: Record<string, string> = {
-  individual: 'Rutas individuales',
-  map: 'Mapa de rutas',
-  mapa: 'Mapa de rutas',
-  weighted: 'Rutas individuales',
-};
-
-// Opciones del filtro: el modo en BD mezcla eje cromosoma ('individual' |
-// 'map') con el alias 'weighted' (ponderado + cromosoma individual). El
-// filtro agrupa por eje cromosoma: "Rutas individuales" incluye weighted.
-const MODE_GROUPS: Record<string, string> = {
-  individual: 'individual',
-  weighted: 'individual',
-  map: 'map',
-  mapa: 'map',
-};
-
-const MODE_FILTER_OPTIONS = [
-  { value: 'individual', label: 'Rutas individuales' },
-  { value: 'map', label: 'Mapa de rutas' },
-];
-
-const ALGORITHM_LABELS: Record<string, string> = {
-  weighted: 'Ponderado',
-  nsga2: 'NSGA-II',
-  nsga3: 'NSGA-III',
-};
-
-const getStatusMeta = (status: ExecutionSummary['status']) =>
-  STATUS_META[status] ?? { label: status, color: 'gray', icon: <CircleDashed size={13} /> };
+import ExecutionRow from './ExecutionRow';
+import {
+  MODE_FILTER_OPTIONS,
+  MODE_GROUPS,
+  PAGE_SIZE,
+  STATUS_META,
+} from './historyLabels';
 
 const History = () => {
   const { history, isLoading, error, refresh } = useHistory();
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   // Deep-link ?exec=<id>: resalta y hace scroll a esa ejecución (ej. desde /sistema).
   const focusId = searchParams.get('exec');
@@ -204,168 +159,17 @@ const History = () => {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {pageRows.map((execution) => {
-                const status = getStatusMeta(execution.status);
-                const fitness = execution.best_fitness;
-                const isActive = ACTIVE_STATUSES.has(execution.status);
-                const progress = execution.progress ?? 0;
-                const genLabel = execution.current_generation != null && execution.total_generations != null
-                  ? ` · gen ${execution.current_generation}/${execution.total_generations}`
-                  : '';
-                const isFocused = focusId != null && execution.execution_id === focusId;
-                return (
-                  <Table.Tr
-                    key={execution.execution_id}
-                    ref={(el) => { rowRefs.current[execution.execution_id] = el; }}
-                    style={
-                      isFocused
-                        ? { background: 'var(--brand-soft)', boxShadow: 'inset 3px 0 0 var(--brand)' }
-                        : undefined
-                    }
-                  >
-                    <Table.Td>
-                      <Text size="sm" fw={600} ff="monospace">
-                        {execution.execution_id.slice(0, 13)}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>
-                      <Text size="sm" c="dimmed">
-                        {new Date(execution.timestamp).toLocaleString('es-CO', {
-                          day: '2-digit',
-                          month: 'short',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>
-                      <Badge variant="light" color="gray" size="sm" radius="sm">
-                        {MODE_LABELS[execution.mode] ?? execution.mode}
-                      </Badge>
-                    </Table.Td>
-                    <Table.Td>
-                      <Text size="sm" c="dimmed">
-                        {execution.algorithm_mode
-                          ? (ALGORITHM_LABELS[execution.algorithm_mode] ?? execution.algorithm_mode)
-                          : '—'}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>
-                      <Badge color={status.color} variant="light" size="sm" radius="sm" leftSection={status.icon}>
-                        {status.label}
-                      </Badge>
-                    </Table.Td>
-                    <Table.Td w={180}>
-                      {isActive ? (
-                        <Stack gap={2}>
-                          <Progress
-                            value={progress}
-                            size="sm"
-                            radius="sm"
-                            animated={execution.status === 'running'}
-                            color={execution.status === 'pending' ? 'blue' : 'yellow'}
-                          />
-                          <Text size="xs" c="dimmed" ff="monospace">
-                            {execution.status === 'pending'
-                              ? 'en cola…'
-                              : `${progress}%${genLabel}`}
-                          </Text>
-                        </Stack>
-                      ) : execution.status === 'completed' ? (
-                        <Text size="xs" c="dimmed" ff="monospace">100%</Text>
-                      ) : (
-                        <Text size="xs" c="dimmed">—</Text>
-                      )}
-                    </Table.Td>
-                    <Table.Td>
-                      <Text size="sm" ff="monospace" c="dimmed">
-                        {execution.duration_seconds != null ? `${execution.duration_seconds.toFixed(0)}s` : 'N/A'}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>
-                      {execution.algorithm_mode === 'nsga2' || execution.algorithm_mode === 'nsga3' ? (
-                        // NSGA optimiza el frente de Pareto: el fitness escalar
-                        // es un subproducto sin escala comparable — la métrica
-                        // real de convergencia es el hipervolumen.
-                        <Group gap={6} wrap="nowrap">
-                          {execution.hypervolume != null && (
-                            <Text size="xs" fw={700} ff="monospace" c="brand">
-                              HV {execution.hypervolume.toFixed(3)}
-                            </Text>
-                          )}
-                          {fitness != null && (
-                            <Text size="xs" c="dimmed" ff="monospace">
-                              f {fitness.toFixed(3)}
-                            </Text>
-                          )}
-                          {execution.hypervolume == null && fitness == null && (
-                            <Text size="sm" c="dimmed">N/A</Text>
-                          )}
-                        </Group>
-                      ) : fitness != null ? (
-                        <Group gap="xs" wrap="nowrap">
-                          <div className="fitness-meter">
-                            <span style={{ width: `${Math.min(100, Math.max(4, fitness * 100))}%` }} />
-                          </div>
-                          <Text size="xs" fw={600} ff="monospace">
-                            {fitness.toFixed(3)}
-                          </Text>
-                        </Group>
-                      ) : (
-                        <Text size="sm" c="dimmed">N/A</Text>
-                      )}
-                    </Table.Td>
-                    <Table.Td>
-                      <Group gap="xs" wrap="nowrap">
-                        <Button
-                          size="compact-sm"
-                          variant="subtle"
-                          leftSection={<ListTree size={14} />}
-                          onClick={() => setLogsExecutionId(execution.execution_id)}
-                        >
-                          Logs
-                        </Button>
-                        {isActive && (
-                          <Button
-                            size="compact-sm"
-                            variant="light"
-                            color="red"
-                            leftSection={<Square size={14} />}
-                            loading={cancellingId === execution.execution_id}
-                            onClick={() => handleCancel(execution.execution_id)}
-                          >
-                            Detener
-                          </Button>
-                        )}
-                        <Button
-                          size="compact-sm"
-                          variant="filled"
-                          leftSection={<Eye size={14} />}
-                          onClick={() => navigate(`/results/${execution.execution_id}`)}
-                        >
-                          Detalles
-                        </Button>
-                        <Button
-                          size="compact-sm"
-                          variant="light"
-                          leftSection={<RefreshCw size={14} />}
-                          onClick={() => navigate('/retrain', { state: { selectedExecutionId: execution.execution_id } })}
-                        >
-                          Reentrenar
-                        </Button>
-                        <Button
-                          size="compact-sm"
-                          variant="subtle"
-                          leftSection={<FileText size={14} />}
-                          onClick={() => navigate('/reports', { state: { selectedExecutionId: execution.execution_id } })}
-                        >
-                          Informe
-                        </Button>
-                      </Group>
-                    </Table.Td>
-                  </Table.Tr>
-                );
-              })}
+              {pageRows.map((execution) => (
+                <ExecutionRow
+                  key={execution.execution_id}
+                  execution={execution}
+                  isFocused={focusId != null && execution.execution_id === focusId}
+                  cancelling={cancellingId === execution.execution_id}
+                  onShowLogs={setLogsExecutionId}
+                  onCancel={handleCancel}
+                  rowRef={(el) => { rowRefs.current[execution.execution_id] = el; }}
+                />
+              ))}
             </Table.Tbody>
           </Table>
             </Table.ScrollContainer>
