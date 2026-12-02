@@ -9,8 +9,9 @@ const WS_URL = wsUrl(API_ENDPOINTS.WS_SYSTEM);
 const HISTORY_LIMIT = 60;
 
 /**
- * Stream /ws/system: snapshot del servidor cada ~10s (recursos, pool de
- * workers, ejecuciones activas, monitor y config efectiva).
+ * Stream /ws/system: snapshot del servidor cada ~4s (recursos, pool de
+ * workers, ejecuciones activas, monitor y config efectiva) más pushes
+ * ligeros ``{type:'pool'}`` cada ~0.5s cuando cambian los leases.
  *
  * `history` acumula los últimos recursos recibidos para gráficas de
  * tendencia. `saveConfig` (PUT /system/workers) devuelve la config

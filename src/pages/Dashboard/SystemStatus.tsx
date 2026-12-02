@@ -6,7 +6,7 @@ import { useSystemStatus } from '../../hooks/useSystemStatus';
 import SectionHeader from '../../components/ui/SectionHeader';
 
 interface SystemStatusCardProps {
-  /** Snapshot REST inicial del dashboard; el WS /ws/system lo refresca ~10s. */
+  /** Snapshot REST inicial del dashboard; el WS /ws/system lo refresca ~4s. */
   status?: SystemStatus;
 }
 
@@ -42,7 +42,7 @@ const UsageRow = ({
 const SystemStatusCard = ({ status }: SystemStatusCardProps) => {
   const { snapshot, connected } = useSystemStatus();
 
-  // El WS manda cada ~10s; hasta el primer mensaje se usa el REST del dashboard.
+  // El WS manda el snapshot cada ~4s; hasta el primero se usa el REST del dashboard.
   const live = snapshot?.resources;
   const safe = live
     ? {
