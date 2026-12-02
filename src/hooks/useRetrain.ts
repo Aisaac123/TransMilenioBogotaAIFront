@@ -146,7 +146,7 @@ export const useRetrain = () => {
       // `config.multi_objective` (no los campos planos de OptimizationParams).
       let config: OptimizationParams | undefined;
       if (params.config) {
-        const { algorithm_mode, objectives, normalization_mode, nsga_params, island_params, ...rest } = params.config;
+        const { algorithm_mode, objectives, normalization_mode, nsga_params, island_params, objective_weights, ...rest } = params.config;
         const isNsga = algorithm_mode === 'nsga2' || algorithm_mode === 'nsga3';
         config = {
           ...rest,
@@ -156,6 +156,7 @@ export const useRetrain = () => {
             normalization_mode: normalization_mode ?? 'adaptive',
             nsga_params: nsga_params ?? null,
             island_params: isNsga && island_params != null ? island_params : null,
+            objective_weights: objective_weights ?? null,
           },
         } as OptimizationParams;
       }

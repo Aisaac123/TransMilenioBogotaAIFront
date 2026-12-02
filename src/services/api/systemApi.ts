@@ -1,5 +1,5 @@
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
-import { apiFetch } from './http';
+import { apiFetch, throwForStatus } from './http';
 import type { WorkerConfigResponse } from '../types/system.types';
 
 export class SystemApi {
@@ -12,7 +12,7 @@ export class SystemApi {
   async getWorkerConfig(): Promise<WorkerConfigResponse> {
     const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.SYSTEM_WORKERS}`);
     if (!response.ok) {
-      throw new Error('Error al obtener la configuración de workers');
+      await throwForStatus(response, 'Error al obtener la configuración de workers');
     }
     return response.json();
   }
@@ -30,8 +30,7 @@ export class SystemApi {
       body: JSON.stringify(updates),
     });
     if (!response.ok) {
-      const detail = await response.json().catch(() => null);
-      throw new Error(detail?.detail ?? 'Error al guardar la configuración de workers');
+      await throwForStatus(response, 'Error al guardar la configuración de workers');
     }
     return response.json();
   }

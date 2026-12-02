@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ExecutionSummary } from '../services/types/history.types';
 import { historyApi } from '../services/api/historyApi';
 import { API_CONFIG, API_ENDPOINTS } from '../config/api';
@@ -23,9 +23,19 @@ export const useHistory = (params?: {
   // La lista inicial viene de REST; los cambios llegan por WS.
   const wsUrl = `${API_CONFIG.BASE_URL.replace(/^http/, 'ws')}${API_ENDPOINTS.WS_EXECUTIONS}`;
 
+  // F-07: la dependencia es el CONTENIDO de params, no su identidad — un
+  // caller que pase un objeto inline creaba una referencia nueva por render
+  // y esto re-fetcheaba en loop. Serializar es estable para el mismo
+  // contenido sin exigir useMemo al caller.
+  const paramsKey = JSON.stringify(params ?? null);
+  const stableParams = useMemo(
+    () => JSON.parse(paramsKey) as typeof params,
+    [paramsKey],
+  );
+
   const load = useCallback(async () => {
     try {
-      const data = await historyApi.getHistory(params);
+      const data = await historyApi.getHistory(stableParams);
       setHistory(data.executions);
       setError(null);
     } catch (err) {
@@ -33,7 +43,7 @@ export const useHistory = (params?: {
     } finally {
       setIsLoading(false);
     }
-  }, [params]);
+  }, [stableParams]);
 
   useEffect(() => {
     // Diferido un tick: el setState inicial no corre en el cuerpo del efecto.

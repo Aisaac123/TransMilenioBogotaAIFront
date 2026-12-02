@@ -8,12 +8,13 @@ interface RouteDetailsTableProps {
   resultsBySlot: Record<string, unknown>;
 }
 
-const adjustRouteName = (routeName: string): string => {
-  // "Ruta 0-3" → "Ruta 4": la franja ya se muestra en su propia columna.
-  const match = routeName.match(/Ruta \d+-(\d+)/);
-  if (match) return `Ruta ${parseInt(match[1], 10) + 1}`;
-  return routeName;
-};
+// F-12: el backend nombra las rutas "Ruta {slot}-{idx}" y la franja ya se
+// muestra en su columna — la etiqueta se compone con la posición en el
+// array del slot, sin parsear el string. Un route_name que NO siga ese
+// patrón (nombre personalizado) se respeta tal cual.
+const GENERATED_NAME = /^Ruta \d+-\d+$/;
+const routeLabel = (routeName: string | undefined, index: number): string =>
+  routeName && !GENERATED_NAME.test(routeName) ? routeName : `Ruta ${index + 1}`;
 
 interface FlatRoute {
   slot: string;
@@ -51,7 +52,7 @@ const flattenRoutes = (resultsBySlot: Record<string, unknown>): FlatRoute[] => {
         allRoutes.push({
           slot: slotKey,
           routeIndex: index,
-          route_name: route.route_name ? adjustRouteName(route.route_name) : `Ruta ${index + 1}`,
+          route_name: routeLabel(route.route_name, index),
           fitness_score: route.fitness_score,
           demand_served: route.demand_served,
           total_distance_km: route.total_distance_km,

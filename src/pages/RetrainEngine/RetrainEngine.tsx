@@ -15,7 +15,7 @@ import { ArrowRight, CheckCircle2, Database, RefreshCw, Square, XCircle } from '
 import { Alert, Badge, Button, Card, Group, NumberInput, Select, SimpleGrid, Stack, Text } from '@mantine/core';
 import PageHeader from '../../components/ui/PageHeader';
 import SectionHeader from '../../components/ui/SectionHeader';
-import type { BusinessConfig } from '../../services/types/optimization.types';
+import type { BusinessConfig, FitnessWeights } from '../../services/types/optimization.types';
 import { defaultOptimizationParams } from '../../config/defaultOptimizationParams';
 
 const RetrainEngine = () => {
@@ -34,6 +34,11 @@ const RetrainEngine = () => {
   const [additionalGenerations, setAdditionalGenerations] = useState(10);
   const [params, setParams] = useState(defaultOptimizationParams);
   const [error, setError] = useState<string | null>(null);
+  // distance_bias_km original de la ejecución (F-02): el backend lo
+  // persiste en JSONB con la forma del request (escalar | tupla | preset |
+  // rangos). La UI de GAParams solo edita rangos, así que los valores no
+  //-array se guardan aparte y se reenvián verbatim al hacer retrain.
+  const [distanceBiasOverride, setDistanceBiasOverride] = useState<unknown>(undefined);
 
   const selectedExecution = useMemo(
     () => executions.find(e => e.execution_id === selectedExecutionId) ?? null,
@@ -46,17 +51,23 @@ const RetrainEngine = () => {
 
       if (results.ga_config) {
         const gaConfig = results.ga_config;
+        // F-02: reenviar distance_bias_km con su forma original. Solo se
+        // vuelca al formulario si es una lista de rangos editable (un
+        // rango suelto se normaliza a lista de uno); el resto
+        // (escalar/tupla/preset) viaja por distanceBiasOverride.
+        const storedBias: unknown = gaConfig.distance_bias_km
+          ?? results.parameters?.distance_bias_km;
+        const isPlainRange = (v: unknown): v is { min: number; max: number; weight?: number } =>
+          !!v && typeof v === 'object' && !Array.isArray(v)
+          && 'min' in v && 'max' in v;
+        const biasAsList: unknown = isPlainRange(storedBias) ? [storedBias] : storedBias;
+        const isRangeList = Array.isArray(biasAsList)
+          && biasAsList.every(isPlainRange);
+        setDistanceBiasOverride(isRangeList ? undefined : (storedBias ?? undefined));
         setParams(prev => {
-          let distanceBias = prev.parameters.distance_bias_km;
-          if (gaConfig.distance_bias_km) {
-            if (Array.isArray(gaConfig.distance_bias_km)) {
-              distanceBias = gaConfig.distance_bias_km;
-            } else if (typeof gaConfig.distance_bias_km === 'object') {
-              distanceBias = [gaConfig.distance_bias_km];
-            } else if (typeof gaConfig.distance_bias_km === 'number') {
-              distanceBias = [{ min: 0, max: gaConfig.distance_bias_km, weight: 1.0 }];
-            }
-          }
+          const distanceBias = isRangeList
+            ? (biasAsList as typeof prev.parameters.distance_bias_km)
+            : prev.parameters.distance_bias_km;
 
           return {
             ...prev,
@@ -118,44 +129,26 @@ const RetrainEngine = () => {
 
       if (results.fitness_weights) {
         const fitnessWeights = results.fitness_weights;
-        setParams(prev => {
-          const backendSum =
-            (fitnessWeights.efficiency || 0) +
-            (fitnessWeights.economy || 0) +
-            (fitnessWeights.equity || 0) +
-            (fitnessWeights.coverage || 0) +
-            (fitnessWeights.transfers || 0) +
-            (fitnessWeights.speed || 0);
-
-          const remainder = Math.max(0, 1 - backendSum);
-
-          const missingFields = [
-            'speed_max', 'route_directness', 'travel_time_real', 'operating_cost',
-            'accessibility', 'population_density', 'redundancy', 'emissions_estimate'
-          ];
-          const defaultValue = remainder / missingFields.length;
-
-          return {
+        // F-01: el backend ya devuelve los 14 criterios normalizados
+        // (CriteriaWeights.to_dict). Antes se sumaban solo 6 y el
+        // "remanente" se repartía entre 8 — un retrain "igual" corría con
+        // pesos distintos a los de la ejecución original.
+        const WEIGHT_KEYS: (keyof FitnessWeights)[] = [
+          'efficiency', 'economy', 'equity', 'coverage', 'transfers', 'speed',
+          'speed_max', 'route_directness', 'travel_time_real', 'operating_cost',
+          'accessibility', 'population_density', 'redundancy', 'emissions_estimate',
+        ];
+        const restored = Object.fromEntries(
+          WEIGHT_KEYS
+            .filter(key => fitnessWeights[key] != null)
+            .map(key => [key, fitnessWeights[key] as number])
+        ) as Partial<FitnessWeights>;
+        if (Object.keys(restored).length > 0) {
+          setParams(prev => ({
             ...prev,
-            fitness_weights: {
-              ...prev.fitness_weights,
-              efficiency: fitnessWeights.efficiency != null ? fitnessWeights.efficiency : prev.fitness_weights.efficiency,
-              economy: fitnessWeights.economy != null ? fitnessWeights.economy : prev.fitness_weights.economy,
-              equity: fitnessWeights.equity != null ? fitnessWeights.equity : prev.fitness_weights.equity,
-              coverage: fitnessWeights.coverage != null ? fitnessWeights.coverage : prev.fitness_weights.coverage,
-              transfers: fitnessWeights.transfers != null ? fitnessWeights.transfers : prev.fitness_weights.transfers,
-              speed: fitnessWeights.speed != null ? fitnessWeights.speed : prev.fitness_weights.speed,
-              speed_max: fitnessWeights.speed_max != null ? fitnessWeights.speed_max : defaultValue,
-              route_directness: fitnessWeights.route_directness != null ? fitnessWeights.route_directness : defaultValue,
-              travel_time_real: fitnessWeights.travel_time_real != null ? fitnessWeights.travel_time_real : defaultValue,
-              operating_cost: fitnessWeights.operating_cost != null ? fitnessWeights.operating_cost : defaultValue,
-              accessibility: fitnessWeights.accessibility != null ? fitnessWeights.accessibility : defaultValue,
-              population_density: fitnessWeights.population_density != null ? fitnessWeights.population_density : defaultValue,
-              redundancy: fitnessWeights.redundancy != null ? fitnessWeights.redundancy : defaultValue,
-              emissions_estimate: fitnessWeights.emissions_estimate != null ? fitnessWeights.emissions_estimate : defaultValue
-            }
-          };
-        });
+            fitness_weights: { ...prev.fitness_weights, ...restored },
+          }));
+        }
       }
 
       // `results.parameters` mezcla campos GA/operacionales: solo se
@@ -201,6 +194,9 @@ const RetrainEngine = () => {
           normalization_mode: mo.normalization_mode ?? prev.normalization_mode,
           nsga_params: mo.nsga_params ?? prev.nsga_params,
           island_params: islandEnabled ? { ...ISLAND_DEFAULTS, ...(mo.island_params ?? {}) } : null,
+          // Pesos TOPSIS del AHP: sin restaurarlos el retrain correría con
+          // ranking no ponderado aunque la ejecución original sí lo usó.
+          objective_weights: mo.objective_weights ?? prev.objective_weights,
         }));
       } else {
         setParams(prev => ({
@@ -226,10 +222,22 @@ const RetrainEngine = () => {
   const handleStartRetrain = () => {
     if (selectedExecution) {
       setError(null);
+      // Si la ejecución original usaba un distance_bias_km no editable en
+      // la UI (escalar/tupla/preset), se reenvía su valor verbatim — la
+      // forma determina si el sesgo de distancia está activo (F-02).
+      const config = distanceBiasOverride !== undefined
+        ? {
+            ...params,
+            parameters: {
+              ...params.parameters,
+              distance_bias_km: distanceBiasOverride as typeof params.parameters.distance_bias_km,
+            },
+          }
+        : params;
       startRetrain({
         source_execution_id: selectedExecution.execution_id,
         additional_generations: additionalGenerations,
-        config: params
+        config
       });
     }
   };

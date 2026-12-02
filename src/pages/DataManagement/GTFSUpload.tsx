@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Button, Card, Group, Stack, Text, ThemeIcon } from '@mantine/core';
-import { FileArchive, FileSpreadsheet, Upload } from 'lucide-react';
+import { FileArchive, FileSearch, FileSpreadsheet } from 'lucide-react';
 import SectionHeader from '../../components/ui/SectionHeader';
 
 interface GTFSUploadProps {
@@ -63,11 +63,11 @@ const GTFSUpload = ({ onUpload, accept, title = 'Cargar Archivos', description =
               radius="xl"
               className="icon-tile-accent"
             >
-              <Upload size={24} />
+              <FileSearch size={24} />
             </ThemeIcon>
             <div>
               <Text fw={600} size="sm">
-                {isDragging ? 'Suelta el archivo aquí' : 'Arrastra tu archivo o haz clic'}
+                {isDragging ? 'Suelta el archivo aquí' : 'Arrastra tu archivo o haz clic para verificarlo'}
               </Text>
               <Text size="xs" c="dimmed" mt={2}>
                 {isDemand ? 'CSV o XLSX · máx. 50MB' : 'GTFS en .zip · máx. 50MB'}

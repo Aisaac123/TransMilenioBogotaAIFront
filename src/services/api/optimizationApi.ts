@@ -1,5 +1,5 @@
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
-import { apiFetch } from './http';
+import { apiFetch, throwForStatus } from './http';
 import type {
   OptimizationParams,
   OptimizationStartResponseV2,
@@ -69,8 +69,7 @@ export class OptimizationApi {
     );
 
     if (!response.ok) {
-      const detail = await response.text().catch(() => '');
-      throw new Error(`Error al iniciar la optimización: ${response.status} ${detail.slice(0, 300)}`);
+      await throwForStatus(response, 'Error al iniciar la optimización');
     }
 
     return response.json();
@@ -90,8 +89,7 @@ export class OptimizationApi {
     );
 
     if (!response.ok) {
-      const detail = await response.text().catch(() => '');
-      throw new Error(`Error en el cálculo AHP (${response.status}): ${detail.slice(0, 300) || 'petición rechazada'}`);
+      await throwForStatus(response, 'Error en el cálculo AHP');
     }
 
     return response.json();
@@ -103,7 +101,7 @@ export class OptimizationApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error al obtener el estado de la optimización');
+      await throwForStatus(response, 'Error al obtener el estado de la optimización');
     }
 
     return response.json();
@@ -116,7 +114,7 @@ export class OptimizationApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error al detener la optimización');
+      await throwForStatus(response, 'Error al detener la optimización');
     }
   }
 
@@ -133,7 +131,7 @@ export class OptimizationApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error al reentrenar el modelo');
+      await throwForStatus(response, 'Error al reentrenar el modelo');
     }
 
     return response.json();

@@ -126,9 +126,10 @@ export class ApiAuthStrategy implements AuthStrategy {
 
       const data = await response.json();
 
-      // Mapear respuesta del backend a User
+      // Mapear respuesta del backend a User. `id` puede venir numérico:
+      // User.id está tipado string (F-09) -> coerción explícita.
       return {
-        id: data.id || data.username,
+        id: String(data.id ?? data.username ?? ''),
         username: data.username || '',
         name: data.full_name || data.username || 'Usuario',
         email: data.email || '',
@@ -166,7 +167,7 @@ export class ApiAuthStrategy implements AuthStrategy {
 
       // Actualizar usuario en localStorage
       const user: User = {
-        id: updatedUser.id || updatedUser.username || Date.now().toString(),
+        id: String(updatedUser.id ?? updatedUser.username ?? Date.now()),
         username: updatedUser.username || '',
         name: updatedUser.full_name || updatedUser.username || 'Usuario',
         email: updatedUser.email || '',

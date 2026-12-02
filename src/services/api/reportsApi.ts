@@ -1,5 +1,5 @@
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
-import { apiFetch } from './http';
+import { apiFetch, throwForStatus } from './http';
 import type { ReportRequest } from '../types/reports.types';
 
 export class ReportsApi {
@@ -22,7 +22,7 @@ export class ReportsApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error al generar el informe PDF');
+      await throwForStatus(response, 'Error al generar el informe PDF');
     }
 
     return response.blob();
@@ -41,7 +41,7 @@ export class ReportsApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error al generar el informe Excel');
+      await throwForStatus(response, 'Error al generar el informe Excel');
     }
 
     return response.blob();
@@ -60,7 +60,7 @@ export class ReportsApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error al generar el informe HTML');
+      await throwForStatus(response, 'Error al generar el informe HTML');
     }
 
     return response.blob();

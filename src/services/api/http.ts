@@ -96,6 +96,19 @@ export function refreshSession(): Promise<string> {
   return refreshPromise;
 }
 
+/** True si hay access token y su `exp` sigue en el futuro. */
+export function isAccessTokenValid(): boolean {
+  const token = getAccessToken();
+  if (!token) return false;
+  const exp = decodeJwtExp(token);
+  return exp !== null && exp * 1000 > Date.now();
+}
+
+/** Limpia la sesión almacenada y notifica `auth:session-expired` (F-08). */
+export function expireStoredSession(): void {
+  notifySessionExpired();
+}
+
 /** Refresca solo si el token actual está expirado o a punto de expirar. */
 export async function ensureFreshToken(): Promise<void> {
   const token = getAccessToken();
@@ -148,6 +161,45 @@ export function stopSessionRefresh(): void {
     clearTimeout(refreshTimer);
     refreshTimer = null;
   }
+  // F-14: el listener de visibilidad también se desmonta — tras logout un
+  // visibilitychange ya no debe disparar ensureFreshToken.
+  if (visibilityListenerAttached) {
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    visibilityListenerAttached = false;
+  }
+}
+
+/**
+ * Lanza Error con el `detail` real del backend (F-15).
+ *
+ * FastAPI devuelve ``{"detail": "..."}`` (string) o una lista de errores de
+ * validación 422 (``[{loc, msg, ...}]``). Antes cada API client lanzaba un
+ * mensaje genérico y el usuario no veía por qué el backend rechazó (p.ej.
+ * "population_size debe ser ≤ 500"). ``fallback`` precede al detail para
+ * dar contexto de qué operación falló.
+ */
+export async function throwForStatus(response: Response, fallback: string): Promise<never> {
+  let detail = '';
+  try {
+    const body = await response.clone().json();
+    const d = body?.detail;
+    if (typeof d === 'string') {
+      detail = d;
+    } else if (Array.isArray(d)) {
+      detail = d
+        .map((e) => (e && typeof e === 'object' && 'msg' in e ? String((e as { msg: unknown }).msg) : String(e)))
+        .join('; ');
+    } else if (d != null) {
+      detail = String(d);
+    }
+  } catch {
+    detail = '';
+  }
+  if (!detail) {
+    detail = await response.clone().text().catch(() => '');
+  }
+  const suffix = detail ? `: ${detail.slice(0, 500)}` : ` (${response.status})`;
+  throw new Error(`${fallback}${suffix}`);
 }
 
 /**

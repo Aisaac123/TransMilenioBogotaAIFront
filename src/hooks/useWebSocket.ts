@@ -59,7 +59,7 @@ export function useWebSocket({
       await ensureFreshToken().catch(() => {});
       if (closedByUserRef.current) return;
       setConnected(false);
-      const ws = new WebSocket(authenticatedWsUrl(url));
+      const ws = new WebSocket(await authenticatedWsUrl(url));
       wsRef.current = ws;
 
       ws.onopen = () => {

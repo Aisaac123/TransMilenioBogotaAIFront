@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export interface UploadedFile {
   id: string;
@@ -30,7 +30,26 @@ const extensionOf = (name: string) => {
  * archivos antes de pedir una recarga del dataset al equipo.
  */
 export const useDataManagement = () => {
-  const [files, setFiles] = useState<UploadedFile[]>([]);
+  // F-13: la "verificación" solo guarda metadatos — persistirla en
+  // sessionStorage evita que se pierda al cambiar de página dentro de la
+  // sesión (los File objects no se pueden persistir ni hacen falta).
+  const [files, setFiles] = useState<UploadedFile[]>(() => {
+    try {
+      const raw = sessionStorage.getItem('data_management_files');
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('data_management_files', JSON.stringify(files));
+    } catch {
+      // sessionStorage lleno/bloqueado: la verificación sigue en memoria.
+    }
+  }, [files]);
 
   const uploadFile = useCallback(async (file: File, type: UploadedFile['type']) => {
     const ext = extensionOf(file.name);

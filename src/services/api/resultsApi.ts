@@ -1,5 +1,5 @@
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
-import { apiFetch } from './http';
+import { apiFetch, throwForStatus } from './http';
 import type { ImprovementProbability, OptimizationResults, ParetoHistoryResponse, ParetoResponse } from '../types/optimization.types';
 
 export class ResultsApi {
@@ -15,7 +15,7 @@ export class ResultsApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error al obtener los resultados');
+      await throwForStatus(response, 'Error al obtener los resultados');
     }
 
     return response.json();
@@ -28,7 +28,7 @@ export class ResultsApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error al obtener las soluciones de Pareto');
+      await throwForStatus(response, 'Error al obtener las soluciones de Pareto');
     }
 
     return response.json();
@@ -41,7 +41,7 @@ export class ResultsApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error al obtener el historial de Pareto');
+      await throwForStatus(response, 'Error al obtener el historial de Pareto');
     }
 
     return response.json();
@@ -58,7 +58,7 @@ export class ResultsApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error al obtener la probabilidad de mejora');
+      await throwForStatus(response, 'Error al obtener la probabilidad de mejora');
     }
 
     return response.json();

@@ -39,8 +39,8 @@ const EditProfile = ({ onClose }: EditProfileProps) => {
           setIsLoading(false);
           return;
         }
-        if (formData.new_password.length < 6) {
-          setError('La nueva contraseña debe tener al menos 6 caracteres');
+        if (formData.new_password.length < 8) {
+          setError('La nueva contraseña debe tener al menos 8 caracteres');
           setIsLoading(false);
           return;
         }
@@ -114,7 +114,7 @@ const EditProfile = ({ onClose }: EditProfileProps) => {
             name="new_password"
             value={formData.new_password}
             onChange={handleChange}
-            placeholder="Mínimo 6 caracteres"
+            placeholder="Mínimo 8 caracteres"
           />
           <PasswordInput
             label="Confirmar Nueva Contraseña"

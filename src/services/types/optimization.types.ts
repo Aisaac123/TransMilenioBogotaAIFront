@@ -157,6 +157,8 @@ export interface OptimizationParams {
   normalization_mode?: NormalizationMode;
   nsga_params?: NsgaParams;
   island_params?: IslandParams | null;
+  /** Pesos TOPSIS por objetivo (salida del toolbox AHP). */
+  objective_weights?: Record<string, number> | null;
 }
 
 export type OptimizationStartResponseV2 = Omit<OptimizationStartResponse, 'websocket_url'> & {
@@ -393,6 +395,7 @@ export interface OptimizationResults {
     normalization_mode?: NormalizationMode | null;
     nsga_params?: NsgaParams | null;
     island_params?: IslandParams | null;
+    objective_weights?: Record<string, number> | null;
     /** Flag de islas del request (true aunque island_params venga vacío). */
     island?: boolean;
     /** Eje cromosoma del request: 'individual' | 'map'. */

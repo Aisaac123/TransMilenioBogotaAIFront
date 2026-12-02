@@ -1,5 +1,5 @@
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
-import { apiFetch } from './http';
+import { apiFetch, throwForStatus } from './http';
 import type { DashboardResponse } from '../types/dashboard.types';
 
 export class DashboardApi {
@@ -13,7 +13,7 @@ export class DashboardApi {
     const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.DASHBOARD}`);
 
     if (!response.ok) {
-      throw new Error('Error al obtener los datos del panel');
+      await throwForStatus(response, 'Error al obtener los datos del panel');
     }
 
     return response.json();

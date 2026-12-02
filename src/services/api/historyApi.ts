@@ -1,5 +1,5 @@
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
-import { apiFetch } from './http';
+import { apiFetch, throwForStatus } from './http';
 import type { HistoryListResponse, ExecutionDetail } from '../types/history.types';
 
 export class HistoryApi {
@@ -31,7 +31,7 @@ export class HistoryApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error al obtener el historial');
+      await throwForStatus(response, 'Error al obtener el historial');
     }
 
     return response.json();
@@ -43,7 +43,7 @@ export class HistoryApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error al obtener el detalle de la ejecución');
+      await throwForStatus(response, 'Error al obtener el detalle de la ejecución');
     }
 
     return response.json();
@@ -56,7 +56,7 @@ export class HistoryApi {
     );
 
     if (!response.ok) {
-      throw new Error('Error al eliminar la ejecución');
+      await throwForStatus(response, 'Error al eliminar la ejecución');
     }
   }
 }

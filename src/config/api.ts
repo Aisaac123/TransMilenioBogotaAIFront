@@ -11,6 +11,7 @@ export const API_ENDPOINTS = {
   AUTH_LOGOUT: '/auth/logout',
   AUTH_ME: '/auth/me',
   AUTH_UPDATE_PROFILE: '/auth/profile',
+  AUTH_WS_TICKET: '/auth/ws-ticket',
   
   // Dashboard
   DASHBOARD: '/dashboard',
