@@ -1,8 +1,16 @@
 import { useEffect, useMemo } from 'react';
-import { MapContainer, TileLayer, useMap } from 'react-leaflet';
+import {
+  MapContainer,
+  Marker,
+  Polyline,
+  TileLayer,
+  useMap,
+  useMapEvents,
+} from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import type { MapStopListItem } from '../../../services/types/maps.types';
+import type { HeatmapConfig, MapStopListItem } from '../../../services/types/maps.types';
+import type { ConnectionLine } from '../../../hooks/useMapEditor';
 import StopsLayer from './StopsLayer';
 import HeatmapLayer from './HeatmapLayer';
 
@@ -12,40 +20,87 @@ const ESRI_URL =
 
 interface MapCanvasProps {
   stops: MapStopListItem[];
-  showHeatmap: boolean;
+  heatmapConfig: HeatmapConfig | null;
   selectedStopId: number | null;
-  onSelectStop: (stop: MapStopListItem | null) => void;
+  connectFirstId: number | null;
+  connection: ConnectionLine | null;
+  mapClickEnabled: boolean;
+  onMapClick: (lat: number, lon: number) => void;
+  onStopClick: (stop: MapStopListItem) => void;
 }
 
-/** Encuadra el mapa cuando cambian las paradas (dataset cargado). */
+/** Encuadra el mapa cuando el dataset carga (vacío -> con puntos). */
 const FitBounds = ({ stops }: { stops: MapStopListItem[] }) => {
   const map = useMap();
+  const empty = stops.length === 0;
   useEffect(() => {
-    if (stops.length === 0) return;
+    if (empty) return;
     const bounds = L.latLngBounds(
       stops.map((s) => [s.lat, s.lon] as [number, number])
     );
     map.fitBounds(bounds.pad(0.05));
-    // Solo al cargar el dataset: stops es estable mientras no haya import.
+    // Solo al pasar de vacío a cargado; `stops` es estable entre imports.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stops.length === 0]);
+  }, [empty]);
   return null;
 };
 
-/**
- * Canvas Leaflet del editor: tiles Esri + capa de paradas + heatmap
- * opcional (§9). Las paradas son CircleMarkers (sin assets de iconos).
- */
-const MapCanvas = ({ stops, showHeatmap, selectedStopId, onSelectStop }: MapCanvasProps) => {
-  const heatPoints = useMemo(
-    () =>
-      stops.map((s) => ({
-        lat: s.lat,
-        lon: s.lon,
-        intensity: Math.max(0.1, s.demand || 0.1),
-      })),
-    [stops]
+/** Click crudo del mapa — solo activo con la herramienta "añadir". */
+const MapClickHandler = ({
+  enabled,
+  onMapClick,
+}: {
+  enabled: boolean;
+  onMapClick: (lat: number, lon: number) => void;
+}) => {
+  useMapEvents({
+    click: (e) => {
+      if (enabled) onMapClick(e.latlng.lat, e.latlng.lng);
+    },
+  });
+  return null;
+};
+
+/** Etiqueta permanente con la distancia de la conexión stop↔stop. */
+const ConnectionLabel = ({ connection }: { connection: ConnectionLine }) => {
+  const midpoint: [number, number] = [
+    (connection.a[0] + connection.b[0]) / 2,
+    (connection.a[1] + connection.b[1]) / 2,
+  ];
+  const icon = L.divIcon({
+    className: 'connection-label',
+    html: `<div style="background:#fff;padding:2px 8px;border-radius:10px;
+      border:1px solid #1971c2;font-size:11px;font-weight:600;
+      white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.3)">${connection.label}</div>`,
+    iconSize: [0, 0],
+  });
+  return (
+    <>
+      <Polyline
+        positions={[connection.a, connection.b]}
+        pathOptions={{ color: '#1971c2', weight: 3, dashArray: '6 6' }}
+      />
+      <Marker position={midpoint} icon={icon} />
+    </>
   );
+};
+
+/**
+ * Canvas Leaflet del editor (§9): tiles Esri + paradas + heatmap +
+ * conexión distancia. Las paradas usan renderer canvas (8k+ puntos).
+ */
+const MapCanvas = ({
+  stops,
+  heatmapConfig,
+  selectedStopId,
+  connectFirstId,
+  connection,
+  mapClickEnabled,
+  onMapClick,
+  onStopClick,
+}: MapCanvasProps) => {
+  // Renderer canvas compartido: miles de CircleMarker SVG son lentos.
+  const canvasRenderer = useMemo(() => L.canvas({ padding: 0.5 }), []);
 
   return (
     <MapContainer
@@ -60,12 +115,16 @@ const MapCanvas = ({ stops, showHeatmap, selectedStopId, onSelectStop }: MapCanv
         maxZoom={19}
       />
       <FitBounds stops={stops} />
+      <MapClickHandler enabled={mapClickEnabled} onMapClick={onMapClick} />
       <StopsLayer
         stops={stops}
         selectedStopId={selectedStopId}
-        onSelect={onSelectStop}
+        connectFirstId={connectFirstId}
+        renderer={canvasRenderer}
+        onSelect={onStopClick}
       />
-      {showHeatmap && <HeatmapLayer points={heatPoints} />}
+      {connection && <ConnectionLabel connection={connection} />}
+      {heatmapConfig && <HeatmapLayer stops={stops} config={heatmapConfig} />}
     </MapContainer>
   );
 };

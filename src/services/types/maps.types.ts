@@ -179,3 +179,56 @@ export interface MapJobCreated {
   job_id: string;
   status: MapJobStatus;
 }
+
+// ---------------------------------------------------------------------------
+// Distancias sobre el grafo vial (Fase 2, §5.3)
+// ---------------------------------------------------------------------------
+
+export interface GeoPointRef {
+  lat?: number;
+  lon?: number;
+  stop_key?: string;
+}
+
+export interface MapDistanceResult {
+  network_km: number | null;
+  straight_km: number | null;
+  path: string[] | null;
+  snapped: boolean;
+}
+
+export interface MapSnapResult {
+  lat: number;
+  lon: number;
+  edge_id: string | null;
+  dist_to_edge_m: number;
+  snapped: boolean;
+}
+
+export interface MapDistanceMatrixItem {
+  a: string;
+  b: string;
+  network_km: number | null;
+  straight_km: number | null;
+}
+
+// ---------------------------------------------------------------------------
+// Heatmap por variable definida por el usuario (§9.3)
+// ---------------------------------------------------------------------------
+
+export type HeatMode = 'point' | 'grid'; // 'zone' llega con zonas (Fase 3)
+export type HeatAggregation = 'sum' | 'avg' | 'count';
+export type HeatNormalize = 'linear' | 'sqrt' | 'log';
+export type HeatGradient = 'viridis' | 'inferno' | 'magma' | 'turbo' | 'mono';
+
+export interface HeatmapConfig {
+  variable: string; // 'demand' | 'stratum' | 'attrs.<key>'
+  mode: HeatMode;
+  aggregation: HeatAggregation;
+  cellMeters: number; // solo modo grid
+  radius: number;
+  blur: number;
+  opacity: number;
+  gradient: HeatGradient;
+  normalize: HeatNormalize;
+}

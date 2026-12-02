@@ -1,15 +1,19 @@
 import { API_CONFIG, API_ENDPOINTS } from '../../config/api';
 import { apiFetch, throwForStatus } from './http';
 import type {
+  GeoPointRef,
   MapDataset,
   MapDatasetCreate,
   MapDatasetDetail,
   MapDatasetPatch,
+  MapDistanceMatrixItem,
+  MapDistanceResult,
   MapExportKind,
   MapImportKind,
   MapJob,
   MapJobCreated,
   MapJobReport,
+  MapSnapResult,
   MapStop,
   MapStopListItem,
   MapStopPatch,
@@ -272,6 +276,51 @@ export class MapsApi {
       await throwForStatus(response, 'Error al descargar la plantilla');
     }
     return response.blob();
+  }
+
+  // ------------------------------------------------------------------
+  // Distancias sobre el grafo vial (§5.3)
+  // ------------------------------------------------------------------
+
+  async distance(
+    origin: GeoPointRef,
+    destination: GeoPointRef,
+    datasetId?: string
+  ): Promise<MapDistanceResult> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_DISTANCE}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dataset_id: datasetId ?? null, origin, destination }),
+    });
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al calcular la distancia');
+    }
+    return response.json();
+  }
+
+  async distanceMatrix(pairs: [string, string][], datasetId?: string): Promise<MapDistanceMatrixItem[]> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_DISTANCE_MATRIX}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dataset_id: datasetId ?? null, pairs, max_pairs: 500 }),
+    });
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al calcular la matriz de distancias');
+    }
+    const body = await response.json();
+    return body.results;
+  }
+
+  async snapToEdge(datasetId: string, lat: number, lon: number): Promise<MapSnapResult> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_SNAP(datasetId)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lat, lon }),
+    });
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al ajustar a la red vial');
+    }
+    return response.json();
   }
 }
 

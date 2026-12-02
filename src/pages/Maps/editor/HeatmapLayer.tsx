@@ -1,42 +1,81 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet.heat';
-
-export interface HeatPoint {
-  lat: number;
-  lon: number;
-  intensity: number;
-}
+import type { HeatmapConfig, MapStopListItem } from '../../../services/types/maps.types';
+import {
+  aggregateGrid,
+  HEAT_GRADIENTS,
+  normalizeValue,
+  variableValue,
+} from './heatVariables';
 
 interface HeatmapLayerProps {
-  points: HeatPoint[];
+  stops: MapStopListItem[];
+  config: HeatmapConfig;
+}
+
+interface HeatLayerInstance extends L.Layer {
+  setLatLngs: (points: [number, number, number][]) => void;
+  redraw: () => void;
 }
 
 /**
- * Heatmap de demanda sobre el mapa (§9.3): ``leaflet.heat`` como capa
- * imperativa dentro del MapContainer de react-leaflet.
+ * Heatmap genérico por variable (§9.3): agrega en cliente (point|grid),
+ * normaliza (linear|sqrt|log — demand es heavy-tailed) y pinta con
+ * ``leaflet.heat`` de forma imperativa. Cambiar variable/modo NO
+ * re-fetchea: solo re-agrega los stops ya en memoria (<300ms, §9.3).
  */
-const HeatmapLayer = ({ points }: HeatmapLayerProps) => {
+const HeatmapLayer = ({ stops, config }: HeatmapLayerProps) => {
   const map = useMap();
+
+  const points = useMemo(() => {
+    const raw = stops
+      .map((s) => {
+        const value = variableValue(s, config.variable);
+        return value === null ? null : { lat: s.lat, lon: s.lon, value };
+      })
+      .filter((p): p is { lat: number; lon: number; value: number } => p !== null);
+
+    const aggregated =
+      config.mode === 'grid'
+        ? aggregateGrid(raw, config.cellMeters, config.aggregation)
+        : raw;
+
+    const max = aggregated.reduce((m, p) => Math.max(m, p.value), 0);
+    return aggregated.map((p) => ({
+      lat: p.lat,
+      lon: p.lon,
+      intensity: normalizeValue(p.value, max, config.normalize),
+    }));
+  }, [stops, config]);
 
   useEffect(() => {
     if (points.length === 0) return;
-    const maxIntensity = Math.max(...points.map((p) => p.intensity), 1);
-    const layer = (L as unknown as { heatLayer: (...args: unknown[]) => L.Layer }).heatLayer(
-      points.map((p) => [p.lat, p.lon, p.intensity / maxIntensity]),
+    const heatLayer = (
+      L as unknown as {
+        heatLayer: (
+          pts: [number, number, number][],
+          opts: Record<string, unknown>
+        ) => HeatLayerInstance;
+      }
+    ).heatLayer(
+      points.map((p) => [p.lat, p.lon, p.intensity] as [number, number, number]),
       {
-        radius: 28,
-        blur: 18,
-        maxZoom: 16,
-        gradient: { 0.2: '#3b82f6', 0.5: '#f59e0b', 0.8: '#ef4444' },
+        radius: config.radius,
+        blur: config.blur,
+        maxZoom: 17,
+        opacity: config.opacity,
+        gradient: HEAT_GRADIENTS[config.gradient],
       }
     );
-    layer.addTo(map);
+    heatLayer.addTo(map);
     return () => {
-      map.removeLayer(layer);
+      map.removeLayer(heatLayer);
     };
-  }, [map, points]);
+    // Los puntos se recalculan dentro del mismo efecto vía `points`;
+    // los escalares de config ya están en las deps.
+  }, [map, points, config.radius, config.blur, config.opacity, config.gradient]);
 
   return null;
 };

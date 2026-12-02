@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  Badge,
   Button,
   Card,
   Center,
@@ -10,14 +9,12 @@ import {
   Paper,
   Progress,
   Stack,
-  Switch,
   Text,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import {
   ArrowLeft,
   Download,
-  Flame,
   RefreshCw,
   Upload,
 } from 'lucide-react';
@@ -25,11 +22,15 @@ import PageHeader from '../../components/ui/PageHeader';
 import { apiFetch } from '../../services/api/http';
 import { mapsApi } from '../../services/api/mapsApi';
 import { useMapDataset } from '../../hooks/useMapDataset';
+import { useMapEditor } from '../../hooks/useMapEditor';
 import { useMapJobs, useMapStops } from '../../hooks/useMapEditorData';
 import type { MapJobStatus, MapStopListItem } from '../../services/types/maps.types';
 import MapCanvas from './editor/MapCanvas';
 import StopInspector from './editor/StopInspector';
 import MapImportDialog from './MapImportDialog';
+import MapToolbar from './editor/MapToolbar';
+import MapLegend from './editor/MapLegend';
+import HeatmapPanel from './editor/HeatmapPanel';
 
 const JOB_STATUS_COLOR: Record<MapJobStatus, string> = {
   pending: 'blue',
@@ -45,15 +46,15 @@ const KIND_LABEL: Record<string, string> = {
   recompute: 'Recálculo',
 };
 
-/** Editor Leaflet del dataset: paradas + heatmap + importación (§9). */
+/** Editor Leaflet del dataset: paradas + heatmap + herramientas (§9). */
 const MapEditorPage = () => {
   const { datasetId } = useParams<{ datasetId: string }>();
   const navigate = useNavigate();
   const { dataset, isLoading, error, refresh } = useMapDataset(datasetId ?? null);
   const { stops, isLoading: stopsLoading, refresh: refreshStops } = useMapStops(datasetId ?? null);
   const { jobs, refresh: refreshJobs } = useMapJobs(datasetId ?? null);
+  const editor = useMapEditor(datasetId ?? null);
 
-  const [showHeatmap, setShowHeatmap] = useState(false);
   const [selectedStop, setSelectedStop] = useState<MapStopListItem | null>(null);
   const [importOpened, setImportOpened] = useState(false);
   const [recomputing, setRecomputing] = useState(false);
@@ -100,6 +101,55 @@ const MapEditorPage = () => {
       URL.revokeObjectURL(obj);
     })();
   };
+
+  const deleteStop = async (stop: MapStopListItem) => {
+    try {
+      await mapsApi.deleteStop(stop.id);
+      notifications.show({ color: 'green', message: `Parada "${stop.name}" eliminada` });
+      if (selectedStop?.id === stop.id) setSelectedStop(null);
+      void refreshStops();
+      void refresh();
+    } catch (err) {
+      notifications.show({
+        color: 'red',
+        message: err instanceof Error ? err.message : 'Error al eliminar',
+      });
+    }
+  };
+
+  const handleStopClick = (stop: MapStopListItem) => {
+    if (editor.tool === 'connect' && editor.distance.isLoading) return;
+    // pan/add → onSelect (inspector); connect → par origen/destino +
+    // distancia; delete → borrado. Todo dentro del hook.
+    void editor.handleStopClick(stop, {
+      onSelect: setSelectedStop,
+      onDelete: deleteStop,
+    });
+  };
+
+  const handleMapClick = (lat: number, lon: number) => {
+    if (!datasetId) return;
+    void editor.handleMapClick(lat, lon, {
+      createStop: (payload) => mapsApi.createStop(datasetId, payload),
+      onCreated: (created) => {
+        void refreshStops();
+        void refresh();
+        if (created) setSelectedStop(created as MapStopListItem);
+        notifications.show({ color: 'green', message: 'Parada creada — edítala en el panel' });
+      },
+    });
+  };
+
+  const connectHint =
+    editor.tool === 'connect'
+      ? editor.connectFirst
+        ? 'Ahora haz click en la parada destino'
+        : 'Haz click en la parada origen'
+      : editor.tool === 'add'
+        ? 'Click en el mapa para crear una parada (se ajusta a la red vial)'
+        : editor.tool === 'delete'
+          ? 'Click en una parada para eliminarla'
+          : null;
 
   if (isLoading) {
     return (
@@ -153,10 +203,45 @@ const MapEditorPage = () => {
         }
       />
 
+      <Paper withBorder radius="lg" p="xs" className="section-card">
+        <Group gap="xs" wrap="wrap" justify="space-between">
+          <Group gap="xs" wrap="wrap">
+            <MapToolbar
+              tool={editor.tool}
+              onToolChange={editor.selectTool}
+              heatmapOn={editor.heatmapOn}
+              onToggleHeatmap={() => editor.setHeatmapOn(!editor.heatmapOn)}
+              connectHint={connectHint}
+            />
+            {editor.heatmapOn && (
+              <HeatmapPanel
+                stops={stops}
+                config={editor.heatmap}
+                onChange={editor.setHeatmap}
+              />
+            )}
+          </Group>
+          <Group gap="xs">
+            <Text size="xs" c="dimmed">Exportar:</Text>
+            {(['stops', 'demands', 'demands_detail'] as const).map((k) => (
+              <Button
+                key={k}
+                size="compact-xs"
+                variant="subtle"
+                leftSection={<Download size={12} />}
+                onClick={() => downloadExport(k)}
+              >
+                {k}
+              </Button>
+            ))}
+          </Group>
+        </Group>
+      </Paper>
+
       <Group gap="md" align="flex-start">
         <Stack gap="md" style={{ flex: 1, minWidth: 0 }}>
-          <Paper withBorder radius="lg" style={{ overflow: 'hidden' }}>
-            <div style={{ height: '65vh', minHeight: 420 }}>
+          <Paper withBorder radius="lg" style={{ overflow: 'hidden', position: 'relative' }}>
+            <div style={{ height: '68vh', minHeight: 440 }}>
               {stopsLoading ? (
                 <Center h="100%">
                   <Loader />
@@ -164,44 +249,18 @@ const MapEditorPage = () => {
               ) : (
                 <MapCanvas
                   stops={stops}
-                  showHeatmap={showHeatmap}
+                  heatmapConfig={editor.heatmapOn ? editor.heatmap : null}
                   selectedStopId={selectedStop?.id ?? null}
-                  onSelectStop={setSelectedStop}
+                  connectFirstId={editor.connectFirst?.id ?? null}
+                  connection={editor.connection}
+                  mapClickEnabled={editor.tool === 'add'}
+                  onMapClick={handleMapClick}
+                  onStopClick={handleStopClick}
                 />
               )}
             </div>
+            <MapLegend />
           </Paper>
-
-          <Card withBorder radius="lg" padding="sm" className="section-card">
-            <Group justify="space-between" wrap="wrap">
-              <Group gap="sm">
-                <Switch
-                  label={
-                    <Group gap={4}>
-                      <Flame size={14} />
-                      <Text size="sm">Heatmap de demanda</Text>
-                    </Group>
-                  }
-                  checked={showHeatmap}
-                  onChange={(e) => setShowHeatmap(e.currentTarget.checked)}
-                />
-              </Group>
-              <Group gap="xs">
-                <Text size="xs" c="dimmed">Exportar:</Text>
-                {(['stops', 'demands', 'demands_detail'] as const).map((k) => (
-                  <Button
-                    key={k}
-                    size="compact-xs"
-                    variant="subtle"
-                    leftSection={<Download size={12} />}
-                    onClick={() => downloadExport(k)}
-                  >
-                    {k}
-                  </Button>
-                ))}
-              </Group>
-            </Group>
-          </Card>
         </Stack>
 
         <Stack gap="md" style={{ width: 320, flexShrink: 0 }}>
@@ -210,9 +269,34 @@ const MapEditorPage = () => {
               key={selectedStop.id}
               stop={selectedStop}
               onClose={() => setSelectedStop(null)}
-              onSaved={() => { void refreshStops(); setSelectedStop(null); }}
-              onDeleted={() => { void refreshStops(); setSelectedStop(null); }}
+              onSaved={() => { void refreshStops(); void refresh(); setSelectedStop(null); }}
+              onDeleted={() => { void refreshStops(); void refresh(); setSelectedStop(null); }}
             />
+          )}
+
+          {editor.distance.result && (
+            <Card withBorder radius="lg" padding="md" className="section-card">
+              <Stack gap={4}>
+                <Text fw={600} size="sm">Distancia por la red</Text>
+                <Text size="sm">
+                  Red:{' '}
+                  <b>{editor.distance.result.network_km?.toFixed(2) ?? '—'} km</b>
+                  {' · '}Recta:{' '}
+                  {editor.distance.result.straight_km?.toFixed(2) ?? '—'} km
+                </Text>
+                {editor.distance.result.snapped && (
+                  <Text size="xs" c="dimmed">Extremos ajustados a la red vial</Text>
+                )}
+                <Button
+                  size="compact-xs"
+                  variant="subtle"
+                  onClick={editor.resetConnection}
+                  style={{ alignSelf: 'flex-start' }}
+                >
+                  Limpiar
+                </Button>
+              </Stack>
+            </Card>
           )}
 
           {jobs.length > 0 && (
@@ -226,9 +310,9 @@ const MapEditorPage = () => {
                         {KIND_LABEL[job.kind] ?? job.kind}
                         {job.stage ? ` · ${job.stage}` : ''}
                       </Text>
-                      <Badge size="xs" color={JOB_STATUS_COLOR[job.status]} variant="light">
+                      <Text size="xs" c={JOB_STATUS_COLOR[job.status] === 'red' ? 'red' : 'dimmed'}>
                         {job.status}
-                      </Badge>
+                      </Text>
                     </Group>
                     {(job.status === 'pending' || job.status === 'running') && (
                       <Progress value={job.progress} size="xs" animated />

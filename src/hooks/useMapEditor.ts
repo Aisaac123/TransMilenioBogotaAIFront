@@ -1,0 +1,171 @@
+import { useCallback, useState } from 'react';
+import { mapsApi } from '../services/api/mapsApi';
+import type {
+  GeoPointRef,
+  HeatmapConfig,
+  MapDistanceResult,
+  MapStopListItem,
+} from '../services/types/maps.types';
+
+export const DEFAULT_HEATMAP_CONFIG: HeatmapConfig = {
+  variable: 'demand',
+  mode: 'grid', // §17.5.38: grid es el default recomendado (perf + visual)
+  aggregation: 'sum',
+  cellMeters: 500,
+  radius: 25,
+  blur: 18,
+  opacity: 0.7,
+  gradient: 'inferno',
+  normalize: 'sqrt',
+};
+
+/** Distancia bajo demanda (§9.1: useMapDistance). */
+export const useMapDistance = (datasetId: string | null) => {
+  const [result, setResult] = useState<MapDistanceResult | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const compute = useCallback(
+    async (origin: GeoPointRef, destination: GeoPointRef) => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const res = await mapsApi.distance(origin, destination, datasetId ?? undefined);
+        setResult(res);
+        return res;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Error al calcular distancia');
+        setResult(null);
+        return null;
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [datasetId]
+  );
+
+  const clear = useCallback(() => setResult(null), []);
+
+  return { result, isLoading, error, compute, clear };
+};
+
+export type MapTool = 'pan' | 'add' | 'connect' | 'delete';
+
+export interface ConnectionLine {
+  a: [number, number];
+  b: [number, number];
+  label: string;
+}
+
+/**
+ * Estado del editor: herramienta activa, heatmap, conexión stop↔stop.
+ * Los handlers de mapa llaman aquí; la página solo renderiza.
+ */
+export const useMapEditor = (datasetId: string | null) => {
+  const [tool, setTool] = useState<MapTool>('pan');
+  const [heatmap, setHeatmap] = useState<HeatmapConfig>(DEFAULT_HEATMAP_CONFIG);
+  const [heatmapOn, setHeatmapOn] = useState(false);
+  const [connection, setConnection] = useState<ConnectionLine | null>(null);
+  const [connectFirst, setConnectFirst] = useState<MapStopListItem | null>(null);
+  const distance = useMapDistance(datasetId);
+
+  const resetConnection = useCallback(() => {
+    setConnectFirst(null);
+    setConnection(null);
+    distance.clear();
+  }, [distance]);
+
+  const selectTool = useCallback(
+    (next: MapTool) => {
+      setTool(next);
+      if (next !== 'connect') resetConnection();
+    },
+    [resetConnection]
+  );
+
+  /** Click en una parada según la herramienta activa. */
+  const handleStopClick = useCallback(
+    async (stop: MapStopListItem, actions: {
+      onSelect: (stop: MapStopListItem | null) => void;
+      onDelete: (stop: MapStopListItem) => Promise<void> | void;
+    }) => {
+      if (tool === 'connect') {
+        if (!connectFirst) {
+          setConnectFirst(stop);
+          return;
+        }
+        if (connectFirst.id === stop.id) {
+          setConnectFirst(null);
+          return;
+        }
+        const res = await distance.compute(
+          { stop_key: connectFirst.stop_key },
+          { stop_key: stop.stop_key }
+        );
+        if (res) {
+          const label =
+            res.network_km !== null
+              ? `${res.network_km.toFixed(2)} km red · ${res.straight_km?.toFixed(2) ?? '?'} km recta`
+              : 'sin camino en la red';
+          setConnection({
+            a: [connectFirst.lat, connectFirst.lon],
+            b: [stop.lat, stop.lon],
+            label,
+          });
+        }
+        setConnectFirst(null);
+        return;
+      }
+      if (tool === 'delete') {
+        await actions.onDelete(stop);
+        return;
+      }
+      // pan / add: seleccionar para inspección.
+      actions.onSelect(stop);
+    },
+    [tool, connectFirst, distance]
+  );
+
+  /** Click en el mapa (añadir parada con snap-to-edge). */
+  const handleMapClick = useCallback(
+    async (lat: number, lon: number, actions: {
+      createStop: (payload: { name: string; lat: number; lon: number }) => Promise<MapStopListItem | unknown>;
+      onCreated: (stop: MapStopListItem | null) => void;
+    }) => {
+      if (tool !== 'add' || !datasetId) return;
+      let finalLat = lat;
+      let finalLon = lon;
+      try {
+        const snapped = await mapsApi.snapToEdge(datasetId, lat, lon);
+        if (snapped.snapped) {
+          finalLat = snapped.lat;
+          finalLon = snapped.lon;
+        }
+      } catch {
+        // Snap es best-effort: si el grafo no responde se crea con coords crudas.
+      }
+      const created = (await actions.createStop({
+        name: 'Nueva parada',
+        lat: finalLat,
+        lon: finalLon,
+      })) as MapStopListItem;
+      actions.onCreated(created ?? null);
+    },
+    [tool, datasetId]
+  );
+
+  return {
+    tool,
+    selectTool,
+    heatmap,
+    setHeatmap,
+    heatmapOn,
+    setHeatmapOn,
+    connection,
+    connectFirst,
+    distance,
+    handleStopClick,
+    handleMapClick,
+    resetConnection,
+  };
+};

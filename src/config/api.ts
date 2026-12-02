@@ -71,4 +71,7 @@ export const API_ENDPOINTS = {
   MAPS_JOB: (id: string) => `/maps/jobs/${id}`,
   MAPS_JOB_REPORT: (id: string) => `/maps/jobs/${id}/report`,
   MAPS_TEMPLATE: (kind: string) => `/maps/templates/${kind}`,
+  MAPS_DISTANCE: '/maps/distance',
+  MAPS_DISTANCE_MATRIX: '/maps/distance-matrix',
+  MAPS_DATASET_SNAP: (id: string) => `/maps/datasets/${id}/snap`,
 } as const;

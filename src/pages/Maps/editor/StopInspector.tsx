@@ -10,7 +10,7 @@ import {
   TextInput,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { Save, Trash2, X } from 'lucide-react';
+import { Plus, Save, Trash2, X } from 'lucide-react';
 import { mapsApi } from '../../../services/api/mapsApi';
 import type { MapStopListItem } from '../../../services/types/maps.types';
 
@@ -37,10 +37,22 @@ const StopInspector = ({
     stratum: stop?.stratum != null ? String(stop.stratum) : '',
     zone_id: stop?.zone_id ?? '',
     is_active: stop?.is_active ?? true,
+    attrs: Object.entries((stop?.attrs ?? {}) as Record<string, unknown>)
+      .filter(([, v]) => typeof v === 'number')
+      .map(([k, v]) => ({ key: k, value: String(v) })),
   }));
   const [saving, setSaving] = useState(false);
 
   if (!stop) return null;
+
+  // attrs_json: solo pares key→número con key no vacío (§9.3 — alimenta
+  // las variables attrs.* del heatmap).
+  const attrsPayload: Record<string, number> = {};
+  for (const row of form.attrs) {
+    const key = row.key.trim();
+    const value = Number(row.value);
+    if (key && Number.isFinite(value)) attrsPayload[key] = value;
+  }
 
   const save = async () => {
     setSaving(true);
@@ -53,6 +65,7 @@ const StopInspector = ({
         stratum: form.stratum === '' ? undefined : Number(form.stratum),
         zone_id: form.zone_id || undefined,
         is_active: form.is_active,
+        attrs: attrsPayload,
       });
       notifications.show({ color: 'green', message: 'Parada actualizada' });
       onSaved();
@@ -143,6 +156,60 @@ const StopInspector = ({
           checked={form.is_active}
           onChange={(e) => setForm({ ...form, is_active: e.currentTarget.checked })}
         />
+        <Stack gap={4}>
+          <Group justify="space-between">
+            <Text size="xs" fw={600} c="dimmed">
+              Atributos
+            </Text>
+            <Button
+              size="compact-xs"
+              variant="subtle"
+              leftSection={<Plus size={12} />}
+              onClick={() =>
+                setForm({ ...form, attrs: [...form.attrs, { key: '', value: '0' }] })
+              }
+            >
+              Añadir
+            </Button>
+          </Group>
+          {form.attrs.map((row, idx) => (
+            <Group key={idx} gap={4} wrap="nowrap">
+              <TextInput
+                size="xs"
+                placeholder="clave"
+                style={{ flex: 1 }}
+                value={row.key}
+                onChange={(e) => {
+                  const attrs = [...form.attrs];
+                  attrs[idx] = { ...row, key: e.currentTarget.value };
+                  setForm({ ...form, attrs });
+                }}
+              />
+              <NumberInput
+                size="xs"
+                placeholder="valor"
+                style={{ width: 90 }}
+                value={row.value === '' ? '' : Number(row.value)}
+                onChange={(v) => {
+                  const attrs = [...form.attrs];
+                  attrs[idx] = { ...row, value: String(v ?? '') };
+                  setForm({ ...form, attrs });
+                }}
+              />
+              <Button
+                size="compact-xs"
+                variant="subtle"
+                color="red"
+                onClick={() =>
+                  setForm({ ...form, attrs: form.attrs.filter((_, i) => i !== idx) })
+                }
+                aria-label="Quitar atributo"
+              >
+                <Trash2 size={12} />
+              </Button>
+            </Group>
+          ))}
+        </Stack>
         <Group justify="space-between">
           <Button
             size="xs"
