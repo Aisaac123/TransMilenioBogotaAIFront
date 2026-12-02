@@ -1,13 +1,11 @@
 import { useCallback, useState } from 'react';
-import { API_CONFIG, API_ENDPOINTS } from '../config/api';
+import { API_ENDPOINTS, wsUrl } from '../config/api';
 import { useWebSocket } from './useWebSocket';
 import type { OptimizationStatus } from '../services/types/optimization.types';
 
 interface StatusMessage extends OptimizationStatus {
   type?: string;
 }
-
-const wsBase = () => API_CONFIG.BASE_URL.replace(/^http/, 'ws');
 
 /**
  * Estado/progreso en vivo de UNA ejecución vía WS `/ws/status/{id}`.
@@ -19,8 +17,8 @@ const wsBase = () => API_CONFIG.BASE_URL.replace(/^http/, 'ws');
 export const useExecutionLiveStatus = (executionId: string | null, enabled = true) => {
   const [status, setStatus] = useState<OptimizationStatus | null>(null);
 
-  const wsUrl = executionId && enabled
-    ? `${wsBase()}${API_ENDPOINTS.WS_STATUS(executionId)}`
+  const streamUrl = executionId && enabled
+    ? wsUrl(API_ENDPOINTS.WS_STATUS(executionId))
     : null;
 
   const handleMessage = useCallback((raw: string) => {
@@ -35,7 +33,7 @@ export const useExecutionLiveStatus = (executionId: string | null, enabled = tru
   }, []);
 
   const { connected } = useWebSocket({
-    url: wsUrl,
+    url: streamUrl,
     enabled: enabled && !!executionId,
     onMessage: handleMessage,
   });

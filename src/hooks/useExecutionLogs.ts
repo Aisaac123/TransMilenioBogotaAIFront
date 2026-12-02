@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { API_CONFIG, API_ENDPOINTS } from '../config/api';
+import { API_ENDPOINTS, wsUrl } from '../config/api';
 import { useWebSocket } from './useWebSocket';
 
 interface WsLog {
@@ -12,8 +12,6 @@ interface WsLog {
 
 const MAX_LOGS = 2000;
 const RECONNECT_MS = 3000;
-
-const wsBase = () => API_CONFIG.BASE_URL.replace(/^http/, 'ws');
 
 /**
  * Stream WS de logs de una ejecución (`/ws/logs/{id}`). Solo hay stream
@@ -45,12 +43,12 @@ export const useExecutionLogs = (executionId: string | null, enabled = true) => 
     }
   }, [pushLog]);
 
-  const wsUrl = executionId && enabled
-    ? `${wsBase()}${API_ENDPOINTS.WS_LOGS(executionId)}`
+  const streamUrl = executionId && enabled
+    ? wsUrl(API_ENDPOINTS.WS_LOGS(executionId))
     : null;
 
   const { connected, attempt, reconnect } = useWebSocket({
-    url: wsUrl,
+    url: streamUrl,
     enabled: enabled && !!executionId,
     onMessage: handleMessage,
     reconnectMs: RECONNECT_MS,

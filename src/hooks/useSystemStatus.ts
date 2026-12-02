@@ -1,10 +1,10 @@
 import { useCallback, useRef, useState } from 'react';
-import { API_CONFIG, API_ENDPOINTS } from '../config/api';
+import { API_ENDPOINTS, wsUrl } from '../config/api';
 import { useWebSocket } from './useWebSocket';
 import { systemApi } from '../services/api/systemApi';
 import type { SystemResources, SystemSnapshot } from '../services/types/system.types';
 
-const WS_URL = `${API_CONFIG.BASE_URL.replace(/^http/, 'ws')}${API_ENDPOINTS.WS_SYSTEM}`;
+const WS_URL = wsUrl(API_ENDPOINTS.WS_SYSTEM);
 /** Muestras de recursos conservadas para las sparklines (~10 min a 10s). */
 const HISTORY_LIMIT = 60;
 

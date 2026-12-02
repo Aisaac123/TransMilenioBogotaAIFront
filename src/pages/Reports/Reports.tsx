@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useReports } from '../../hooks/useReports';
+import { useState, type ReactNode } from 'react';
+import { useReports, type ReportFormat } from '../../hooks/useReports';
 import { useHistory } from '../../hooks/useHistory';
 import { useLocation } from 'react-router-dom';
 import { Alert, Button, Card, Group, Select, SimpleGrid, Stack, Switch, Text, ThemeIcon } from '@mantine/core';
@@ -8,7 +8,7 @@ import PageHeader from '../../components/ui/PageHeader';
 import SectionHeader from '../../components/ui/SectionHeader';
 
 const Reports = () => {
-  const { isGenerating, generatePDF, generateExcel, generateHTML } = useReports();
+  const { generatingFormat, generatePDF, generateExcel, generateHTML } = useReports();
   const { history } = useHistory();
   const location = useLocation();
   const [selectedExecutionId, setSelectedExecutionId] = useState<string>(
@@ -37,16 +37,23 @@ const Reports = () => {
     }
   };
 
+  // El click en la tarjeta bypasea el botón (que queda en loading):
+  // sin este guard se podía lanzar una segunda generación del mismo formato.
+  const handleFormatAction = (key: ReportFormat, fn: () => Promise<unknown>) => {
+    if (generatingFormat === key) return;
+    run(fn);
+  };
+
   const MODE_SHORT: Record<string, string> = { individual: 'Rutas individuales', weighted: 'Rutas individuales', map: 'Mapa de rutas', mapa: 'Mapa de rutas' };
   const executionOptions = history.map((execution) => ({
     value: execution.execution_id,
     label: `${execution.execution_id} · ${MODE_SHORT[execution.mode] ?? execution.mode} · ${new Date(execution.timestamp).toLocaleString('es-CO')}`,
   }));
 
-  const formats = [
-    { key: 'pdf', title: 'Informe PDF', description: 'Reporte completo de optimización', icon: <FileText size={20} />, action: () => run(() => generatePDF(selectedExecutionId, options)) },
-    { key: 'excel', title: 'Hoja de Cálculo Excel', description: 'Datos detallados en formato Excel', icon: <FileSpreadsheet size={20} />, action: () => run(() => generateExcel(selectedExecutionId, options)) },
-    { key: 'html', title: 'Informe HTML', description: 'Reporte interactivo en HTML', icon: <Code2 size={20} />, action: () => run(() => generateHTML(selectedExecutionId, options)) },
+  const formats: { key: ReportFormat; title: string; description: string; icon: ReactNode; action: () => void }[] = [
+    { key: 'pdf', title: 'Informe PDF', description: 'Reporte completo de optimización', icon: <FileText size={20} />, action: () => handleFormatAction('pdf', () => generatePDF(selectedExecutionId, options)) },
+    { key: 'excel', title: 'Hoja de Cálculo Excel', description: 'Datos detallados en formato Excel', icon: <FileSpreadsheet size={20} />, action: () => handleFormatAction('excel', () => generateExcel(selectedExecutionId, options)) },
+    { key: 'html', title: 'Informe HTML', description: 'Reporte interactivo en HTML', icon: <Code2 size={20} />, action: () => handleFormatAction('html', () => generateHTML(selectedExecutionId, options)) },
   ];
 
   const exportOptions = [
@@ -117,7 +124,7 @@ const Reports = () => {
                 fullWidth
                 variant={format.key === 'pdf' ? 'filled' : 'default'}
                 leftSection={<Download size={16} />}
-                loading={isGenerating}
+                loading={generatingFormat === format.key}
                 disabled={!selectedExecutionId}
                 onClick={(e) => {
                   e.stopPropagation();

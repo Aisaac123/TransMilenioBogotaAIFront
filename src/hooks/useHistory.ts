@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ExecutionSummary } from '../services/types/history.types';
 import { historyApi } from '../services/api/historyApi';
-import { API_CONFIG, API_ENDPOINTS } from '../config/api';
+import { API_ENDPOINTS, wsUrl } from '../config/api';
 import { useWebSocket } from './useWebSocket';
 
 interface WsExecutionUpdate extends Partial<ExecutionSummary> {
@@ -21,7 +21,7 @@ export const useHistory = (params?: {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   // La lista inicial viene de REST; los cambios llegan por WS.
-  const wsUrl = `${API_CONFIG.BASE_URL.replace(/^http/, 'ws')}${API_ENDPOINTS.WS_EXECUTIONS}`;
+  const wsStreamUrl = wsUrl(API_ENDPOINTS.WS_EXECUTIONS);
 
   // F-07: la dependencia es el CONTENIDO de params, no su identidad — un
   // caller que pase un objeto inline creaba una referencia nueva por render
@@ -78,7 +78,7 @@ export const useHistory = (params?: {
 
   // Stream único por usuario: estado/progreso/fitness de ejecuciones
   // activas y aviso de transición a estado terminal. Sin polling.
-  useWebSocket({ url: wsUrl, onMessage: handleWsMessage });
+  useWebSocket({ url: wsStreamUrl, onMessage: handleWsMessage });
 
   return { history, isLoading, error, refresh: () => load() };
 };

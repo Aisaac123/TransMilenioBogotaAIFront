@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef } from 'react';
 import type { ExecutionWorkerProgress, OptimizationParams, OptimizationStatus } from '../services/types/optimization.types';
 import { optimizationApi } from '../services/api/optimizationApi';
-import { API_CONFIG, API_ENDPOINTS } from '../config/api';
+import { API_ENDPOINTS, wsUrl } from '../config/api';
 import { useWebSocket } from './useWebSocket';
 import { executionStageLabel } from '../utils/executionStage';
 
@@ -22,8 +22,6 @@ interface RetrainParams {
 
 const TERMINAL_STATUSES = ['completed', 'failed', 'cancelled', 'canceled'];
 const MAX_LOG_LINES = 2000;
-
-const wsBase = () => API_CONFIG.BASE_URL.replace(/^http/, 'ws');
 
 export const useRetrain = () => {
   const [isRunning, setIsRunning] = useState(false);
@@ -84,7 +82,7 @@ export const useRetrain = () => {
 
   // Canal 2: estado/progreso (WS, sin polling).
   const statusWsUrl = executionId
-    ? `${wsBase()}${API_ENDPOINTS.WS_STATUS(executionId)}`
+    ? wsUrl(API_ENDPOINTS.WS_STATUS(executionId))
     : null;
 
   const handleStatusMessage = useCallback((raw: string) => {

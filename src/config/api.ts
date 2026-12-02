@@ -3,6 +3,10 @@ export const API_CONFIG = {
   TIMEOUT: 30000,
 } as const;
 
+/** URL WebSocket equivalente a un path de ``API_ENDPOINTS`` (http→ws). */
+export const wsUrl = (path: string): string =>
+  `${API_CONFIG.BASE_URL.replace(/^http/, 'ws')}${path}`;
+
 export const API_ENDPOINTS = {
   // Auth
   AUTH_REGISTER: '/auth/register',
