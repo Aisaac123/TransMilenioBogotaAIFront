@@ -14,6 +14,7 @@ import History from './pages/History/History';
 import Reports from './pages/Reports/Reports';
 import SystemStatusPage from './pages/System/SystemStatusPage';
 import MapsPage from './pages/Maps/MapsPage';
+import MapEditorPage from './pages/Maps/MapEditorPage';
 import ErrorBoundary from './components/ui/ErrorBoundary';
 
 const AppRoutes = () => {
@@ -42,6 +43,7 @@ const AppRoutes = () => {
         <Route path="reports" element={<Reports />} />
         <Route path="sistema" element={<SystemStatusPage />} />
         <Route path="mapas" element={<MapsPage />} />
+        <Route path="mapas/:datasetId" element={<MapEditorPage />} />
       </Route>
 
       {/* Ruta desconocida → home: ProtectedRoute decide login vs dashboard. */}

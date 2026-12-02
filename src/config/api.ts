@@ -65,4 +65,10 @@ export const API_ENDPOINTS = {
   MAPS_DATASET_EXPORT: (id: string, kind: string) => `/maps/datasets/${id}/export/${kind}`,
   MAPS_STOP: (id: number) => `/maps/stops/${id}`,
   MAPS_STOPS_BULK: '/maps/stops/bulk',
+  MAPS_DATASET_IMPORTS: (id: string) => `/maps/datasets/${id}/imports`,
+  MAPS_DATASET_JOBS: (id: string) => `/maps/datasets/${id}/jobs`,
+  MAPS_DATASET_RECOMPUTE: (id: string) => `/maps/datasets/${id}/recompute`,
+  MAPS_JOB: (id: string) => `/maps/jobs/${id}`,
+  MAPS_JOB_REPORT: (id: string) => `/maps/jobs/${id}/report`,
+  MAPS_TEMPLATE: (kind: string) => `/maps/templates/${kind}`,
 } as const;

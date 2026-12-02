@@ -111,3 +111,71 @@ export interface MapStopPatch {
 }
 
 export type MapExportKind = 'stops' | 'demands' | 'demands_detail';
+
+// ---------------------------------------------------------------------------
+// Jobs del pipeline de importación/exportación (Fase 2, §5.3/§6)
+// ---------------------------------------------------------------------------
+
+export type MapJobKind = 'import' | 'export' | 'recompute';
+export type MapJobStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
+export type MapImportKind =
+  | 'stops'
+  | 'demands'
+  | 'demands_detail'
+  | 'zones'
+  | 'od_matrix'
+  | 'households'
+  | 'routes'
+  | 'virtual_edges';
+
+export interface MapJobFile {
+  filename: string;
+  kind: string;
+  path?: string;
+}
+
+export interface MapJobFileResult {
+  filename: string;
+  kind: string;
+  status: 'completed' | 'failed';
+  rows_ok?: number;
+  rows_error?: number;
+  error?: string;
+  inserted?: number;
+  updated?: number;
+  skipped?: number;
+  aggregate_applied?: number;
+  detail_written?: number;
+  detail_skipped?: number;
+  demands_recomputed?: number;
+  written?: number;
+  notes?: string[];
+  errors?: string[];
+}
+
+export interface MapJob {
+  id: string;
+  dataset_id: string;
+  kind: MapJobKind;
+  status: MapJobStatus;
+  files_json: MapJobFile[] | null;
+  workers: number;
+  timeout_minutes: number;
+  progress: number;
+  stage: string | null;
+  result_json: { files?: MapJobFileResult[]; [key: string]: unknown } | null;
+  error: string | null;
+  created_at: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface MapJobReport {
+  files: MapJobFileResult[];
+  [key: string]: unknown;
+}
+
+export interface MapJobCreated {
+  job_id: string;
+  status: MapJobStatus;
+}

@@ -6,6 +6,10 @@ import type {
   MapDatasetDetail,
   MapDatasetPatch,
   MapExportKind,
+  MapImportKind,
+  MapJob,
+  MapJobCreated,
+  MapJobReport,
   MapStop,
   MapStopListItem,
   MapStopPatch,
@@ -184,6 +188,90 @@ export class MapsApi {
 
   async exportUrl(datasetId: string, kind: MapExportKind): Promise<string> {
     return `${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_EXPORT(datasetId, kind)}`;
+  }
+
+  // ------------------------------------------------------------------
+  // Jobs de importación / recompute (Fase 2, §6)
+  // ------------------------------------------------------------------
+
+  async importFiles(
+    datasetId: string,
+    files: File[],
+    options: { kind?: MapImportKind; workers?: number; timeout_minutes?: number } = {}
+  ): Promise<MapJobCreated> {
+    const form = new FormData();
+    files.forEach((file) => form.append('files', file));
+    if (options.kind) form.append('kind', options.kind);
+    if (options.workers) form.append('workers', String(options.workers));
+    if (options.timeout_minutes) form.append('timeout_minutes', String(options.timeout_minutes));
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_IMPORTS(datasetId)}`, {
+      method: 'POST',
+      body: form,
+    });
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al encolar la importación');
+    }
+    return response.json();
+  }
+
+  async recomputeDataset(datasetId: string): Promise<MapJobCreated> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_RECOMPUTE(datasetId)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al encolar el recálculo');
+    }
+    return response.json();
+  }
+
+  async getJob(jobId: string): Promise<MapJob> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_JOB(jobId)}`);
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al obtener el job');
+    }
+    return response.json();
+  }
+
+  async getJobReport(jobId: string): Promise<MapJobReport> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_JOB_REPORT(jobId)}`);
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al obtener el reporte del job');
+    }
+    return response.json();
+  }
+
+  async listJobs(datasetId: string, limit = 20): Promise<MapJob[]> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_JOBS(datasetId)}?limit=${limit}`
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al listar los jobs');
+    }
+    return response.json();
+  }
+
+  async cancelJob(jobId: string): Promise<void> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_JOB(jobId)}`, {
+      method: 'DELETE',
+    });
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al cancelar el job');
+    }
+  }
+
+  templateUrl(kind: string): string {
+    return `${this.baseUrl}${API_ENDPOINTS.MAPS_TEMPLATE(kind)}`;
+  }
+
+  /** Descarga la plantilla CSV como Blob (el endpoint exige JWT). */
+  async downloadTemplate(kind: string): Promise<Blob> {
+    const response = await apiFetch(this.templateUrl(kind));
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al descargar la plantilla');
+    }
+    return response.blob();
   }
 }
 

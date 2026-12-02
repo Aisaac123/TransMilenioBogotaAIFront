@@ -1,6 +1,7 @@
 import { Badge, Button, Card, Group, Menu, Stack, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { Copy, MapPin, MoreVertical, Package, Trash2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Copy, MapPin, MapPinned, MoreVertical, Package, Trash2 } from 'lucide-react';
 import type { MapDataset } from '../../services/types/maps.types';
 import { mapsApi } from '../../services/api/mapsApi';
 
@@ -32,6 +33,7 @@ const MapDatasetCard = ({
   onChanged,
   onError,
 }: MapDatasetCardProps) => {
+  const navigate = useNavigate();
   const stats = dataset.stats_json ?? {};
   const status = STATUS_META[dataset.status] ?? STATUS_META.draft;
 
@@ -87,6 +89,15 @@ const MapDatasetCard = ({
             )}
           </Stack>
 
+          <Group gap="xs" wrap="nowrap">
+            <Button
+              variant="light"
+              size="compact-sm"
+              leftSection={<MapPinned size={14} />}
+              onClick={() => navigate(`/mapas/${dataset.id}`)}
+            >
+              Abrir editor
+            </Button>
           <Menu shadow="md" width={200} position="bottom-end">
             <Menu.Target>
               <Button variant="subtle" size="compact-sm" aria-label="Acciones">
@@ -118,6 +129,7 @@ const MapDatasetCard = ({
               )}
             </Menu.Dropdown>
           </Menu>
+          </Group>
         </Group>
 
         <Group gap="lg" wrap="wrap">
