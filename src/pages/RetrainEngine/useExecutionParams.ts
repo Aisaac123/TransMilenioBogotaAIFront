@@ -1,6 +1,6 @@
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import { resultsApi } from '../../services/api/resultsApi';
-import type { BusinessConfig, FitnessWeights, OptimizationParams } from '../../services/types/optimization.types';
+import type { BusinessConfig, FitnessWeights, GAParams, OptimizationParams } from '../../services/types/optimization.types';
 import { defaultOptimizationParams } from '../../config/defaultOptimizationParams';
 
 type SetParams = Dispatch<SetStateAction<OptimizationParams>>;
@@ -115,6 +115,38 @@ export const useExecutionParams = ({
             enable_visualization: technicalConfig.enable_visualization ?? (prev.visualization_config?.enable_visualization ?? true)
           }
         }));
+      }
+
+      // GA params sin columna C6 (request-only o toggles del registry):
+      // el backend los expone en results.parameters desde
+      // config_resolved.parameters del snapshot v2. Sin este restore un
+      // retrain perdía connectivity_penalty, seeding_*, random_seed y
+      // enable_population_fitness_history aunque la ejecución los usó.
+      const snapParams = results.parameters;
+      if (snapParams) {
+        const pick = <K extends keyof GAParams>(key: K): GAParams[K] | undefined => {
+          const v = snapParams[key as string];
+          return v != null ? (v as GAParams[K]) : undefined;
+        };
+        const extra: Partial<GAParams> = {};
+        const connectivityPenalty = pick('connectivity_penalty');
+        if (connectivityPenalty !== undefined) extra.connectivity_penalty = connectivityPenalty;
+        const connectivityValidation = pick('enable_connectivity_validation');
+        if (connectivityValidation !== undefined) extra.enable_connectivity_validation = connectivityValidation;
+        const fitnessHistory = pick('enable_population_fitness_history');
+        if (fitnessHistory !== undefined) extra.enable_population_fitness_history = fitnessHistory;
+        const seedingStrategy = pick('seeding_strategy');
+        if (seedingStrategy !== undefined) extra.seeding_strategy = seedingStrategy;
+        const seedingRatios = pick('seeding_ratios');
+        if (seedingRatios !== undefined) extra.seeding_ratios = seedingRatios;
+        const randomSeed = pick('random_seed');
+        if (randomSeed !== undefined) extra.random_seed = randomSeed;
+        if (Object.keys(extra).length > 0) {
+          setParams(prev => ({
+            ...prev,
+            parameters: { ...prev.parameters, ...extra },
+          }));
+        }
       }
 
       if (results.fitness_weights) {
