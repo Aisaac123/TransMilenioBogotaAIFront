@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert, Badge, Button, Group, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -21,7 +21,17 @@ const SystemStatusPage = () => {
   // null = derivar del formulario (% si no hay límite en MB configurado).
   const [ramModeOverride, setRamModeOverride] = useState<'percent' | 'mb' | null>(null);
 
-  const overrides = snapshot?.config.overrides ?? {};
+  // "Personalizado" = el valor efectivo difiere del default de env.
+  // (overrides solo lista claves presentes en el archivo: tras un guardado
+  // completo TODAS estarían marcadas aunque valgan lo mismo que el default.)
+  const config = snapshot?.config;
+  const customizedKeys = useMemo(() => {
+    const effective = config?.effective ?? {};
+    const defaults = config?.defaults ?? {};
+    return new Set(
+      Object.keys(effective).filter((k) => effective[k] !== defaults[k])
+    );
+  }, [config]);
 
   // Inicializar el formulario con la primera config efectiva recibida
   // (patrón "adjust state during render": sin efecto ni cascada).
@@ -34,6 +44,21 @@ const SystemStatusPage = () => {
     setForm({ ...res.effective });
     setRamModeOverride(null);
     setSavedOk(true);
+    // El PUT devuelve config + pool ya recalculados: actualizar ambos al
+    // instante sin esperar al próximo snapshot WS (~4s).
+    setSnapshot((prev) =>
+      prev
+        ? {
+            ...prev,
+            config: {
+              effective: res.effective,
+              overrides: res.overrides,
+              defaults: res.defaults ?? prev.config.defaults,
+            },
+            ...(res.pool ? { pool: res.pool } : {}),
+          }
+        : prev
+    );
   };
 
   const runSave = async (payload: ConfigForm) => {
@@ -82,7 +107,7 @@ const SystemStatusPage = () => {
 
   const formProps: WorkerConfigFormProps = {
     form,
-    overrides,
+    customizedKeys,
     saving,
     saveError,
     savedOk,

@@ -20,7 +20,8 @@ import type { ConfigForm, ConfigValue } from './statusShared.constants';
 
 export interface WorkerConfigFormProps {
   form: ConfigForm | null;
-  overrides: Record<string, ConfigValue>;
+  /** Claves cuyo valor efectivo difiere del default de env. */
+  customizedKeys: ReadonlySet<string>;
   saving: boolean;
   saveError: string | null;
   savedOk: boolean;
@@ -37,7 +38,7 @@ export interface WorkerConfigFormProps {
  */
 const WorkerConfigForm = ({
   form,
-  overrides,
+  customizedKeys,
   saving,
   saveError,
   savedOk,
@@ -47,7 +48,7 @@ const WorkerConfigForm = ({
   onSave,
   onResetAll,
 }: WorkerConfigFormProps) => {
-  const isOverridden = (key: string) => key in overrides;
+  const isOverridden = (key: string) => customizedKeys.has(key);
   const boolVal = (key: string, fallback = false) =>
     typeof form?.[key] === 'boolean' ? (form[key] as boolean) : fallback;
   const numVal = (key: string) =>
@@ -87,7 +88,7 @@ const WorkerConfigForm = ({
       {saveError && <Alert color="red" variant="light" mb="md">{saveError}</Alert>}
       {savedOk && (
         <Alert color="green" variant="light" mb="md">
-          Configuración guardada; se aplica en el próximo ciclo del monitor (~10s).
+          Configuración guardada — el pool se actualiza al instante; el monitor la aplica en su próximo ciclo (~10s).
         </Alert>
       )}
 

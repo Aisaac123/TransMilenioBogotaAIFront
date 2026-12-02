@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, SimpleGrid, Stack, Tabs, Text } from '@mantine/core';
+import { Alert, Button, Group, SimpleGrid, Stack, Tabs, Text } from '@mantine/core';
 import { Info, Scale, SlidersHorizontal } from 'lucide-react';
 import type { AlgorithmMode, FitnessWeights } from '../../services/types/optimization.types';
 import { SectionCard, SliderField } from '../../components/ui/ParamField';
@@ -14,6 +14,11 @@ interface WeightsSectionProps {
   algorithmMode?: AlgorithmMode;
   /** 'individual' | 'map' — ajusta el lenguaje de las notas. */
   chromosomeMode?: string;
+  /** Objetivos NSGA seleccionados (para el AHP del ranking TOPSIS). */
+  objectives?: string[] | null;
+  /** Pesos TOPSIS por objetivo (V = w·r del frente de Pareto). */
+  objectiveWeights?: Record<string, number> | null;
+  onObjectiveWeightsChange?: (weights: Record<string, number> | null) => void;
 }
 
 const WEIGHT_FIELDS: { key: keyof FitnessWeights; label: string; tooltip: string }[] = [
@@ -42,10 +47,14 @@ const WEIGHT_FIELDS: { key: keyof FitnessWeights; label: string; tooltip: string
  * escalares) y el ranking TOPSIS es no ponderado: los pesos no intervienen,
  * así que se muestra una nota en lugar del editor.
  */
-const WeightsSection = ({ weights, onChange, disabled, algorithmMode = 'weighted', chromosomeMode }: WeightsSectionProps) => {
+const WeightsSection = ({ weights, onChange, disabled, algorithmMode = 'weighted', chromosomeMode, objectives, objectiveWeights, onObjectiveWeightsChange }: WeightsSectionProps) => {
   const isNsga = algorithmMode === 'nsga2' || algorithmMode === 'nsga3';
   const isMap = chromosomeMode === 'map';
   const [ahpObjectives, setAhpObjectives] = useState<string[]>(CORE_OBJECTIVE_NAMES);
+  // En NSGA el AHP pondera los OBJETIVOS del frente (TOPSIS V=w·r), no los
+  // fitness_weights escalares. Se comparan solo los criterios seleccionados
+  // en «Criterios a equilibrar» (o los 7 core si la lista está vacía).
+  const nsgaAhpObjectives = objectives && objectives.length > 0 ? objectives : CORE_OBJECTIVE_NAMES;
 
   const handleSliderChange = (field: keyof FitnessWeights, value: number) => {
     onChange({ ...weights, [field]: value });
@@ -59,6 +68,15 @@ const WeightsSection = ({ weights, onChange, disabled, algorithmMode = 'weighted
     onChange(merged as unknown as FitnessWeights);
   };
 
+  const applyObjectiveWeights = (ahpWeights: Partial<Record<string, number>>) => {
+    const allowed = new Set(nsgaAhpObjectives);
+    const merged: Record<string, number> = {};
+    for (const [name, w] of Object.entries(ahpWeights)) {
+      if (typeof w === 'number' && allowed.has(name)) merged[name] = w;
+    }
+    onObjectiveWeightsChange?.(Object.keys(merged).length ? merged : null);
+  };
+
   const total = Object.values(weights).reduce((sum, val) => sum + (val ?? 0), 0);
   const hasPositiveWeight = total > 0;
 
@@ -66,15 +84,40 @@ const WeightsSection = ({ weights, onChange, disabled, algorithmMode = 'weighted
     return (
       <SectionCard
         title="Pesos de importancia"
-        description="Criterios que ponderan el fitness escalar"
+        description="Qué criterios pesan más al elegir la opción final del frente de Pareto"
         icon={<Scale size={18} />}
       >
-        <Alert color="gray" variant="light" icon={<Info size={16} />}>
-          En modo <b>{algorithmMode === 'nsga2' ? 'NSGA-II' : 'NSGA-III'}</b> el algoritmo compara
-          las {isMap ? 'mapas' : 'rutas'} criterio por criterio (sin sumar pesos) y te devuelve
-          un menú de opciones equilibradas. Define qué criterios importan en
-          <b> «Criterios a equilibrar»</b> (sección Algoritmo de Optimización).
-        </Alert>
+        <Stack gap="md">
+          <Alert color="gray" variant="light" icon={<Info size={16} />}>
+            En modo <b>{algorithmMode === 'nsga2' ? 'NSGA-II' : 'NSGA-III'}</b> el algoritmo compara
+            las {isMap ? 'mapas' : 'rutas'} criterio por criterio (sin sumar pesos) y te devuelve
+            un menú de opciones equilibradas. Aquí solo ponderas el <b>ranking final</b>{' '}
+            (TOPSIS): qué criterios deben inclinar la balanza al elegir entre las opciones.
+            Déjalo vacío para un ranking neutral.
+          </Alert>
+          {onObjectiveWeightsChange && (
+            <>
+              <AhpMatrixInput
+                objectives={nsgaAhpObjectives}
+                disabled={disabled}
+                onWeightsApplied={applyObjectiveWeights}
+              />
+              {objectiveWeights && Object.keys(objectiveWeights).length > 0 && (
+                <Group justify="flex-end">
+                  <Button
+                    size="compact-sm"
+                    variant="subtle"
+                    color="gray"
+                    onClick={() => onObjectiveWeightsChange(null)}
+                    disabled={disabled}
+                  >
+                    Quitar pesos del ranking
+                  </Button>
+                </Group>
+              )}
+            </>
+          )}
+        </Stack>
       </SectionCard>
     );
   }

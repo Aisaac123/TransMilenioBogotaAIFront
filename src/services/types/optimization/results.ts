@@ -4,11 +4,14 @@
  */
 import type {
   AlgorithmMode,
+  BusinessConfig,
   DistanceBiasRange,
   FitnessWeights,
   IslandParams,
   NormalizationMode,
   NsgaParams,
+  OutputConfig,
+  ParallelConfig,
 } from './params';
 
 export interface KPIs {
@@ -145,6 +148,9 @@ export interface OptimizationResults {
   ga_config?: GAConfig;
   operational_config?: OperationalConfig;
   technical_config?: TechnicalConfig;
+  business_config?: BusinessConfig | null;
+  parallel_config?: ParallelConfig | null;
+  output_config?: OutputConfig | null;
   parameters?: Record<string, unknown>;
   fitness_weights?: Partial<FitnessWeights>;
   results_by_slot: Record<string, unknown>;

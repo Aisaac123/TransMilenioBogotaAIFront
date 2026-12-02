@@ -136,19 +136,31 @@ export const useExecutionParams = ({
         }
       }
 
-      // `results.parameters` mezcla campos GA/operacionales: solo se
-      // rescatan las claves que realmente pertenecen a BusinessConfig.
-      if (results.parameters) {
-        const businessKeys = Object.keys(defaultOptimizationParams.business_config ?? {});
-        const businessPatch = Object.fromEntries(
-          Object.entries(results.parameters).filter(([k]) => businessKeys.includes(k))
-        );
-        if (Object.keys(businessPatch).length > 0) {
-          setParams(prev => ({
-            ...prev,
-            business_config: { ...prev.business_config, ...businessPatch } as BusinessConfig,
-          }));
-        }
+      // Restaurar los bloques de config persistidos (C6). Antes solo se
+      // intentaba rescatar business vía `results.parameters`, que mezcla
+      // campos GA/operacionales y nunca contiene claves de negocio — el
+      // business_config siempre se perdía en retrain.
+      const blockPatch: Partial<OptimizationParams> = {};
+      if (results.business_config) {
+        blockPatch.business_config = {
+          ...defaultOptimizationParams.business_config,
+          ...results.business_config,
+        } as BusinessConfig;
+      }
+      if (results.parallel_config) {
+        blockPatch.parallel_config = {
+          ...defaultOptimizationParams.parallel_config,
+          ...results.parallel_config,
+        };
+      }
+      if (results.output_config) {
+        blockPatch.output_config = {
+          ...defaultOptimizationParams.output_config,
+          ...results.output_config,
+        };
+      }
+      if (Object.keys(blockPatch).length > 0) {
+        setParams(prev => ({ ...prev, ...blockPatch }));
       }
 
       // Restaurar modo cromosoma + bloque multi-objetivo del snapshot

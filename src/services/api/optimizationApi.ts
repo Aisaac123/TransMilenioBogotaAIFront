@@ -32,6 +32,12 @@ export function buildV2Body(params: OptimizationParams): Record<string, unknown>
   if (params.objectives && params.objectives.length > 0) {
     body.objectives = params.objectives;
   }
+  // Pesos TOPSIS del ranking Pareto (salida del AHP sobre los objetivos
+  // NSGA): ambos contratos v2 (weighted y nsga) lo aceptan — sin enviarlo
+  // el AHP del usuario nunca llegaba al motor (E-19 front).
+  if (params.objective_weights && Object.keys(params.objective_weights).length > 0) {
+    body.objective_weights = params.objective_weights;
+  }
   if (params.normalization_mode) {
     body.normalization = params.normalization_mode;
   }

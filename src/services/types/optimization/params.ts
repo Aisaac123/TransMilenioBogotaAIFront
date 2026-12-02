@@ -34,8 +34,10 @@ export interface BusinessConfig {
   demand_max_threshold?: number;
   demand_peak_hour_factor?: number;
   stratification_default?: number;
-  stratification_buckets?: number | null;
-  stratification_weights?: number[] | null;
+  // Contrato backend: buckets = List[int], weights = Dict[str, float]
+  // (JSON degrada claves int a str; ver config_codec del algoritmo).
+  stratification_buckets?: number[] | null;
+  stratification_weights?: Record<string, number> | null;
   max_transfers?: number;
   transfer_average_time?: number;
   coverage_stop_radius?: number;
@@ -75,6 +77,8 @@ export interface GAParams {
   // warm_start | hybrid. hybrid mezcla las anteriores según seeding_ratios.
   seeding_strategy?: 'random' | 'demand_guided' | 'warm_start' | 'hybrid';
   seeding_ratios?: Record<string, number>;
+  /** Semilla del GA para reproducibilidad (None = aleatoria del SO). */
+  random_seed?: number | null;
 }
 
 export interface FitnessWeights {

@@ -115,17 +115,20 @@ const OptimizationEngine = () => {
           disabled={isRunning}
         />
 
-        {/* En NSGA-II/III la selección es por dominancia de Pareto: los pesos
-            escalares no intervienen, así que la sección se oculta entera. */}
-        {params.algorithm_mode !== 'nsga2' && params.algorithm_mode !== 'nsga3' && (
-          <WeightsSection
-            weights={params.fitness_weights}
-            onChange={(fitness_weights) => updateParams({ ...params, fitness_weights })}
-            disabled={isRunning}
-            algorithmMode={params.algorithm_mode}
-            chromosomeMode={params.mode}
-          />
-        )}
+        {/* En weighted pondera el fitness escalar; en NSGA el AHP pondera
+            el ranking TOPSIS del frente (objective_weights). */}
+        <WeightsSection
+          weights={params.fitness_weights}
+          onChange={(fitness_weights) => updateParams({ ...params, fitness_weights })}
+          disabled={isRunning}
+          algorithmMode={params.algorithm_mode}
+          chromosomeMode={params.mode}
+          objectives={params.objectives}
+          objectiveWeights={params.objective_weights}
+          onObjectiveWeightsChange={(objective_weights) =>
+            updateParams({ ...params, objective_weights })
+          }
+        />
 
         <SimpleGrid cols={{ base: 1, xl: 2 }} spacing="lg">
           <OperationalParams

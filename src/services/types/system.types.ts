@@ -49,6 +49,11 @@ export interface SystemMonitor {
 export interface WorkerConfigResponse {
   effective: Record<string, number | boolean | string | null>;
   overrides: Record<string, number | boolean | string | null>;
+  /** Defaults de env sin overrides — la UI compara effective vs defaults
+      para marcar qué campos difieren realmente del default. */
+  defaults?: Record<string, number | boolean | string | null>;
+  /** Solo en PUT: pool ya recalculado tras guardar (update instantáneo). */
+  pool?: SystemPool;
 }
 
 /** Snapshot completo que empuja /ws/system cada ~4s. */
