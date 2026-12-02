@@ -19,6 +19,8 @@ export interface ExecutionSummary {
   workers?: Array<{ slot?: number; route?: number }> | null;
   workers_held?: number | null;
   workers_desired?: number | null;
+  /** Dataset del editor de mapas usado (null = datos ETL globales). */
+  dataset_id?: string | null;
 }
 
 export interface HistoryListResponse {
@@ -49,4 +51,6 @@ export interface ExecutionDetail {
   duration_seconds?: number;
   population_size?: number;
   algorithm_mode?: string | null;
+  /** Dataset del editor de mapas usado (null = datos ETL globales). */
+  dataset_id?: string | null;
 }

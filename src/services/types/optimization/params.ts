@@ -168,6 +168,9 @@ export interface OptimizationParams {
   island_params?: IslandParams | null;
   /** Pesos TOPSIS por objetivo (salida del toolbox AHP). */
   objective_weights?: Record<string, number> | null;
+  /** Dataset del editor de mapas: el backend exporta los archivos GA y
+   *  la ejecución corre sobre ese mapa (PLAN_EDITOR_MAPAS §5.3). */
+  dataset_id?: string | null;
 }
 
 export interface OptimizationStartResponse {

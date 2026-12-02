@@ -15,6 +15,8 @@ interface ExecutionRowProps {
   cancelling: boolean;
   onShowLogs: (executionId: string) => void;
   onCancel: (executionId: string) => void;
+  /** Nombre del dataset de mapas usado; null = datos ETL globales. */
+  datasetName?: string | null;
   rowRef: (el: HTMLTableRowElement | null) => void;
 }
 
@@ -25,6 +27,7 @@ const ExecutionRow = ({
   cancelling,
   onShowLogs,
   onCancel,
+  datasetName,
   rowRef,
 }: ExecutionRowProps) => {
   const navigate = useNavigate();
@@ -64,6 +67,11 @@ const ExecutionRow = ({
         <Badge variant="light" color="gray" size="sm" radius="sm">
           {MODE_LABELS[execution.mode] ?? execution.mode}
         </Badge>
+      </Table.Td>
+      <Table.Td>
+        <Text size="sm" c={datasetName ? undefined : 'dimmed'}>
+          {datasetName ?? 'ETL global'}
+        </Text>
       </Table.Td>
       <Table.Td>
         <Text size="sm" c="dimmed">

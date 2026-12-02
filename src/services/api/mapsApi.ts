@@ -223,6 +223,31 @@ export class MapsApi {
     return response.json();
   }
 
+  // ------------------------------------------------------------------
+  // Export completo por job (Fase 4): ZIP con todas las entidades.
+  // ------------------------------------------------------------------
+
+  async createExportJob(datasetId: string): Promise<MapJobCreated> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_EXPORTS(datasetId)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al encolar la exportación');
+    }
+    return response.json();
+  }
+
+  /** Descarga el artefacto del job (export.zip) como Blob autenticado. */
+  async downloadJobArtifact(jobId: string): Promise<Blob> {
+    const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_JOB_DOWNLOAD(jobId)}`);
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al descargar el export');
+    }
+    return response.blob();
+  }
+
   async recomputeDataset(datasetId: string): Promise<MapJobCreated> {
     const response = await apiFetch(`${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_RECOMPUTE(datasetId)}`, {
       method: 'POST',

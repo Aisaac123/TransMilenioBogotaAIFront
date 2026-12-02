@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useHistory } from '../../hooks/useHistory';
+import { useMapDatasets } from '../../hooks/useMapDatasets';
 import { useSearchParams } from 'react-router-dom';
 import { notifications } from '@mantine/notifications';
 import { Card, Center, Group, Loader, Pagination, Select, Stack, Table, Text, TextInput } from '@mantine/core';
@@ -19,6 +20,12 @@ import {
 
 const History = () => {
   const { history, isLoading, error, refresh } = useHistory();
+  // Nombres de datasets para la columna "Dataset" (id -> name).
+  const { datasets } = useMapDatasets();
+  const datasetNames = useMemo(
+    () => new Map(datasets.map((d) => [d.id, d.name])),
+    [datasets],
+  );
   const [searchParams] = useSearchParams();
   // Deep-link ?exec=<id>: resalta y hace scroll a esa ejecución (ej. desde /sistema).
   const focusId = searchParams.get('exec');
@@ -150,6 +157,7 @@ const History = () => {
                 <Table.Th>ID</Table.Th>
                 <Table.Th>Fecha</Table.Th>
                 <Table.Th>Modo</Table.Th>
+                <Table.Th>Dataset</Table.Th>
                 <Table.Th>Algoritmo</Table.Th>
                 <Table.Th>Estado</Table.Th>
                 <Table.Th>Progreso</Table.Th>
@@ -167,6 +175,11 @@ const History = () => {
                   cancelling={cancellingId === execution.execution_id}
                   onShowLogs={setLogsExecutionId}
                   onCancel={handleCancel}
+                  datasetName={
+                    execution.dataset_id
+                      ? (datasetNames.get(execution.dataset_id) ?? 'Dataset de mapas')
+                      : null
+                  }
                   rowRef={(el) => { rowRefs.current[execution.execution_id] = el; }}
                 />
               ))}

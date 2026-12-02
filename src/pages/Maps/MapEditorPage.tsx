@@ -17,6 +17,7 @@ import { notifications } from '@mantine/notifications';
 import {
   ArrowLeft,
   Download,
+  FileArchive,
   RefreshCw,
   Upload,
 } from 'lucide-react';
@@ -36,6 +37,7 @@ import type {
 import MapCanvas from './editor/MapCanvas';
 import StopInspector from './editor/StopInspector';
 import MapImportDialog from './MapImportDialog';
+import MapExportDialog from './MapExportDialog';
 import MapToolbar from './editor/MapToolbar';
 import MapLegend from './editor/MapLegend';
 import HeatmapPanel from './editor/HeatmapPanel';
@@ -68,6 +70,7 @@ const MapEditorPage = () => {
 
   const [selectedStop, setSelectedStop] = useState<MapStopListItem | null>(null);
   const [importOpened, setImportOpened] = useState(false);
+  const [exportOpened, setExportOpened] = useState(false);
   const [recomputing, setRecomputing] = useState(false);
   const [routeName, setRouteName] = useState('');
   const [routeSaveOpen, setRouteSaveOpen] = useState(false);
@@ -319,6 +322,14 @@ const MapEditorPage = () => {
                 {k}
               </Button>
             ))}
+            <Button
+              size="compact-xs"
+              variant="light"
+              leftSection={<FileArchive size={12} />}
+              onClick={() => setExportOpened(true)}
+            >
+              ZIP completo
+            </Button>
           </Group>
         </Group>
       </Paper>
@@ -424,6 +435,14 @@ const MapEditorPage = () => {
           onClose={() => setImportOpened(false)}
           datasetId={datasetId}
           onImported={onImported}
+        />
+      )}
+      {datasetId && dataset && (
+        <MapExportDialog
+          opened={exportOpened}
+          onClose={() => setExportOpened(false)}
+          datasetId={datasetId}
+          datasetName={dataset.name}
         />
       )}
 

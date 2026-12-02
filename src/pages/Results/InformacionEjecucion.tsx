@@ -128,6 +128,12 @@ const InformacionEjecucion = ({ execution, kpis }: InformacionEjecucionProps) =>
         { label: 'Fecha de Finalización', value: formatDate(execution.completed_at) },
         { label: 'Duración', value: formatDuration(execution.duration_seconds) },
         { label: 'Tamaño de Población', value: execution.population_size != null ? execution.population_size : 'N/A' },
+        {
+          label: 'Dataset',
+          value: execution.dataset_id
+            ? (execution.dataset_name ?? 'Dataset de mapas')
+            : 'Datos globales (ETL)',
+        },
       ],
     },
     {

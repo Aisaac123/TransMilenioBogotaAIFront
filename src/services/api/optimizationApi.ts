@@ -24,6 +24,10 @@ export function buildV2Body(params: OptimizationParams): Record<string, unknown>
     optimization_mode: params.mode === 'map' ? 'map' : 'individual',
   };
 
+  // Dataset del editor de mapas: el backend lo exporta a archivos GA
+  // y fija data_dir antes de encolar la ejecución.
+  if (params.dataset_id) body.dataset_id = params.dataset_id;
+
   if (params.business_config) body.business_config = params.business_config;
   if (params.parallel_config) body.parallel_config = params.parallel_config;
   if (params.output_config) body.output_config = params.output_config;

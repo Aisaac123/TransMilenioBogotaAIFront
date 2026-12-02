@@ -73,6 +73,9 @@ export interface ExecutionInfo {
   duration_seconds?: number;
   population_size?: number;
   error_message?: string;
+  /** Dataset del editor de mapas usado por la ejecución (null = datos ETL globales). */
+  dataset_id?: string | null;
+  dataset_name?: string | null;
   created_at: string;
   updated_at: string;
   // KPIs del algoritmo genético (incluidos aquí para facilitar el acceso)

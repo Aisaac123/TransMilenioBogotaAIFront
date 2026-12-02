@@ -1,6 +1,7 @@
 import { useOptimization } from '../../hooks/useOptimization';
+import { useMapDatasets } from '../../hooks/useMapDatasets';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, Group, Loader, Paper, SimpleGrid, Stack, Text } from '@mantine/core';
+import { Button, Card, Group, Loader, Paper, Select, SimpleGrid, Stack, Text } from '@mantine/core';
 import { ArrowRight, CheckCircle2, Circle, Map as MapIcon, Play, Route as RouteIcon, Settings2, Square } from 'lucide-react';
 import SectionHeader from '../../components/ui/SectionHeader';
 import OptionCards from '../../components/ui/OptionCards';
@@ -10,6 +11,7 @@ import WeightsSection from './WeightsSection';
 import AlgorithmConfig from './AlgorithmConfig';
 import VisualizationParams from './VisualizationParams';
 import BusinessParams from './BusinessParams';
+import ParallelParams from './ParallelParams';
 import ExecutionLogs from '../../components/shared/ExecutionLogs';
 import ProgressIndicator from '../../components/shared/ProgressIndicator';
 import PageHeader from '../../components/ui/PageHeader';
@@ -31,6 +33,20 @@ const OptimizationEngine = () => {
     startOptimization,
     stopOptimization
   } = useOptimization();
+  const { datasets } = useMapDatasets();
+
+  // Datasets elegibles para el GA: todos menos archivados. '' = datos
+  // globales del ETL (comportamiento histórico).
+  const datasetOptions = [
+    { value: '', label: 'Datos globales (ETL)' },
+    ...datasets
+      .filter((d) => d.status !== 'archived')
+      .map((d) => ({
+        value: d.id,
+        label: `${d.name}${d.status === 'active' ? ' · activo' : ''}`,
+      })),
+  ];
+  const selectedDataset = datasets.find((d) => d.id === params.dataset_id);
 
   const totalFitness = Object.values(params.fitness_weights).reduce((sum, val) => sum + val, 0);
   const isNsgaMode = params.algorithm_mode === 'nsga2' || params.algorithm_mode === 'nsga3';
@@ -106,6 +122,16 @@ const OptimizationEngine = () => {
                 },
               ]}
             />
+            <Select
+              label="Dataset de mapas"
+              description="Optimiza sobre un dataset editado en el editor de mapas; vacío usa los datos globales del ETL."
+              data={datasetOptions}
+              value={params.dataset_id ?? ''}
+              onChange={(v) => updateParams({ ...params, dataset_id: v || null })}
+              disabled={isRunning}
+              allowDeselect={false}
+              searchable
+            />
           </Stack>
         </Card>
 
@@ -156,6 +182,13 @@ const OptimizationEngine = () => {
               disabled={isRunning}
             />
           </div>
+          <div className="span-full">
+            <ParallelParams
+              params={params.parallel_config || {}}
+              onChange={(parallel_config) => updateParams({ ...params, parallel_config })}
+              disabled={isRunning}
+            />
+          </div>
         </SimpleGrid>
       </Stack>
 
@@ -184,6 +217,9 @@ const OptimizationEngine = () => {
               {params.mode === 'map' ? 'Mapa de rutas' : 'Rutas individuales'}
             </span>
             <span className="status-chip">{algorithmLabel}</span>
+            {selectedDataset && (
+              <span className="status-chip">Dataset: {selectedDataset.name}</span>
+            )}
             <span className="status-chip">
               {effectiveFranjas} {effectiveFranjas === 1 ? 'franja' : 'franjas'} ×{' '}
               {params.operational.num_routes_per_slot} {params.operational.num_routes_per_slot === 1 ? 'ruta' : 'rutas'}
