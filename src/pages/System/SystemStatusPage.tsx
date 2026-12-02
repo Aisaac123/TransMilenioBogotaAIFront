@@ -8,7 +8,8 @@ import ActiveExecutionsTable from './ActiveExecutionsTable';
 import PoolMonitorCards from './PoolMonitorCards';
 import TelemetryCards from './TelemetryCards';
 import WorkerConfigForm, { type WorkerConfigFormProps } from './WorkerConfigForm';
-import { LiveDot, fmtTime, type ConfigForm, type ConfigValue } from './statusShared';
+import { LiveDot } from './statusShared';
+import { fmtTime, type ConfigForm, type ConfigValue } from './statusShared.constants';
 import type { WorkerConfigResponse } from '../../services/types/system.types';
 
 const SystemStatusPage = () => {

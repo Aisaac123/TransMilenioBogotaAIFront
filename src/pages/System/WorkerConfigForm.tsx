@@ -15,7 +15,8 @@ import {
 } from '@mantine/core';
 import { RefreshCw, Save, Server } from 'lucide-react';
 import SectionHeader from '../../components/ui/SectionHeader';
-import { NumField, ToggleRow, type ConfigForm, type ConfigValue } from './statusShared';
+import { NumField, ToggleRow } from './statusShared';
+import type { ConfigForm, ConfigValue } from './statusShared.constants';
 
 export interface WorkerConfigFormProps {
   form: ConfigForm | null;

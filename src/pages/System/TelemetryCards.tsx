@@ -1,7 +1,7 @@
 import { Card, Group, SimpleGrid, Text } from '@mantine/core';
 import { Cpu, HardDrive, MemoryStick } from 'lucide-react';
 import { ResourceDial } from './ResourceDial';
-import { fmtMb } from './statusShared';
+import { fmtMb } from './statusShared.constants';
 import type { SystemResources } from '../../services/types/system.types';
 
 const dialPick = (key: 'cpu_usage' | 'memory_usage' | 'disk_usage') =>

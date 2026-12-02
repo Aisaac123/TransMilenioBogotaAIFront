@@ -26,9 +26,13 @@ export const useDashboardData = () => {
   }, []);
 
   useEffect(() => {
-    void loadData(true);
+    // Deferred un tick: loadData(true) hace setIsLoading síncrono y el lint
+    // prohíbe setState directo en el cuerpo del effect (mismo patrón que
+    // useWebSocket).
+    const kickoff = setTimeout(() => { void loadData(true); }, 0);
     timerRef.current = setInterval(() => { void loadData(); }, DASHBOARD_REFRESH_MS);
     return () => {
+      clearTimeout(kickoff);
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, [loadData]);

@@ -7,7 +7,7 @@ import {
   MODE_LABELS,
   STATUS_COLOR,
   STATUS_LABELS,
-} from './statusShared';
+} from './statusShared.constants';
 import type { SystemExecution } from '../../services/types/system.types';
 
 /** Tabla de ejecuciones activas con progreso y workers en vivo. */
