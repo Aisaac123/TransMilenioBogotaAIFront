@@ -6,6 +6,7 @@ import { notifications } from '@mantine/notifications';
 import { Card, Center, Group, Loader, Pagination, Select, Stack, Table, Text, TextInput } from '@mantine/core';
 import { History as HistoryIcon, Search } from 'lucide-react';
 import { optimizationApi } from '../../services/api/optimizationApi';
+import { historyApi } from '../../services/api/historyApi';
 import PageHeader from '../../components/ui/PageHeader';
 import SectionHeader from '../../components/ui/SectionHeader';
 import EmptyState from '../../components/ui/EmptyState';
@@ -36,6 +37,7 @@ const History = () => {
   const [modeFilter, setModeFilter] = useState<string | null>(null);
   const [logsExecutionId, setLogsExecutionId] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
 
   const filtered = useMemo(() => {
@@ -78,6 +80,27 @@ const History = () => {
       });
     } finally {
       setCancellingId(null);
+    }
+  };
+
+  const handleDelete = async (executionId: string) => {
+    // Soft-delete en backend: también cancela la ejecución si sigue viva.
+    if (!window.confirm(
+      `¿Eliminar la ejecución ${executionId.slice(0, 13)}… del historial? ` +
+      'Si está en curso se detendrá. Esta acción no se puede deshacer.'
+    )) return;
+    setDeletingId(executionId);
+    try {
+      await historyApi.deleteExecution(executionId);
+      notifications.show({ color: 'green', message: 'Ejecución eliminada del historial' });
+      refresh();
+    } catch (err) {
+      notifications.show({
+        color: 'red',
+        message: err instanceof Error ? err.message : 'No se pudo eliminar la ejecución',
+      });
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -173,8 +196,10 @@ const History = () => {
                   execution={execution}
                   isFocused={focusId != null && execution.execution_id === focusId}
                   cancelling={cancellingId === execution.execution_id}
+                  deleting={deletingId === execution.execution_id}
                   onShowLogs={setLogsExecutionId}
                   onCancel={handleCancel}
+                  onDelete={handleDelete}
                   datasetName={
                     execution.dataset_id
                       ? (datasetNames.get(execution.dataset_id) ?? 'Dataset de mapas')

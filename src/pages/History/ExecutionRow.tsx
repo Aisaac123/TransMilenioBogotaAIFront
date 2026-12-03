@@ -1,5 +1,5 @@
 import { Badge, Button, Group, Progress, Stack, Table, Text } from '@mantine/core';
-import { Eye, FileText, ListTree, RefreshCw, Square } from 'lucide-react';
+import { Eye, FileText, ListTree, RefreshCw, Square, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { ExecutionSummary } from '../../services/types/history.types';
 import {
@@ -13,8 +13,10 @@ interface ExecutionRowProps {
   execution: ExecutionSummary;
   isFocused: boolean;
   cancelling: boolean;
+  deleting: boolean;
   onShowLogs: (executionId: string) => void;
   onCancel: (executionId: string) => void;
+  onDelete: (executionId: string) => void;
   /** Nombre del dataset de mapas usado; null = datos ETL globales. */
   datasetName?: string | null;
   rowRef: (el: HTMLTableRowElement | null) => void;
@@ -25,8 +27,10 @@ const ExecutionRow = ({
   execution,
   isFocused,
   cancelling,
+  deleting,
   onShowLogs,
   onCancel,
+  onDelete,
   datasetName,
   rowRef,
 }: ExecutionRowProps) => {
@@ -182,6 +186,16 @@ const ExecutionRow = ({
             onClick={() => navigate('/retrain', { state: { selectedExecutionId: execution.execution_id } })}
           >
             Reentrenar
+          </Button>
+          <Button
+            size="compact-sm"
+            variant="subtle"
+            color="red"
+            loading={deleting}
+            leftSection={<Trash2 size={14} />}
+            onClick={() => onDelete(execution.execution_id)}
+          >
+            Eliminar
           </Button>
           <Button
             size="compact-sm"
