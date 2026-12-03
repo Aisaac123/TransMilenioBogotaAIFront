@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { notifications } from '@mantine/notifications';
 import { mapsApi } from '../services/api/mapsApi';
 import type {
   GeoPointRef,
@@ -175,12 +176,20 @@ export const useMapEditor = (datasetId: string | null) => {
       } catch {
         // Snap es best-effort: si el grafo no responde se crea con coords crudas.
       }
-      const created = (await actions.createStop({
-        name: 'Nueva parada',
-        lat: finalLat,
-        lon: finalLon,
-      })) as MapStopListItem;
-      actions.onCreated(created ?? null);
+      try {
+        const created = (await actions.createStop({
+          name: 'Nueva parada',
+          lat: finalLat,
+          lon: finalLon,
+        })) as MapStopListItem;
+        actions.onCreated(created ?? null);
+      } catch (err) {
+        // Sin este catch el rechazo quedaba silencioso (void promise).
+        notifications.show({
+          color: 'red',
+          message: err instanceof Error ? err.message : 'Error al crear la parada',
+        });
+      }
     },
     [tool, datasetId]
   );

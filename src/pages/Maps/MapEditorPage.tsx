@@ -354,6 +354,7 @@ const MapEditorPage = () => {
               <Loader />
             </Center>
           ) : (
+            <>
             <MapCanvas
               stops={stops}
               heatmapConfig={editor.heatmapOn ? editor.heatmap : null}
@@ -369,6 +370,24 @@ const MapEditorPage = () => {
               onStopClick={handleStopClick}
               mapRef={mapRef}
             />
+            {stops.length === 0 && (
+              <Center style={{ position: 'absolute', inset: 0, zIndex: 400, pointerEvents: 'none' }}>
+                <div className="map-glass" style={{ pointerEvents: 'auto', maxWidth: 380, padding: '20px 24px', borderRadius: 12, textAlign: 'center' }}>
+                  <MapPinned size={28} style={{ marginBottom: 8, opacity: 0.7 }} />
+                  <Text size="sm" fw={600} mb={4}>
+                    Este mapa aún no tiene datos
+                  </Text>
+                  <Text size="xs" c="dimmed" mb="md">
+                    Importa paradas, demanda y zonas desde el botón Importar,
+                    o crea una parada con la herramienta + del panel lateral.
+                  </Text>
+                  <Button size="sm" leftSection={<Upload size={14} />} onClick={() => setImportOpened(true)}>
+                    Importar datos
+                  </Button>
+                </div>
+              </Center>
+            )}
+            </>
           )}
 
           <ToolRail

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Accordion,
   Button,
   FileInput,
   Group,
@@ -29,6 +30,8 @@ const TEMPLATE_KINDS: { value: MapImportKind; label: string }[] = [
   { value: 'demands_detail', label: 'Demanda detalle (ruta/hora)' },
   { value: 'zones', label: 'Zonas' },
   { value: 'od_matrix', label: 'Matriz OD' },
+  { value: 'routes', label: 'Rutas' },
+  { value: 'virtual_edges', label: 'Aristas virtuales' },
 ];
 
 const KIND_LABEL: Record<string, string> = {
@@ -37,7 +40,56 @@ const KIND_LABEL: Record<string, string> = {
   demands_detail: 'Demanda detalle',
   zones: 'Zonas',
   od_matrix: 'Matriz OD',
+  routes: 'Rutas',
+  virtual_edges: 'Aristas virtuales',
 };
+
+/** Guía de columnas por tipo — espejo de los parsers del backend
+ * (app/services/map_service/importers). Mantener sincronizada. */
+const FORMAT_GUIDE: { kind: string; file: string; columns: string; notes: string }[] = [
+  {
+    kind: 'Paradas',
+    file: 'stops.csv',
+    columns: 'stop_id, name, lat, lon, zone_id?, stratum?, demand?',
+    notes: 'stop_id es la clave única de la parada. lat/lon en grados decimales (WGS84).',
+  },
+  {
+    kind: 'Demanda agregada',
+    file: 'demands.csv',
+    columns: 'stop_id, demand',
+    notes: 'Un valor de demanda por parada; actualiza el campo demand.',
+  },
+  {
+    kind: 'Demanda detalle',
+    file: 'demands_detail.csv',
+    columns: 'stop_id, route_id?, route_name?, hour?, demand, tipo?',
+    notes: 'Demanda por ruta y hora; al importar se recalcula la demanda agregada.',
+  },
+  {
+    kind: 'Zonas',
+    file: 'zones.csv o .geojson',
+    columns: 'code, kind?, name?, loc_code?, stratum_mean?, population?',
+    notes: 'CSV tabular o GeoJSON con polígonos (Polygon/MultiPolygon).',
+  },
+  {
+    kind: 'Matriz OD',
+    file: 'od_matrix.csv',
+    columns: 'origin_code, dest_code, total_trips',
+    notes: 'Viajes entre zonas de análisis (códigos UPZ/ZAT).',
+  },
+  {
+    kind: 'Rutas',
+    file: 'routes.csv',
+    columns: 'name, stop_keys, is_active?',
+    notes: 'stop_keys = stop_id separados por | en orden de la ruta (mín. 2).',
+  },
+  {
+    kind: 'Aristas virtuales',
+    file: 'virtual_edges.csv',
+    columns: 'stop_key_a, stop_key_b, weight_km?',
+    notes: 'Conecta paradas a la red; stop_key_b admite EDGE:<id> para anclar a una arista vial. weight_km vacío = se calcula solo.',
+  },
+];
 
 const STATUS_COLOR: Record<MapJobStatus, string> = {
   pending: 'blue',
@@ -211,6 +263,33 @@ const MapImportDialog = ({ opened, onClose, datasetId, onImported }: MapImportDi
             )}
           </Stack>
         )}
+
+        <Accordion variant="contained" radius="md">
+          <Accordion.Item value="guide">
+            <Accordion.Control>
+              <Text size="sm" fw={500}>
+                Guía de formatos (columnas por archivo)
+              </Text>
+            </Accordion.Control>
+            <Accordion.Panel>
+              <Stack gap="xs">
+                {FORMAT_GUIDE.map((g) => (
+                  <div key={g.kind}>
+                    <Text size="xs" fw={600}>
+                      {g.kind} <Text span size="xs" c="dimmed" fw={400}>({g.file})</Text>
+                    </Text>
+                    <Text size="xs" ff="monospace">
+                      {g.columns}
+                    </Text>
+                    <Text size="xs" c="dimmed">
+                      {g.notes}
+                    </Text>
+                  </div>
+                ))}
+              </Stack>
+            </Accordion.Panel>
+          </Accordion.Item>
+        </Accordion>
 
         <Group justify="space-between">
           <Text size="xs" c="dimmed">
