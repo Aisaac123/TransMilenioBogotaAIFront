@@ -542,7 +542,7 @@ export class MapsApi {
   }
 
   // ------------------------------------------------------------------
-  // Aristas virtuales (Fase 3, solo lectura para la capa)
+  // Aristas virtuales
   // ------------------------------------------------------------------
 
   async listVirtualEdges(datasetId: string): Promise<MapVirtualEdge[]> {
@@ -553,6 +553,16 @@ export class MapsApi {
       await throwForStatus(response, 'Error al listar las aristas virtuales');
     }
     return response.json();
+  }
+
+  async deleteVirtualEdge(edgeId: number): Promise<void> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_VIRTUAL_EDGE(edgeId)}`,
+      { method: 'DELETE' }
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al eliminar la arista virtual');
+    }
   }
 }
 

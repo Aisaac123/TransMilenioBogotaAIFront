@@ -40,6 +40,7 @@ interface MapCanvasProps {
   mapClickEnabled: boolean;
   onMapClick: (lat: number, lon: number) => void;
   onStopClick: (stop: MapStopListItem) => void;
+  onDeleteEdge?: (edge: MapVirtualEdge) => void;
   /** Ref opcional a la instancia Leaflet (SavedViewsPanel hace setView). */
   mapRef?: MutableRefObject<L.Map | null>;
 }
@@ -133,6 +134,7 @@ const MapCanvas = ({
   mapClickEnabled,
   onMapClick,
   onStopClick,
+  onDeleteEdge,
   mapRef,
 }: MapCanvasProps) => {
   // Renderer canvas compartido: miles de CircleMarker SVG son lentos.
@@ -164,7 +166,7 @@ const MapCanvas = ({
       {heatmapConfig && <HeatmapLayer stops={stops} config={heatmapConfig} />}
       <ZonesLayer zones={zones} />
       <RoutesLayer routes={routes} stops={stops} />
-      <VirtualEdgesLayer edges={virtualEdges} />
+      <VirtualEdgesLayer edges={virtualEdges} onDelete={onDeleteEdge} />
       {routeDraft && routeDraft.coords.length >= 2 && (
         <Polyline
           positions={routeDraft.coords}

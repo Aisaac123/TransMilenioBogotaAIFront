@@ -130,14 +130,14 @@ const HeatmapPanel = ({ stops, config, onChange }: HeatmapPanelProps) => {
             <Select
               label="Radio"
               size="xs"
-              data={['15', '25', '40', '60'].map((v) => ({ value: v, label: `${v}px` }))}
+              data={['25', '45', '70', '110'].map((v) => ({ value: v, label: `${v}px` }))}
               value={String(config.radius)}
               onChange={(v) => v && set('radius', Number(v))}
             />
             <Select
               label="Blur"
               size="xs"
-              data={['10', '18', '30'].map((v) => ({ value: v, label: `${v}px` }))}
+              data={['15', '25', '45'].map((v) => ({ value: v, label: `${v}px` }))}
               value={String(config.blur)}
               onChange={(v) => v && set('blur', Number(v))}
             />

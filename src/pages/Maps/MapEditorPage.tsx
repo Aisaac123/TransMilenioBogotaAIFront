@@ -34,6 +34,7 @@ import type {
   HeatmapConfig,
   MapSavedView,
   MapStopListItem,
+  MapVirtualEdge,
 } from '../../services/types/maps.types';
 import MapCanvas from './editor/MapCanvas';
 import MapImportDialog from './MapImportDialog';
@@ -51,7 +52,7 @@ const MapEditorPage = () => {
   const { datasetId } = useParams<{ datasetId: string }>();
   const navigate = useNavigate();
   const { dataset, isLoading, error, refresh } = useMapDataset(datasetId ?? null);
-  const { stops, isLoading: stopsLoading, error: stopsError, refresh: refreshStops } = useMapStops(datasetId ?? null);
+  const { stops, isLoading: stopsLoading, error: stopsError, refresh: refreshStops, upsertStop, removeStop } = useMapStops(datasetId ?? null);
   const { jobs, refresh: refreshJobs } = useMapJobs(datasetId ?? null);
   const { zones, routes, virtualEdges, refreshLayers } = useMapLayersData(datasetId ?? null);
   const editor = useMapEditor(datasetId ?? null);
@@ -113,12 +114,27 @@ const MapEditorPage = () => {
       await mapsApi.deleteStop(stop.id);
       notifications.show({ color: 'green', message: `Parada "${stop.name}" eliminada` });
       if (selectedStop?.id === stop.id) setSelectedStop(null);
-      void refreshStops();
+      removeStop(stop.id);
       void refresh();
     } catch (err) {
       notifications.show({
         color: 'red',
         message: err instanceof Error ? err.message : 'Error al eliminar',
+      });
+    }
+  };
+
+  const deleteVirtualEdge = async (edge: MapVirtualEdge) => {
+    if (!window.confirm(`¿Quitar la arista virtual ${edge.stop_key_a} ↔ ${edge.stop_key_b}?`)) return;
+    try {
+      await mapsApi.deleteVirtualEdge(edge.id);
+      notifications.show({ color: 'green', message: 'Arista virtual eliminada' });
+      void refreshLayers();
+      void refresh();
+    } catch (err) {
+      notifications.show({
+        color: 'red',
+        message: err instanceof Error ? err.message : 'Error al eliminar la arista',
       });
     }
   };
@@ -136,9 +152,13 @@ const MapEditorPage = () => {
     void editor.handleMapClick(lat, lon, {
       createStop: (payload) => mapsApi.createStop(datasetId, payload),
       onCreated: (created) => {
-        void refreshStops();
+        // Mutación local: refetchear las ~8k paradas por cada punto
+        // nuevo recargaba el mapa completo (flicker).
+        if (created) {
+          upsertStop(created as MapStopListItem);
+          setSelectedStop(created as MapStopListItem);
+        }
         void refresh();
-        if (created) setSelectedStop(created as MapStopListItem);
         notifications.show({ color: 'green', message: 'Parada creada — edítala en el panel' });
       },
     });
@@ -156,7 +176,7 @@ const MapEditorPage = () => {
             ? `${editor.routeDraft.stopKeys.length} paradas — click en otra para añadir, en la última para deshacer`
             : 'Click en las paradas en orden para dibujar la ruta'
           : editor.tool === 'delete'
-            ? 'Click en una parada para eliminarla'
+            ? 'Click en una parada para eliminarla · las aristas virtuales se quitan desde su popup'
             : 'Click en una parada para inspeccionarla';
 
   const saveRoute = async () => {
@@ -368,6 +388,7 @@ const MapEditorPage = () => {
               mapClickEnabled={editor.tool === 'add'}
               onMapClick={handleMapClick}
               onStopClick={handleStopClick}
+              onDeleteEdge={(edge) => void deleteVirtualEdge(edge)}
               mapRef={mapRef}
             />
             {stopsError ? (

@@ -68,12 +68,28 @@ export const useMapStops = (datasetId: string | null) => {
     }
   }, [datasetId]);
 
+  /** Inserta/actualiza una parada en estado local sin refetchear las
+   * ~8k+ filas (crear/borrar parada no debe recargar el mapa entero). */
+  const upsertStop = useCallback((stop: MapStopListItem) => {
+    setStops((prev) => {
+      const idx = prev.findIndex((s) => s.id === stop.id);
+      if (idx === -1) return [...prev, stop];
+      const next = [...prev];
+      next[idx] = stop;
+      return next;
+    });
+  }, []);
+
+  const removeStop = useCallback((stopId: number) => {
+    setStops((prev) => prev.filter((s) => s.id !== stopId));
+  }, []);
+
   useEffect(() => {
     const id = setTimeout(() => { void refresh(); }, 0);
     return () => clearTimeout(id);
   }, [refresh]);
 
-  return { stops, isLoading, error, refresh };
+  return { stops, isLoading, error, refresh, upsertStop, removeStop };
 };
 
 /** Capas auxiliares del editor (Fase 3): zonas GeoJSON, rutas draft y

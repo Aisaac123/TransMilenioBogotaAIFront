@@ -9,13 +9,13 @@ import type {
 } from '../services/types/maps.types';
 
 export const DEFAULT_HEATMAP_CONFIG: HeatmapConfig = {
-  variable: 'demand',
+  variable: 'density', // arranca visible aunque la demanda sea 0
   mode: 'grid', // §17.5.38: grid es el default recomendado (perf + visual)
   aggregation: 'sum',
   cellMeters: 500,
-  radius: 25,
-  blur: 18,
-  opacity: 0.7,
+  radius: 45,
+  blur: 25,
+  opacity: 0.8,
   gradient: 'inferno',
   normalize: 'sqrt',
 };

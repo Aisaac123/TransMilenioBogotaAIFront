@@ -20,6 +20,7 @@ export interface HeatVariableDef {
 }
 
 export const HEAT_VARIABLES: HeatVariableDef[] = [
+  { id: 'density', label: 'Densidad de paradas', group: 'base' },
   { id: 'demand', label: 'Demanda', group: 'base' },
   { id: 'stratum', label: 'Estrato', group: 'base' },
 ];
@@ -43,6 +44,9 @@ export const discoverAttrVariables = (stops: MapStopListItem[]): HeatVariableDef
 
 /** Valor numérico de la variable en una parada (null si no aplica). */
 export const variableValue = (stop: MapStopListItem, variable: string): number | null => {
+  // Densidad = 1 por parada: en modo grid con agregación count/sum
+  // muestra la concentración de paradas aunque no haya demanda cargada.
+  if (variable === 'density') return 1;
   if (variable === 'demand') return stop.demand ?? null;
   if (variable === 'stratum') return stop.stratum ?? null;
   if (variable.startsWith('attrs.')) {
