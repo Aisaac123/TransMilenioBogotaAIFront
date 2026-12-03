@@ -86,4 +86,6 @@ export const API_ENDPOINTS = {
   MAPS_VIEW: (id: string) => `/maps/views/${id}`,
   MAPS_DATASET_VIRTUAL_EDGES: (id: string) => `/maps/datasets/${id}/virtual-edges`,
   MAPS_VIRTUAL_EDGE: (id: number) => `/maps/virtual-edges/${id}`,
+  MAPS_NETWORK_EDGES: '/maps/network/edges',
+  MAPS_DATASET_CONNECTIONS: (id: string) => `/maps/datasets/${id}/connections`,
 } as const;

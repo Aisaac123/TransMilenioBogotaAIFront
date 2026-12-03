@@ -11,17 +11,22 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type {
   HeatmapConfig,
+  MapNetworkEdge,
   MapRouteDraft,
+  MapStopConnection,
   MapStopListItem,
   MapVirtualEdge,
   ZonesGeoJSON,
 } from '../../../services/types/maps.types';
 import type { ConnectionLine, RouteDraft } from '../../../hooks/useMapEditor';
+import type { LayerVisibility } from './LayerToggles';
 import StopsLayer from './StopsLayer';
 import HeatmapLayer from './HeatmapLayer';
 import ZonesLayer from './ZonesLayer';
 import RoutesLayer from './RoutesLayer';
 import VirtualEdgesLayer from './VirtualEdgesLayer';
+import NetworkLayer from './NetworkLayer';
+import ConnectionsLayer from './ConnectionsLayer';
 
 const BOGOTA_CENTER: [number, number] = [4.6097, -74.0817];
 const ESRI_URL =
@@ -37,6 +42,9 @@ interface MapCanvasProps {
   zones: ZonesGeoJSON | null;
   routes: MapRouteDraft[];
   virtualEdges: MapVirtualEdge[];
+  networkEdges: MapNetworkEdge[];
+  connections: MapStopConnection[];
+  layers: LayerVisibility;
   mapClickEnabled: boolean;
   onMapClick: (lat: number, lon: number) => void;
   onStopClick: (stop: MapStopListItem) => void;
@@ -95,10 +103,13 @@ const MapClickHandler = ({
 
 /** Etiqueta permanente con la distancia de la conexión stop↔stop. */
 const ConnectionLabel = ({ connection }: { connection: ConnectionLine }) => {
-  const midpoint: [number, number] = [
-    (connection.a[0] + connection.b[0]) / 2,
-    (connection.a[1] + connection.b[1]) / 2,
-  ];
+  // Si el backend devolvió el path por la red, la línea sigue las vías
+  // reales; si no, cae a la recta origen→destino.
+  const positions: [number, number][] =
+    connection.path && connection.path.length >= 2
+      ? connection.path
+      : [connection.a, connection.b];
+  const midpoint: [number, number] = positions[Math.floor(positions.length / 2)];
   const icon = L.divIcon({
     className: 'connection-label',
     html: `<div style="background:#fff;padding:2px 8px;border-radius:10px;
@@ -109,8 +120,13 @@ const ConnectionLabel = ({ connection }: { connection: ConnectionLine }) => {
   return (
     <>
       <Polyline
-        positions={[connection.a, connection.b]}
-        pathOptions={{ color: '#1971c2', weight: 3, dashArray: '6 6' }}
+        positions={positions}
+        pathOptions={{
+          color: '#1971c2',
+          weight: 4,
+          dashArray: connection.path ? undefined : '6 6',
+          opacity: 0.9,
+        }}
       />
       <Marker position={midpoint} icon={icon} />
     </>
@@ -131,6 +147,9 @@ const MapCanvas = ({
   zones,
   routes,
   virtualEdges,
+  networkEdges,
+  connections,
+  layers,
   mapClickEnabled,
   onMapClick,
   onStopClick,
@@ -155,18 +174,22 @@ const MapCanvas = ({
       {mapRef && <MapInstanceBridge mapRef={mapRef} />}
       <FitBounds stops={stops} />
       <MapClickHandler enabled={mapClickEnabled} onMapClick={onMapClick} />
-      <StopsLayer
-        stops={stops}
-        selectedStopId={selectedStopId}
-        connectFirstId={connectFirstId}
-        renderer={canvasRenderer}
-        onSelect={onStopClick}
-      />
+      {layers.network && <NetworkLayer edges={networkEdges} />}
+      {layers.stops && (
+        <StopsLayer
+          stops={stops}
+          selectedStopId={selectedStopId}
+          connectFirstId={connectFirstId}
+          renderer={canvasRenderer}
+          onSelect={onStopClick}
+        />
+      )}
       {connection && <ConnectionLabel connection={connection} />}
+      {layers.connections && <ConnectionsLayer connections={connections} />}
       {heatmapConfig && <HeatmapLayer stops={stops} config={heatmapConfig} />}
-      <ZonesLayer zones={zones} />
-      <RoutesLayer routes={routes} stops={stops} />
-      <VirtualEdgesLayer edges={virtualEdges} onDelete={onDeleteEdge} />
+      {layers.zones && <ZonesLayer zones={zones} />}
+      {layers.routes && <RoutesLayer routes={routes} stops={stops} />}
+      {layers.virtualEdges && <VirtualEdgesLayer edges={virtualEdges} onDelete={onDeleteEdge} />}
       {routeDraft && routeDraft.coords.length >= 2 && (
         <Polyline
           positions={routeDraft.coords}

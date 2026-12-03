@@ -194,7 +194,29 @@ export interface MapDistanceResult {
   network_km: number | null;
   straight_km: number | null;
   path: string[] | null;
+  /** coords [lat, lon] del recorrido real por la red (si hay path). */
+  path_coords?: [number, number][] | null;
   snapped: boolean;
+}
+
+/** Segmento de la red vial del grafo GA (coords de ambos extremos). */
+export interface MapNetworkEdge {
+  a_lat: number;
+  a_lon: number;
+  b_lat: number;
+  b_lon: number;
+}
+
+/** Conexión de una parada activa al nodo de red más cercano. */
+export interface MapStopConnection {
+  stop_key: string;
+  lat: number;
+  lon: number;
+  on_network: boolean;
+  node_id: string | null;
+  node_lat: number | null;
+  node_lon: number | null;
+  dist_m: number | null;
 }
 
 export interface MapSnapResult {
@@ -305,4 +327,10 @@ export interface MapVirtualEdge {
   a_lon: number | null;
   b_lat: number | null;
   b_lon: number | null;
+}
+
+export interface MapVirtualEdgeCreate {
+  stop_key_a: string;
+  stop_key_b: string;
+  weight_km?: number;
 }

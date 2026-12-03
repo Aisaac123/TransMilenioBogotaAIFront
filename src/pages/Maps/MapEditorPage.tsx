@@ -30,6 +30,7 @@ import { mapsApi } from '../../services/api/mapsApi';
 import { useMapDataset } from '../../hooks/useMapDataset';
 import { useMapEditor } from '../../hooks/useMapEditor';
 import { useMapJobs, useMapLayersData, useMapStops } from '../../hooks/useMapEditorData';
+import { useMapConnections, useNetworkEdges } from '../../hooks/useMapNetwork';
 import type {
   HeatmapConfig,
   MapSavedView,
@@ -45,7 +46,17 @@ import HeatmapPanel from './editor/HeatmapPanel';
 import SavedViewsPanel from './editor/SavedViewsPanel';
 import DatasetSettingsPanel from './editor/DatasetSettingsPanel';
 import EditorSidePanel from './editor/EditorSidePanel';
+import LayerToggles, { type LayerVisibility } from './editor/LayerToggles';
 import { STATUS_META } from './mapMeta';
+
+const DEFAULT_LAYERS: LayerVisibility = {
+  stops: true,
+  network: true,
+  connections: true,
+  zones: true,
+  routes: true,
+  virtualEdges: true,
+};
 
 /** Editor Leaflet del dataset: workspace GIS a pantalla completa (§9). */
 const MapEditorPage = () => {
@@ -55,7 +66,10 @@ const MapEditorPage = () => {
   const { stops, isLoading: stopsLoading, error: stopsError, refresh: refreshStops, upsertStop, removeStop } = useMapStops(datasetId ?? null);
   const { jobs, refresh: refreshJobs } = useMapJobs(datasetId ?? null);
   const { zones, routes, virtualEdges, refreshLayers } = useMapLayersData(datasetId ?? null);
+  const { edges: networkEdges } = useNetworkEdges();
+  const { connections } = useMapConnections(datasetId ?? null);
   const editor = useMapEditor(datasetId ?? null);
+  const [layers, setLayers] = useState<LayerVisibility>(DEFAULT_LAYERS);
 
   const [selectedStop, setSelectedStop] = useState<MapStopListItem | null>(null);
   const [importOpened, setImportOpened] = useState(false);
@@ -135,6 +149,28 @@ const MapEditorPage = () => {
       notifications.show({
         color: 'red',
         message: err instanceof Error ? err.message : 'Error al eliminar la arista',
+      });
+    }
+  };
+
+  /** Guarda el último par medido como arista virtual stop↔stop. */
+  const createVirtualEdgeFromConnection = async () => {
+    const pair = editor.connectionPair;
+    if (!pair || !datasetId) return;
+    try {
+      await mapsApi.createVirtualEdge(datasetId, {
+        stop_key_a: pair.aKey,
+        stop_key_b: pair.bKey,
+        weight_km: pair.networkKm ?? undefined,
+      });
+      notifications.show({ color: 'green', message: 'Arista virtual creada' });
+      void refreshLayers();
+      void refresh();
+      editor.resetConnection();
+    } catch (err) {
+      notifications.show({
+        color: 'red',
+        message: err instanceof Error ? err.message : 'Error al crear la arista',
       });
     }
   };
@@ -369,7 +405,9 @@ const MapEditorPage = () => {
       {/* ── Stage: mapa + panel lateral ──────────────────────────── */}
       <div className="map-stage-wrap">
         <div className="map-stage">
-          {stopsLoading ? (
+          {/* Solo el PRIMER load bloquea: un refreshStops posterior
+              (importar, inspector) no debe desmontar el mapa entero. */}
+          {stopsLoading && stops.length === 0 && !stopsError ? (
             <Center h="100%">
               <Loader />
             </Center>
@@ -385,6 +423,9 @@ const MapEditorPage = () => {
               zones={zones}
               routes={routes}
               virtualEdges={virtualEdges}
+              networkEdges={networkEdges}
+              connections={connections}
+              layers={layers}
               mapClickEnabled={editor.tool === 'add'}
               onMapClick={handleMapClick}
               onStopClick={handleStopClick}
@@ -434,6 +475,7 @@ const MapEditorPage = () => {
 
           {datasetId && (
             <div className="map-float map-float--views">
+              <LayerToggles value={layers} onChange={setLayers} />
               <SavedViewsPanel
                 datasetId={datasetId}
                 mapRef={mapRef}
@@ -496,6 +538,8 @@ const MapEditorPage = () => {
             setSelectedStop(null);
           }}
           connectFirst={editor.connectFirst}
+          connectionPair={editor.connectionPair}
+          onCreateVirtualEdge={() => void createVirtualEdgeFromConnection()}
           distanceResult={editor.distance.result}
           distanceLoading={editor.distance.isLoading}
           onResetConnection={editor.resetConnection}

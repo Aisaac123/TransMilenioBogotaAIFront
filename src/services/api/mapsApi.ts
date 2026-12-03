@@ -13,14 +13,17 @@ import type {
   MapJob,
   MapJobCreated,
   MapJobReport,
+  MapNetworkEdge,
   MapRouteDraft,
   MapSavedView,
   MapSnapResult,
   MapStop,
+  MapStopConnection,
   MapStopListItem,
   MapStopPatch,
   MapStopUpsert,
   MapVirtualEdge,
+  MapVirtualEdgeCreate,
   MapZone,
   ZonesGeoJSON,
 } from '../types/maps.types';
@@ -563,6 +566,48 @@ export class MapsApi {
     if (!response.ok) {
       await throwForStatus(response, 'Error al eliminar la arista virtual');
     }
+  }
+
+  async createVirtualEdge(
+    datasetId: string,
+    payload: MapVirtualEdgeCreate
+  ): Promise<void> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_VIRTUAL_EDGES(datasetId)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al crear la arista virtual');
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Red vial y conexiones parada↔red
+  // ------------------------------------------------------------------
+
+  async networkEdges(bbox?: string): Promise<MapNetworkEdge[]> {
+    const qs = bbox ? `?bbox=${encodeURIComponent(bbox)}` : '';
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_NETWORK_EDGES}${qs}`
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al cargar la red vial');
+    }
+    return response.json();
+  }
+
+  async listConnections(datasetId: string): Promise<MapStopConnection[]> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_CONNECTIONS(datasetId)}`
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al cargar las conexiones');
+    }
+    return response.json();
   }
 }
 

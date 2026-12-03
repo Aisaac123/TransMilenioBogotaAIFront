@@ -56,6 +56,17 @@ export interface ConnectionLine {
   a: [number, number];
   b: [number, number];
   label: string;
+  /** Recorrido real por la red (path_coords del backend); si falta,
+   * la capa dibuja la recta a↔b. */
+  path?: [number, number][];
+}
+
+/** Último par origen→destino medido — permite "guardar como arista
+ * virtual" desde el panel de conexión. */
+export interface ConnectionPair {
+  aKey: string;
+  bKey: string;
+  networkKm: number | null;
 }
 
 /** Secuencia en edición de DrawRouteTool (§9.2): clicks de paradas en
@@ -77,12 +88,14 @@ export const useMapEditor = (datasetId: string | null) => {
   const [heatmapOn, setHeatmapOn] = useState(false);
   const [connection, setConnection] = useState<ConnectionLine | null>(null);
   const [connectFirst, setConnectFirst] = useState<MapStopListItem | null>(null);
+  const [connectionPair, setConnectionPair] = useState<ConnectionPair | null>(null);
   const [routeDraft, setRouteDraft] = useState<RouteDraft | null>(null);
   const distance = useMapDistance(datasetId);
 
   const resetConnection = useCallback(() => {
     setConnectFirst(null);
     setConnection(null);
+    setConnectionPair(null);
     distance.clear();
   }, [distance]);
 
@@ -123,6 +136,12 @@ export const useMapEditor = (datasetId: string | null) => {
             a: [connectFirst.lat, connectFirst.lon],
             b: [stop.lat, stop.lon],
             label,
+            path: res.path_coords ?? undefined,
+          });
+          setConnectionPair({
+            aKey: connectFirst.stop_key,
+            bKey: stop.stop_key,
+            networkKm: res.network_km,
           });
         }
         setConnectFirst(null);
@@ -216,6 +235,7 @@ export const useMapEditor = (datasetId: string | null) => {
     setHeatmapOn,
     connection,
     connectFirst,
+    connectionPair,
     routeDraft,
     distance,
     handleStopClick,

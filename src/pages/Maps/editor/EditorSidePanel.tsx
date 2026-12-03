@@ -8,6 +8,7 @@ import {
   Text,
 } from '@mantine/core';
 import { MapPin, Route } from 'lucide-react';
+import type { ConnectionPair } from '../../../hooks/useMapEditor';
 import type {
   MapJob,
   MapJobStatus,
@@ -35,6 +36,8 @@ interface EditorSidePanelProps {
   onInspectorSaved: () => void;
   onInspectorDeleted: () => void;
   connectFirst: MapStopListItem | null;
+  connectionPair: ConnectionPair | null;
+  onCreateVirtualEdge: () => void;
   distanceResult: {
     network_km: number | null;
     straight_km: number | null;
@@ -52,6 +55,8 @@ const EditorSidePanel = ({
   onInspectorSaved,
   onInspectorDeleted,
   connectFirst,
+  connectionPair,
+  onCreateVirtualEdge,
   distanceResult,
   distanceLoading,
   onResetConnection,
@@ -122,6 +127,17 @@ const EditorSidePanel = ({
                 <Text size="xs" c="dimmed">
                   Extremos ajustados a la red vial
                 </Text>
+              )}
+              {connectionPair && (
+                <Button
+                  size="compact-xs"
+                  variant="light"
+                  color="yellow"
+                  onClick={onCreateVirtualEdge}
+                  style={{ alignSelf: 'flex-start' }}
+                >
+                  Guardar como arista virtual
+                </Button>
               )}
               <Button
                 size="compact-xs"
