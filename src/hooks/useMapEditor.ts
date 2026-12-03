@@ -50,7 +50,7 @@ export const useMapDistance = (datasetId: string | null) => {
   return { result, isLoading, error, compute, clear };
 };
 
-export type MapTool = 'pan' | 'add' | 'connect' | 'delete' | 'route';
+export type MapTool = 'pan' | 'add' | 'connect' | 'delete' | 'route' | 'road';
 
 export interface ConnectionLine {
   a: [number, number];

@@ -8,6 +8,7 @@ export interface LayerVisibility {
   zones: boolean;
   routes: boolean;
   virtualEdges: boolean;
+  roadMesh: boolean;
 }
 
 interface LayerTogglesProps {
@@ -22,6 +23,7 @@ const ITEMS: { key: keyof LayerVisibility; label: string }[] = [
   { key: 'zones', label: 'Zonas (estrato)' },
   { key: 'routes', label: 'Rutas' },
   { key: 'virtualEdges', label: 'Aristas virtuales' },
+  { key: 'roadMesh', label: 'Malla vial (edición)' },
 ];
 
 /** Selector de capas visibles del editor — hace el mapa legible:

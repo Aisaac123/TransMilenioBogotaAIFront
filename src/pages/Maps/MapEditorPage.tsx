@@ -30,9 +30,11 @@ import { mapsApi } from '../../services/api/mapsApi';
 import { useMapDataset } from '../../hooks/useMapDataset';
 import { useMapEditor } from '../../hooks/useMapEditor';
 import { useMapJobs, useMapLayersData, useMapStops } from '../../hooks/useMapEditorData';
-import { useMapConnections, useNetworkEdges } from '../../hooks/useMapNetwork';
+import { useMapConnections, useMapRoadNetwork, useNetworkEdges } from '../../hooks/useMapNetwork';
 import type {
   HeatmapConfig,
+  MapRoadEdge,
+  MapRoadNode,
   MapSavedView,
   MapStopConnection,
   MapStopListItem,
@@ -57,7 +59,22 @@ const DEFAULT_LAYERS: LayerVisibility = {
   zones: true,
   routes: true,
   virtualEdges: true,
+  roadMesh: true,
 };
+
+/** Distancia aproximada en metros (haversine) para snap de la tool red. */
+const distMeters = (aLat: number, aLon: number, bLat: number, bLon: number) => {
+  const rad = Math.PI / 180;
+  const dLat = (bLat - aLat) * rad;
+  const dLon = (bLon - aLon) * rad;
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(aLat * rad) * Math.cos(bLat * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(h));
+};
+
+/** Umbral para "casi encima" de un nodo/parada al dibujar la malla. */
+const ROAD_SNAP_M = 40;
 
 /** Editor Leaflet del dataset: workspace GIS a pantalla completa (§9). */
 const MapEditorPage = () => {
@@ -69,6 +86,12 @@ const MapEditorPage = () => {
   const { zones, routes, virtualEdges, refreshLayers } = useMapLayersData(datasetId ?? null);
   const { edges: networkEdges } = useNetworkEdges();
   const { connections } = useMapConnections(datasetId ?? null);
+  const road = useMapRoadNetwork(datasetId ?? null);
+  const [roadPending, setRoadPending] = useState<{
+    key: string;
+    lat: number;
+    lon: number;
+  } | null>(null);
   const editor = useMapEditor(datasetId ?? null);
   const [layers, setLayers] = useState<LayerVisibility>(DEFAULT_LAYERS);
 
@@ -196,6 +219,112 @@ const MapEditorPage = () => {
     }
   };
 
+  /** Extremo de arista vial en el click: nodo vial cercano → parada
+   * cercana → crea un nodo vial nuevo en el punto exacto. */
+  const resolveRoadEndpoint = async (
+    lat: number,
+    lon: number
+  ): Promise<{ key: string; lat: number; lon: number } | null> => {
+    if (!datasetId) return null;
+    let bestNode: { key: string; lat: number; lon: number; d: number } | null = null;
+    for (const n of road.nodes) {
+      const d = distMeters(lat, lon, n.lat, n.lon);
+      if (d <= ROAD_SNAP_M && (!bestNode || d < bestNode.d)) {
+        bestNode = { key: n.node_key, lat: n.lat, lon: n.lon, d };
+      }
+    }
+    if (bestNode) {
+      return { key: bestNode.key, lat: bestNode.lat, lon: bestNode.lon };
+    }
+    let bestStop: { key: string; lat: number; lon: number; d: number } | null = null;
+    for (const s of stops) {
+      const d = distMeters(lat, lon, s.lat, s.lon);
+      if (d <= ROAD_SNAP_M && (!bestStop || d < bestStop.d)) {
+        bestStop = { key: s.stop_key, lat: s.lat, lon: s.lon, d };
+      }
+    }
+    if (bestStop) {
+      return { key: bestStop.key, lat: bestStop.lat, lon: bestStop.lon };
+    }
+    try {
+      const node = await mapsApi.createRoadNode(datasetId, { lat, lon });
+      void road.refresh();
+      return { key: node.node_key, lat: node.lat, lon: node.lon };
+    } catch (err) {
+      notifications.show({
+        color: 'red',
+        message: err instanceof Error ? err.message : 'Error al crear el nodo vial',
+      });
+      return null;
+    }
+  };
+
+  /** Tool "red": 1er click fija extremo A (crea nodo si no hay cerca),
+   * 2º click crea la arista vial entre ambos. */
+  const handleRoadClick = async (lat: number, lon: number) => {
+    const endpoint = await resolveRoadEndpoint(lat, lon);
+    if (!endpoint || !datasetId) return;
+    if (!roadPending) {
+      setRoadPending(endpoint);
+      notifications.show({
+        color: 'blue',
+        message: `Extremo ${endpoint.key} fijado — click en el segundo punto para crear la arista`,
+      });
+      return;
+    }
+    if (roadPending.key === endpoint.key) {
+      setRoadPending(null);
+      return;
+    }
+    try {
+      await mapsApi.createRoadEdge(datasetId, {
+        a_key: roadPending.key,
+        b_key: endpoint.key,
+      });
+      notifications.show({ color: 'green', message: 'Arista vial creada' });
+      setRoadPending(null);
+      void road.refresh();
+      void refresh();
+    } catch (err) {
+      notifications.show({
+        color: 'red',
+        message: err instanceof Error ? err.message : 'Error al crear la arista vial',
+      });
+    }
+  };
+
+  const deleteRoadNode = async (node: MapRoadNode) => {
+    if (!datasetId) return;
+    if (!window.confirm(`¿Eliminar el nodo vial ${node.node_key} y sus aristas?`)) return;
+    try {
+      await mapsApi.deleteRoadNode(datasetId, node.id);
+      notifications.show({ color: 'green', message: 'Nodo vial eliminado' });
+      void road.refresh();
+      void refresh();
+    } catch (err) {
+      notifications.show({
+        color: 'red',
+        message: err instanceof Error ? err.message : 'Error al eliminar el nodo',
+      });
+    }
+  };
+
+  const deleteRoadEdge = async (edge: MapRoadEdge) => {
+    if (!datasetId) return;
+    if (!window.confirm(`¿Quitar la arista vial ${edge.a_key} ↔ ${edge.b_key}?`)) return;
+    try {
+      await mapsApi.deleteRoadEdge(datasetId, edge.id);
+      notifications.show({ color: 'green', message: 'Arista vial eliminada' });
+      void road.refresh();
+      void refresh();
+    } catch (err) {
+      notifications.show({
+        color: 'red',
+        message: err instanceof Error ? err.message : 'Error al eliminar la arista',
+      });
+    }
+  };
+
   const { tool: activeTool, handleStopClick: editorStopClick, distance: editorDistance } = editor;
   const handleStopClick = useCallback((stop: MapStopListItem) => {
     if (activeTool === 'connect' && editorDistance.isLoading) return;
@@ -207,6 +336,10 @@ const MapEditorPage = () => {
 
   const handleMapClick = (lat: number, lon: number) => {
     if (!datasetId) return;
+    if (editor.tool === 'road') {
+      void handleRoadClick(lat, lon);
+      return;
+    }
     void editor.handleMapClick(lat, lon, {
       createStop: (payload) => mapsApi.createStop(datasetId, payload),
       onCreated: (created) => {
@@ -222,20 +355,30 @@ const MapEditorPage = () => {
     });
   };
 
-  const toolHint =
-    editor.tool === 'connect'
-      ? editor.connectFirst
+  const toolHint = (() => {
+    if (editor.tool === 'connect') {
+      return editor.connectFirst
         ? 'Ahora haz click en la parada destino'
-        : 'Haz click en la parada origen para medir la distancia por la red'
-      : editor.tool === 'add'
-        ? 'Click en el mapa para crear una parada (se ajusta a la red vial)'
-        : editor.tool === 'route'
-          ? editor.routeDraft
-            ? `${editor.routeDraft.stopKeys.length} paradas — click en otra para añadir, en la última para deshacer`
-            : 'Click en las paradas en orden para dibujar la ruta'
-          : editor.tool === 'delete'
-            ? 'Click en una parada para eliminarla · las aristas virtuales se quitan desde su popup'
-            : 'Click en una parada para inspeccionarla';
+        : 'Haz click en la parada origen para medir la distancia por la red';
+    }
+    if (editor.tool === 'add') {
+      return 'Click en el mapa para crear una parada (se ajusta a la red vial)';
+    }
+    if (editor.tool === 'route') {
+      return editor.routeDraft
+        ? `${editor.routeDraft.stopKeys.length} paradas — click en otra para añadir, en la última para deshacer`
+        : 'Click en las paradas en orden para dibujar la ruta';
+    }
+    if (editor.tool === 'road') {
+      return roadPending
+        ? `Extremo ${roadPending.key} fijado — click en el segundo punto (mismo punto cancela)`
+        : 'Click para fijar un extremo: cerca de nodo/parada los usa, si no crea un nodo vial';
+    }
+    if (editor.tool === 'delete') {
+      return 'Click en una parada para eliminarla · las aristas se quitan desde su popup';
+    }
+    return 'Click en una parada para inspeccionarla';
+  })();
 
   const saveRoute = async () => {
     if (!routeName.trim()) return;
@@ -363,6 +506,10 @@ const MapEditorPage = () => {
             <b>{virtualEdges.length}</b>
             <span>Aristas</span>
           </div>
+          <div className="ws-stat">
+            <b>{(stats.road_nodes ?? road.nodes.length) + (stats.road_edges ?? road.edges.length)}</b>
+            <span>Malla vial</span>
+          </div>
         </div>
 
         <div className="ws-actions">
@@ -445,13 +592,23 @@ const MapEditorPage = () => {
               zones={zones}
               routes={routes}
               virtualEdges={virtualEdges}
+              roadNodes={road.nodes}
+              roadEdges={road.edges}
+              roadPendingKey={roadPending?.key ?? null}
+              roadPendingPoint={
+                roadPending && !road.nodes.some((n) => n.node_key === roadPending.key)
+                  ? { lat: roadPending.lat, lon: roadPending.lon }
+                  : null
+              }
               networkEdges={networkEdges}
               connections={connections}
               layers={layers}
-              mapClickEnabled={editor.tool === 'add'}
+              mapClickEnabled={editor.tool === 'add' || editor.tool === 'road'}
               onMapClick={handleMapClick}
               onStopClick={handleStopClick}
               onDeleteEdge={(edge) => void deleteVirtualEdge(edge)}
+              onDeleteRoadNode={(node) => void deleteRoadNode(node)}
+              onDeleteRoadEdge={(edge) => void deleteRoadEdge(edge)}
               onCreateConnectionEdge={(c) => void createVirtualEdgeFromConnectionLine(c)}
               mapRef={mapRef}
             />
@@ -491,7 +648,10 @@ const MapEditorPage = () => {
 
           <ToolRail
             tool={editor.tool}
-            onToolChange={editor.selectTool}
+            onToolChange={(t) => {
+              editor.selectTool(t);
+              if (t !== 'road') setRoadPending(null);
+            }}
             heatmapOn={editor.heatmapOn}
             onToggleHeatmap={() => editor.setHeatmapOn(!editor.heatmapOn)}
           />

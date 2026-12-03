@@ -14,6 +14,10 @@ import type {
   MapJobCreated,
   MapJobReport,
   MapNetworkEdge,
+  MapRoadEdge,
+  MapRoadEdgeCreate,
+  MapRoadNode,
+  MapRoadNodeCreate,
   MapRouteDraft,
   MapSavedView,
   MapSnapResult,
@@ -608,6 +612,80 @@ export class MapsApi {
       await throwForStatus(response, 'Error al cargar las conexiones');
     }
     return response.json();
+  }
+
+  // ------------------------------------------------------------------
+  // Malla vial editable del dataset (nodos y aristas viales propias)
+  // ------------------------------------------------------------------
+
+  async listRoadNodes(datasetId: string): Promise<MapRoadNode[]> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_ROAD_NODES(datasetId)}`
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al listar los nodos viales');
+    }
+    return response.json();
+  }
+
+  async createRoadNode(datasetId: string, payload: MapRoadNodeCreate): Promise<MapRoadNode> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_ROAD_NODES(datasetId)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al crear el nodo vial');
+    }
+    return response.json();
+  }
+
+  async deleteRoadNode(datasetId: string, nodeId: number): Promise<void> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_ROAD_NODE(datasetId, nodeId)}`,
+      { method: 'DELETE' }
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al eliminar el nodo vial');
+    }
+  }
+
+  async listRoadEdges(datasetId: string): Promise<MapRoadEdge[]> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_ROAD_EDGES(datasetId)}`
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al listar las aristas viales');
+    }
+    return response.json();
+  }
+
+  async createRoadEdge(datasetId: string, payload: MapRoadEdgeCreate): Promise<MapRoadEdge> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_ROAD_EDGES(datasetId)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al crear la arista vial');
+    }
+    return response.json();
+  }
+
+  async deleteRoadEdge(datasetId: string, edgeId: number): Promise<void> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_ROAD_EDGE(datasetId, edgeId)}`,
+      { method: 'DELETE' }
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al eliminar la arista vial');
+    }
   }
 }
 

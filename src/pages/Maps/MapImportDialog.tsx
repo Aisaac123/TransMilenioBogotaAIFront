@@ -32,6 +32,8 @@ const TEMPLATE_KINDS: { value: MapImportKind; label: string }[] = [
   { value: 'od_matrix', label: 'Matriz OD' },
   { value: 'routes', label: 'Rutas' },
   { value: 'virtual_edges', label: 'Aristas virtuales' },
+  { value: 'road_nodes', label: 'Malla vial: nodos' },
+  { value: 'road_edges', label: 'Malla vial: aristas' },
 ];
 
 const KIND_LABEL: Record<string, string> = {
@@ -42,6 +44,8 @@ const KIND_LABEL: Record<string, string> = {
   od_matrix: 'Matriz OD',
   routes: 'Rutas',
   virtual_edges: 'Aristas virtuales',
+  road_nodes: 'Nodos viales',
+  road_edges: 'Aristas viales',
 };
 
 /** Guía de columnas por tipo — espejo de los parsers del backend
@@ -88,6 +92,18 @@ const FORMAT_GUIDE: { kind: string; file: string; columns: string; notes: string
     file: 'virtual_edges.csv',
     columns: 'stop_key_a, stop_key_b, weight_km?',
     notes: 'Conecta paradas a la red; stop_key_b admite EDGE:<id> para anclar a una arista vial. weight_km vacío = se calcula solo.',
+  },
+  {
+    kind: 'Nodos viales',
+    file: 'road_nodes.csv',
+    columns: 'node_key?, lat, lon, name?',
+    notes: 'Nodos de la malla vial propia del mapa. node_key vacío genera RN-<id>; con key el import actualiza el nodo existente.',
+  },
+  {
+    kind: 'Aristas viales',
+    file: 'road_edges.csv',
+    columns: 'a_key, b_key, weight_km?, name?',
+    notes: 'Extremos = node_key vial, stop_key de parada del dataset o id de nodo de la red base. weight_km vacío = haversine × factor vial.',
   },
 ];
 

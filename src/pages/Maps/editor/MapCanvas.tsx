@@ -12,6 +12,8 @@ import 'leaflet/dist/leaflet.css';
 import type {
   HeatmapConfig,
   MapNetworkEdge,
+  MapRoadEdge,
+  MapRoadNode,
   MapRouteDraft,
   MapStopConnection,
   MapStopListItem,
@@ -27,6 +29,7 @@ import RoutesLayer from './RoutesLayer';
 import VirtualEdgesLayer from './VirtualEdgesLayer';
 import NetworkLayer from './NetworkLayer';
 import ConnectionsLayer from './ConnectionsLayer';
+import RoadEditLayer from './RoadEditLayer';
 
 const BOGOTA_CENTER: [number, number] = [4.6097, -74.0817];
 const ESRI_URL =
@@ -42,6 +45,10 @@ interface MapCanvasProps {
   zones: ZonesGeoJSON | null;
   routes: MapRouteDraft[];
   virtualEdges: MapVirtualEdge[];
+  roadNodes: MapRoadNode[];
+  roadEdges: MapRoadEdge[];
+  roadPendingKey?: string | null;
+  roadPendingPoint?: { lat: number; lon: number } | null;
   networkEdges: MapNetworkEdge[];
   connections: MapStopConnection[];
   layers: LayerVisibility;
@@ -49,6 +56,8 @@ interface MapCanvasProps {
   onMapClick: (lat: number, lon: number) => void;
   onStopClick: (stop: MapStopListItem) => void;
   onDeleteEdge?: (edge: MapVirtualEdge) => void;
+  onDeleteRoadNode?: (node: MapRoadNode) => void;
+  onDeleteRoadEdge?: (edge: MapRoadEdge) => void;
   onCreateConnectionEdge?: (connection: MapStopConnection) => void;
   /** Ref opcional a la instancia Leaflet (SavedViewsPanel hace setView). */
   mapRef?: MutableRefObject<L.Map | null>;
@@ -148,6 +157,10 @@ const MapCanvas = ({
   zones,
   routes,
   virtualEdges,
+  roadNodes,
+  roadEdges,
+  roadPendingKey,
+  roadPendingPoint,
   networkEdges,
   connections,
   layers,
@@ -155,6 +168,8 @@ const MapCanvas = ({
   onMapClick,
   onStopClick,
   onDeleteEdge,
+  onDeleteRoadNode,
+  onDeleteRoadEdge,
   onCreateConnectionEdge,
   mapRef,
 }: MapCanvasProps) => {
@@ -192,6 +207,16 @@ const MapCanvas = ({
       {layers.zones && <ZonesLayer zones={zones} />}
       {layers.routes && <RoutesLayer routes={routes} stops={stops} />}
       {layers.virtualEdges && <VirtualEdgesLayer edges={virtualEdges} onDelete={onDeleteEdge} />}
+      {layers.roadMesh && (
+        <RoadEditLayer
+          nodes={roadNodes}
+          edges={roadEdges}
+          pendingKey={roadPendingKey}
+          pendingPoint={roadPendingPoint}
+          onDeleteNode={onDeleteRoadNode}
+          onDeleteEdge={onDeleteRoadEdge}
+        />
+      )}
       {routeDraft && routeDraft.coords.length >= 2 && (
         <Polyline
           positions={routeDraft.coords}

@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { notifications } from '@mantine/notifications';
 import { mapsApi } from '../services/api/mapsApi';
-import type { MapNetworkEdge, MapStopConnection } from '../services/types/maps.types';
+import type {
+  MapNetworkEdge,
+  MapRoadEdge,
+  MapRoadNode,
+  MapStopConnection,
+} from '../services/types/maps.types';
 
 /** Aristas de la red vial del grafo GA — global, una sola vez por sesión
  * (el grafo es el mismo para todos los datasets). */
@@ -66,4 +71,45 @@ export const useMapConnections = (datasetId: string | null) => {
   }, [refresh]);
 
   return { connections, isLoading, error, refresh };
+};
+
+/** Malla vial propia del dataset: nodos y aristas viales editables.
+ * Se refetchea al montar, al cambiar de dataset y con refresh() tras
+ * cada mutación (crear/borrar nodo o arista). */
+export const useMapRoadNetwork = (datasetId: string | null) => {
+  const [nodes, setNodes] = useState<MapRoadNode[]>([]);
+  const [edges, setEdges] = useState<MapRoadEdge[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    if (!datasetId) {
+      setNodes([]);
+      setEdges([]);
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const [ns, es] = await Promise.all([
+        mapsApi.listRoadNodes(datasetId),
+        mapsApi.listRoadEdges(datasetId),
+      ]);
+      setNodes(ns);
+      setEdges(es);
+      setError(null);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Error al cargar la malla vial';
+      setError(msg);
+      notifications.show({ color: 'red', message: msg });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [datasetId]);
+
+  useEffect(() => {
+    const id = setTimeout(() => { void refresh(); }, 0);
+    return () => clearTimeout(id);
+  }, [refresh]);
+
+  return { nodes, edges, isLoading, error, refresh };
 };

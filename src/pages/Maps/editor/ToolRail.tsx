@@ -4,6 +4,7 @@ import {
   MapPinPlus,
   MousePointer2,
   Route,
+  Spline,
   Trash2,
   Waypoints,
 } from 'lucide-react';
@@ -21,6 +22,7 @@ const TOOLS: { value: MapTool; label: string; icon: React.ReactNode }[] = [
   { value: 'add', label: 'Añadir parada (click en el mapa)', icon: <MapPinPlus size={17} /> },
   { value: 'connect', label: 'Conectar paradas y medir distancia', icon: <Route size={17} /> },
   { value: 'route', label: 'Dibujar ruta por paradas', icon: <Waypoints size={17} /> },
+  { value: 'road', label: 'Editar malla vial: click crea nodo, 2º click une con arista', icon: <Spline size={17} /> },
   { value: 'delete', label: 'Eliminar parada', icon: <Trash2 size={17} /> },
 ];
 

@@ -11,6 +11,8 @@ export interface DatasetStats {
   zones: number;
   households: number;
   active_routes: number;
+  road_nodes: number;
+  road_edges: number;
 }
 
 export interface MapDataset {
@@ -126,7 +128,9 @@ export type MapImportKind =
   | 'od_matrix'
   | 'households'
   | 'routes'
-  | 'virtual_edges';
+  | 'virtual_edges'
+  | 'road_nodes'
+  | 'road_edges';
 
 export interface MapJobFile {
   filename: string;
@@ -333,4 +337,47 @@ export interface MapVirtualEdgeCreate {
   stop_key_a: string;
   stop_key_b: string;
   weight_km?: number;
+}
+
+// ---------------------------------------------------------------------------
+// Malla vial editable del dataset (road nodes/edges)
+// ---------------------------------------------------------------------------
+
+/** Nodo vial propio del dataset — extremo válido de aristas viales. */
+export interface MapRoadNode {
+  id: number;
+  node_key: string;
+  name: string | null;
+  lat: number;
+  lon: number;
+  is_active: boolean;
+}
+
+export interface MapRoadNodeCreate {
+  lat: number;
+  lon: number;
+  name?: string;
+}
+
+/** Arista vial propia del dataset. Los extremos (`a_key`/`b_key`) son
+ * node_key vial, stop_key de parada o id de nodo de la red base; el
+ * backend devuelve las coords resueltas para dibujar. */
+export interface MapRoadEdge {
+  id: number;
+  a_key: string;
+  b_key: string;
+  weight_km: number | null;
+  name: string | null;
+  is_active: boolean;
+  a_lat: number | null;
+  a_lon: number | null;
+  b_lat: number | null;
+  b_lon: number | null;
+}
+
+export interface MapRoadEdgeCreate {
+  a_key: string;
+  b_key: string;
+  weight_km?: number;
+  name?: string;
 }
