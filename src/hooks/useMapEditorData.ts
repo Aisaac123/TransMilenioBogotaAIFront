@@ -50,7 +50,16 @@ export const useMapStops = (datasetId: string | null) => {
     }
     setIsLoading(true);
     try {
-      setStops(await mapsApi.listStops(datasetId, { limit: 50000 }));
+      // El backend capa limit en 20000 (422 si se pide más): paginar
+      // hasta agotar el dataset en vez de truncar silenciosamente.
+      const PAGE = 20000;
+      const all: MapStopListItem[] = [];
+      for (let offset = 0; ; offset += PAGE) {
+        const page = await mapsApi.listStops(datasetId, { limit: PAGE, offset });
+        all.push(...page);
+        if (page.length < PAGE) break;
+      }
+      setStops(all);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al cargar paradas');

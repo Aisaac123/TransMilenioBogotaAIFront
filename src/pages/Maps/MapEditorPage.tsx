@@ -51,7 +51,7 @@ const MapEditorPage = () => {
   const { datasetId } = useParams<{ datasetId: string }>();
   const navigate = useNavigate();
   const { dataset, isLoading, error, refresh } = useMapDataset(datasetId ?? null);
-  const { stops, isLoading: stopsLoading, refresh: refreshStops } = useMapStops(datasetId ?? null);
+  const { stops, isLoading: stopsLoading, error: stopsError, refresh: refreshStops } = useMapStops(datasetId ?? null);
   const { jobs, refresh: refreshJobs } = useMapJobs(datasetId ?? null);
   const { zones, routes, virtualEdges, refreshLayers } = useMapLayersData(datasetId ?? null);
   const editor = useMapEditor(datasetId ?? null);
@@ -370,7 +370,21 @@ const MapEditorPage = () => {
               onStopClick={handleStopClick}
               mapRef={mapRef}
             />
-            {stops.length === 0 && (
+            {stopsError ? (
+              <Center style={{ position: 'absolute', inset: 0, zIndex: 400, pointerEvents: 'none' }}>
+                <div className="map-glass" style={{ pointerEvents: 'auto', maxWidth: 380, padding: '20px 24px', borderRadius: 12, textAlign: 'center' }}>
+                  <Text size="sm" fw={600} mb={4} c="red">
+                    No se pudieron cargar las paradas
+                  </Text>
+                  <Text size="xs" c="dimmed" mb="md">
+                    {stopsError}
+                  </Text>
+                  <Button size="sm" variant="light" onClick={() => void refreshStops()}>
+                    Reintentar
+                  </Button>
+                </div>
+              </Center>
+            ) : stops.length === 0 && (
               <Center style={{ position: 'absolute', inset: 0, zIndex: 400, pointerEvents: 'none' }}>
                 <div className="map-glass" style={{ pointerEvents: 'auto', maxWidth: 380, padding: '20px 24px', borderRadius: 12, textAlign: 'center' }}>
                   <MapPinned size={28} style={{ marginBottom: 8, opacity: 0.7 }} />
