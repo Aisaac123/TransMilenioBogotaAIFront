@@ -4,7 +4,6 @@ import {
   Button,
   Group,
   Modal,
-  Paper,
   ScrollArea,
   Stack,
   Text,
@@ -24,8 +23,8 @@ interface SavedViewsPanelProps {
   onApplied?: (view: MapSavedView) => void;
 }
 
-/** Vistas guardadas del dataset (§9.2 SavedViewsPanel): guarda/restaura
- * viewport + capas (heatmap incluido en ``layers``). */
+/** Vistas guardadas del dataset (§9.2): tarjeta flotante sobre el mapa.
+ * Guarda/restaura viewport + capas (heatmap incluido en ``layers``). */
 const SavedViewsPanel = ({ datasetId, mapRef, layers, onApplied }: SavedViewsPanelProps) => {
   const [views, setViews] = useState<MapSavedView[]>([]);
   const [saveOpen, setSaveOpen] = useState(false);
@@ -93,40 +92,68 @@ const SavedViewsPanel = ({ datasetId, mapRef, layers, onApplied }: SavedViewsPan
 
   return (
     <>
-      <Paper withBorder radius="lg" px="sm" py={6} className="section-card">
-        <Group gap={4} wrap="nowrap">
-          <Tooltip label="Vistas guardadas" position="bottom">
+      <div className="map-glass" style={{ padding: '10px 12px', minWidth: 190 }}>
+        <Group justify="space-between" mb={views.length > 0 ? 6 : 0} wrap="nowrap">
+          <Text
+            size="xs"
+            fw={700}
+            c="dimmed"
+            style={{ letterSpacing: '0.06em', textTransform: 'uppercase' }}
+          >
+            Vistas
+          </Text>
+          <Tooltip label="Guardar vista actual" position="left" withArrow>
             <ActionIcon
               variant="subtle"
-              color="gray"
+              size="sm"
               onClick={() => setSaveOpen(true)}
               aria-label="Guardar vista actual"
             >
-              <Bookmark size={15} />
+              <Bookmark size={14} />
             </ActionIcon>
           </Tooltip>
-          <ScrollArea type="never" style={{ maxWidth: 260 }}>
-            <Group gap={4} wrap="nowrap">
-              {views.slice(0, 6).map((v) => (
-                <Tooltip key={v.id} label={v.name} position="bottom">
-                  <Button
-                    size="compact-xs"
-                    variant={v.is_default ? 'light' : 'subtle'}
-                    color={v.is_default ? 'yellow' : 'gray'}
-                    leftSection={v.is_default ? <Star size={11} /> : undefined}
-                    onClick={() => apply(v)}
-                  >
-                    {v.name.length > 14 ? `${v.name.slice(0, 13)}…` : v.name}
-                  </Button>
-                </Tooltip>
-              ))}
-              {views.length === 0 && (
-                <Text size="xs" c="dimmed">sin vistas</Text>
-              )}
-            </Group>
-          </ScrollArea>
         </Group>
-      </Paper>
+        {views.length === 0 ? (
+          <Text size="xs" c="dimmed">
+            Sin vistas — guarda la actual con el marcador
+          </Text>
+        ) : (
+          <ScrollArea mah={180} type="auto">
+            <Stack gap={2}>
+              {views.map((v) => (
+                <Group
+                  key={v.id}
+                  justify="space-between"
+                  gap={4}
+                  wrap="nowrap"
+                  style={{ cursor: 'pointer', borderRadius: 8, padding: '3px 6px' }}
+                  className="map-view-row"
+                  onClick={() => apply(v)}
+                >
+                  <Group gap={6} wrap="nowrap" style={{ minWidth: 0 }}>
+                    {v.is_default && (
+                      <Star size={11} color="var(--mantine-color-yellow-4)" fill="currentColor" />
+                    )}
+                    <Text size="xs" truncate>{v.name}</Text>
+                  </Group>
+                  <ActionIcon
+                    size="xs"
+                    variant="subtle"
+                    color="red"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void remove(v);
+                    }}
+                    aria-label={`Eliminar ${v.name}`}
+                  >
+                    <Trash2 size={11} />
+                  </ActionIcon>
+                </Group>
+              ))}
+            </Stack>
+          </ScrollArea>
+        )}
+      </div>
 
       <Modal
         opened={saveOpen}

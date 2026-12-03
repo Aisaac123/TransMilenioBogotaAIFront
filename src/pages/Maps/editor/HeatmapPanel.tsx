@@ -1,6 +1,5 @@
 import {
   Group,
-  Paper,
   Popover,
   SegmentedControl,
   Select,
@@ -66,16 +65,19 @@ const HeatmapPanel = ({ stops, config, onChange }: HeatmapPanelProps) => {
   return (
     <Popover position="bottom-start" shadow="md" width={320}>
       <Popover.Target>
-        <Paper
-          withBorder
-          radius="lg"
-          px="sm"
-          py={6}
-          style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+        <div
+          className="map-glass"
+          style={{
+            cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '6px 12px',
+          }}
         >
           <Flame size={14} />
-          <Text size="sm">Heatmap</Text>
-        </Paper>
+          <Text size="sm" fw={600}>Calor</Text>
+        </div>
       </Popover.Target>
       <Popover.Dropdown>
         <Stack gap="sm">

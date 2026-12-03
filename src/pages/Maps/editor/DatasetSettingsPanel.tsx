@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import {
+  ActionIcon,
   Button,
   Group,
   Modal,
   NumberInput,
-  Paper,
   SegmentedControl,
   Slider,
   Stack,
@@ -67,17 +67,17 @@ const DatasetSettingsPanel = ({ dataset, onSaved }: DatasetSettingsPanelProps) =
 
   return (
     <>
-      <Tooltip label="Ajustes del dataset" position="bottom">
-        <Paper
-          withBorder
-          radius="lg"
-          px="sm"
-          py={6}
-          style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}
+      <Tooltip label="Ajustes del dataset" position="bottom" withArrow>
+        <ActionIcon
+          variant="subtle"
+          color="gray"
+          size="lg"
+          radius="md"
           onClick={() => setOpened(true)}
+          aria-label="Ajustes del dataset"
         >
-          <Settings2 size={15} />
-        </Paper>
+          <Settings2 size={17} />
+        </ActionIcon>
       </Tooltip>
 
       <Modal

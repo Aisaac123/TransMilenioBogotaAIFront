@@ -20,9 +20,9 @@ export interface KPIs {
   avg_travel_time_min: number;
   total_distance_km: number;
   coverage_pct: number;
-  equity_score: number;
-  operating_cost: number;
-  fleet_utilization: number;
+  equity_score: number | null;
+  operating_cost: number | null;
+  fleet_utilization: number | null;
 
   // KPIs del algoritmo genético
   convergence_generation?: number;

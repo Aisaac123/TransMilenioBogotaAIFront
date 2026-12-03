@@ -1,9 +1,21 @@
 import { Badge, Button, Card, Group, Menu, Stack, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { useNavigate } from 'react-router-dom';
-import { Copy, MapPin, MapPinned, MoreVertical, Package, Trash2 } from 'lucide-react';
+import {
+  Boxes,
+  Copy,
+  Flame,
+  Hexagon,
+  MapPin,
+  MapPinned,
+  MoreVertical,
+  Package,
+  Trash2,
+  Users,
+} from 'lucide-react';
 import type { MapDataset } from '../../services/types/maps.types';
 import { mapsApi } from '../../services/api/mapsApi';
+import { SOURCE_LABELS, STATUS_META } from './mapMeta';
 
 interface MapDatasetCardProps {
   dataset: MapDataset;
@@ -11,20 +23,6 @@ interface MapDatasetCardProps {
   onChanged: () => void;
   onError: (message: string) => void;
 }
-
-const STATUS_META: Record<string, { label: string; color: string }> = {
-  draft: { label: 'Borrador', color: 'gray' },
-  active: { label: 'Activo', color: 'green' },
-  frozen: { label: 'Congelado', color: 'blue' },
-  archived: { label: 'Archivado', color: 'orange' },
-};
-
-const SOURCE_LABELS: Record<string, string> = {
-  manual: 'Manual',
-  etl_import: 'Import ETL',
-  duplicate: 'Duplicado',
-  upload: 'Upload',
-};
 
 /** Tarjeta de dataset con acciones (activar/archivar/duplicar/eliminar). */
 const MapDatasetCard = ({
@@ -65,40 +63,46 @@ const MapDatasetCard = ({
     run(() => mapsApi.deleteDataset(dataset.id), 'Dataset eliminado');
 
   return (
-    <Card withBorder padding="lg" radius="lg" className="section-card">
-      <Stack gap="sm">
-        <Group justify="space-between" align="flex-start" wrap="nowrap">
-          <Stack gap={4} style={{ minWidth: 0 }}>
-            <Group gap="xs" wrap="wrap">
-              <Text fw={700} size="lg" truncate>
-                {dataset.name}
-              </Text>
-              <Badge color={status.color} variant="light" size="sm">
-                {status.label}
-              </Badge>
-              {isActive && (
-                <Badge color="green" variant="filled" size="sm">
-                  En uso por el GA
-                </Badge>
-              )}
-            </Group>
-            {dataset.description && (
-              <Text size="sm" c="dimmed" lineClamp={2}>
-                {dataset.description}
-              </Text>
-            )}
-          </Stack>
+    <Card
+      withBorder
+      padding={0}
+      radius="lg"
+      className="section-card dataset-card"
+      style={{ overflow: 'hidden' }}
+    >
+      {/* Franja de estado */}
+      <div
+        style={{
+          height: 4,
+          background: `var(--mantine-color-${status.color}-5, var(--brand))`,
+          opacity: 0.85,
+        }}
+      />
 
-          <Group gap="xs" wrap="nowrap">
-            <Button
-              variant="light"
-              size="compact-sm"
-              leftSection={<MapPinned size={14} />}
-              onClick={() => navigate(`/mapas/${dataset.id}`)}
-            >
-              Abrir editor
-            </Button>
-          <Menu shadow="md" width={200} position="bottom-end">
+      <Stack gap="md" p="lg">
+        <Group justify="space-between" align="flex-start" wrap="nowrap">
+          <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
+            <div className="ws-ds-icon" style={{ width: 38, height: 38 }}>
+              <MapPinned size={18} />
+            </div>
+            <Stack gap={2} style={{ minWidth: 0 }}>
+              <Group gap="xs" wrap="wrap">
+                <Text fw={700} size="md" truncate>
+                  {dataset.name}
+                </Text>
+                <Badge color={status.color} variant="light" size="sm">
+                  {status.label}
+                </Badge>
+              </Group>
+              {dataset.description && (
+                <Text size="xs" c="dimmed" lineClamp={1}>
+                  {dataset.description}
+                </Text>
+              )}
+            </Stack>
+          </Group>
+
+          <Menu shadow="md" width={210} position="bottom-end">
             <Menu.Target>
               <Button variant="subtle" size="compact-sm" aria-label="Acciones">
                 <MoreVertical size={16} />
@@ -129,36 +133,91 @@ const MapDatasetCard = ({
               )}
             </Menu.Dropdown>
           </Menu>
-          </Group>
         </Group>
 
-        <Group gap="lg" wrap="wrap">
+        {isActive && (
+          <Badge
+            color="green"
+            variant="filled"
+            size="sm"
+            leftSection={<Flame size={11} />}
+            style={{ alignSelf: 'flex-start' }}
+          >
+            Dataset activo del motor de optimización
+          </Badge>
+        )}
+
+        {/* Stats */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 8,
+          }}
+        >
+          <StatTile
+            icon={<Users size={13} />}
+            value={(stats.active_stops ?? stats.stops ?? 0).toLocaleString('es-CO')}
+            label="Paradas"
+          />
+          <StatTile
+            icon={<Boxes size={13} />}
+            value={(stats.demands ?? 0).toLocaleString('es-CO')}
+            label="Demandas"
+          />
+          <StatTile
+            icon={<Hexagon size={13} />}
+            value={(stats.zones ?? 0).toLocaleString('es-CO')}
+            label="Zonas"
+          />
+        </div>
+
+        <Group justify="space-between" wrap="nowrap">
           <Text size="xs" c="dimmed">
-            <Text span fw={600} c="var(--mantine-color-text)">
-              {stats.active_stops ?? stats.stops ?? 0}
-            </Text>{' '}
-            paradas
-          </Text>
-          <Text size="xs" c="dimmed">
-            <Text span fw={600} c="var(--mantine-color-text)">
-              {stats.demands ?? 0}
-            </Text>{' '}
-            demandas
-          </Text>
-          <Text size="xs" c="dimmed">
-            <Text span fw={600} c="var(--mantine-color-text)">
-              {stats.zones ?? 0}
-            </Text>{' '}
-            zonas
-          </Text>
-          <Text size="xs" c="dimmed">
-            Origen: {SOURCE_LABELS[dataset.source] ?? dataset.source} · rev{' '}
+            {SOURCE_LABELS[dataset.source] ?? dataset.source} · rev{' '}
             {dataset.revision}
           </Text>
+          <Button
+            size="sm"
+            leftSection={<MapPinned size={14} />}
+            onClick={() => navigate(`/mapas/${dataset.id}`)}
+          >
+            Abrir editor
+          </Button>
         </Group>
       </Stack>
     </Card>
   );
 };
+
+const StatTile = ({
+  icon,
+  value,
+  label,
+}: {
+  icon: React.ReactNode;
+  value: string;
+  label: string;
+}) => (
+  <div
+    style={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      padding: '7px 10px',
+      borderRadius: 10,
+      border: '1px solid var(--input-border)',
+      background: 'color-mix(in srgb, var(--mantine-color-default) 55%, transparent)',
+    }}
+  >
+    <span style={{ color: 'var(--brand)', display: 'flex' }}>{icon}</span>
+    <div style={{ lineHeight: 1.15 }}>
+      <div style={{ fontSize: 13, fontWeight: 700 }}>{value}</div>
+      <div style={{ fontSize: 10, color: 'var(--mantine-color-dimmed)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+        {label}
+      </div>
+    </div>
+  </div>
+);
 
 export default MapDatasetCard;
