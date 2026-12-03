@@ -188,7 +188,11 @@ export const useMapEditor = (datasetId: string | null) => {
       let finalLon = lon;
       try {
         const snapped = await mapsApi.snapToEdge(datasetId, lat, lon);
-        if (snapped.snapped) {
+        // Snap solo si el punto está razonablemente cerca de la red:
+        // snap_to_edge siempre devuelve la arista más cercana aunque
+        // esté a kilómetros — sin este umbral la malla vial "limita"
+        // dónde se pueden crear paradas.
+        if (snapped.snapped && snapped.dist_to_edge_m <= 200) {
           finalLat = snapped.lat;
           finalLon = snapped.lon;
         }

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { CircleMarker, Popup, Tooltip } from 'react-leaflet';
 import L from 'leaflet';
 import type { MapStopListItem } from '../../../services/types/maps.types';
@@ -19,6 +20,50 @@ const radiusFor = (demand: number, maxDemand: number): number => {
   return MIN_RADIUS + (MAX_RADIUS - MIN_RADIUS) * Math.sqrt(demand / maxDemand);
 };
 
+interface StopMarkerProps {
+  stop: MapStopListItem;
+  radius: number;
+  selected: boolean;
+  isFirst: boolean;
+  renderer?: L.Renderer;
+  onSelect: (stop: MapStopListItem) => void;
+}
+
+/** Marker memoizado: al crear/borrar UNA parada solo se renderiza la
+ * nueva — sin esto, upsertStop re-renderizaba los ~8k CircleMarker y
+ * el mapa "parpadeaba" entero. */
+const StopMarker = memo(
+  ({ stop, radius, selected, isFirst, renderer, onSelect }: StopMarkerProps) => (
+    <CircleMarker
+      center={[stop.lat, stop.lon]}
+      radius={radius}
+      renderer={renderer}
+      pathOptions={{
+        color: isFirst ? '#2f9e44' : selected ? '#fd7e14' : stop.is_active ? '#1971c2' : '#868e96',
+        weight: selected || isFirst ? 3 : 1,
+        fillColor: isFirst ? '#69db7c' : stop.is_active ? '#4dabf7' : '#ced4da',
+        fillOpacity: stop.is_active ? 0.75 : 0.4,
+      }}
+      eventHandlers={{
+        click: () => onSelect(stop),
+      }}
+    >
+      <Tooltip direction="top" offset={[0, -4]}>
+        {stop.name} · demanda {stop.demand?.toFixed(1) ?? '0'}
+      </Tooltip>
+      <Popup>
+        <strong>{stop.name}</strong>
+        <br />
+        {stop.stop_key}
+        {stop.zone_id ? ` · ${stop.zone_id}` : ''}
+        <br />
+        demanda: {stop.demand?.toFixed(2) ?? '0'}
+      </Popup>
+    </CircleMarker>
+  )
+);
+StopMarker.displayName = 'StopMarker';
+
 /** Capa de paradas: color por estado/herramienta, tamaño por demanda (§9.3). */
 const StopsLayer = ({
   stops,
@@ -31,39 +76,17 @@ const StopsLayer = ({
 
   return (
     <>
-      {stops.map((stop) => {
-        const selected = stop.id === selectedStopId;
-        const isFirst = stop.id === connectFirstId;
-        return (
-          <CircleMarker
-            key={stop.id}
-            center={[stop.lat, stop.lon]}
-            radius={radiusFor(stop.demand || 0, maxDemand)}
-            renderer={renderer}
-            pathOptions={{
-              color: isFirst ? '#2f9e44' : selected ? '#fd7e14' : stop.is_active ? '#1971c2' : '#868e96',
-              weight: selected || isFirst ? 3 : 1,
-              fillColor: isFirst ? '#69db7c' : stop.is_active ? '#4dabf7' : '#ced4da',
-              fillOpacity: stop.is_active ? 0.75 : 0.4,
-            }}
-            eventHandlers={{
-              click: () => onSelect(stop),
-            }}
-          >
-            <Tooltip direction="top" offset={[0, -4]}>
-              {stop.name} · demanda {stop.demand?.toFixed(1) ?? '0'}
-            </Tooltip>
-            <Popup>
-              <strong>{stop.name}</strong>
-              <br />
-              {stop.stop_key}
-              {stop.zone_id ? ` · ${stop.zone_id}` : ''}
-              <br />
-              demanda: {stop.demand?.toFixed(2) ?? '0'}
-            </Popup>
-          </CircleMarker>
-        );
-      })}
+      {stops.map((stop) => (
+        <StopMarker
+          key={stop.id}
+          stop={stop}
+          radius={radiusFor(stop.demand || 0, maxDemand)}
+          selected={stop.id === selectedStopId}
+          isFirst={stop.id === connectFirstId}
+          renderer={renderer}
+          onSelect={onSelect}
+        />
+      ))}
     </>
   );
 };

@@ -49,6 +49,7 @@ interface MapCanvasProps {
   onMapClick: (lat: number, lon: number) => void;
   onStopClick: (stop: MapStopListItem) => void;
   onDeleteEdge?: (edge: MapVirtualEdge) => void;
+  onCreateConnectionEdge?: (connection: MapStopConnection) => void;
   /** Ref opcional a la instancia Leaflet (SavedViewsPanel hace setView). */
   mapRef?: MutableRefObject<L.Map | null>;
 }
@@ -154,6 +155,7 @@ const MapCanvas = ({
   onMapClick,
   onStopClick,
   onDeleteEdge,
+  onCreateConnectionEdge,
   mapRef,
 }: MapCanvasProps) => {
   // Renderer canvas compartido: miles de CircleMarker SVG son lentos.
@@ -185,7 +187,7 @@ const MapCanvas = ({
         />
       )}
       {connection && <ConnectionLabel connection={connection} />}
-      {layers.connections && <ConnectionsLayer connections={connections} />}
+      {layers.connections && <ConnectionsLayer connections={connections} onCreateEdge={onCreateConnectionEdge} />}
       {heatmapConfig && <HeatmapLayer stops={stops} config={heatmapConfig} />}
       {layers.zones && <ZonesLayer zones={zones} />}
       {layers.routes && <RoutesLayer routes={routes} stops={stops} />}

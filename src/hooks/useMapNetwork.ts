@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { notifications } from '@mantine/notifications';
 import { mapsApi } from '../services/api/mapsApi';
 import type { MapNetworkEdge, MapStopConnection } from '../services/types/maps.types';
 
@@ -15,7 +16,11 @@ export const useNetworkEdges = () => {
       setEdges(await mapsApi.networkEdges());
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al cargar la red vial');
+      const msg = err instanceof Error ? err.message : 'Error al cargar la red vial';
+      setError(msg);
+      // Sin esto una caída del endpoint dejaba la capa invisible y
+      // silenciosa — el usuario creía que "no había red".
+      notifications.show({ color: 'red', message: msg });
     } finally {
       setIsLoading(false);
     }
@@ -47,7 +52,9 @@ export const useMapConnections = (datasetId: string | null) => {
       setConnections(await mapsApi.listConnections(datasetId));
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al cargar conexiones');
+      const msg = err instanceof Error ? err.message : 'Error al cargar conexiones';
+      setError(msg);
+      notifications.show({ color: 'red', message: msg });
     } finally {
       setIsLoading(false);
     }

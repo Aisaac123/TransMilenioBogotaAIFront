@@ -34,6 +34,7 @@ import { useMapConnections, useNetworkEdges } from '../../hooks/useMapNetwork';
 import type {
   HeatmapConfig,
   MapSavedView,
+  MapStopConnection,
   MapStopListItem,
   MapVirtualEdge,
 } from '../../services/types/maps.types';
@@ -123,11 +124,11 @@ const MapEditorPage = () => {
     })();
   };
 
-  const deleteStop = async (stop: MapStopListItem) => {
+  const deleteStop = useCallback(async (stop: MapStopListItem) => {
     try {
       await mapsApi.deleteStop(stop.id);
       notifications.show({ color: 'green', message: `Parada "${stop.name}" eliminada` });
-      if (selectedStop?.id === stop.id) setSelectedStop(null);
+      setSelectedStop((cur) => (cur?.id === stop.id ? null : cur));
       removeStop(stop.id);
       void refresh();
     } catch (err) {
@@ -136,7 +137,7 @@ const MapEditorPage = () => {
         message: err instanceof Error ? err.message : 'Error al eliminar',
       });
     }
-  };
+  }, [removeStop, refresh]);
 
   const deleteVirtualEdge = async (edge: MapVirtualEdge) => {
     if (!window.confirm(`¿Quitar la arista virtual ${edge.stop_key_a} ↔ ${edge.stop_key_b}?`)) return;
@@ -149,6 +150,26 @@ const MapEditorPage = () => {
       notifications.show({
         color: 'red',
         message: err instanceof Error ? err.message : 'Error al eliminar la arista',
+      });
+    }
+  };
+
+  /** Crea arista virtual parada→nodo desde el popup de una conexión:
+   * engancha la parada a la malla vial en el grafo exportado al GA. */
+  const createVirtualEdgeFromConnectionLine = async (c: MapStopConnection) => {
+    if (!datasetId || c.node_id == null) return;
+    try {
+      await mapsApi.createVirtualEdge(datasetId, {
+        stop_key_a: c.stop_key,
+        stop_key_b: c.node_id,
+      });
+      notifications.show({ color: 'green', message: `Parada ${c.stop_key} conectada al nodo ${c.node_id}` });
+      void refreshLayers();
+      void refresh();
+    } catch (err) {
+      notifications.show({
+        color: 'red',
+        message: err instanceof Error ? err.message : 'Error al crear la arista',
       });
     }
   };
@@ -175,13 +196,14 @@ const MapEditorPage = () => {
     }
   };
 
-  const handleStopClick = (stop: MapStopListItem) => {
-    if (editor.tool === 'connect' && editor.distance.isLoading) return;
-    void editor.handleStopClick(stop, {
+  const { tool: activeTool, handleStopClick: editorStopClick, distance: editorDistance } = editor;
+  const handleStopClick = useCallback((stop: MapStopListItem) => {
+    if (activeTool === 'connect' && editorDistance.isLoading) return;
+    void editorStopClick(stop, {
       onSelect: setSelectedStop,
       onDelete: deleteStop,
     });
-  };
+  }, [activeTool, editorDistance.isLoading, editorStopClick, deleteStop]);
 
   const handleMapClick = (lat: number, lon: number) => {
     if (!datasetId) return;
@@ -430,6 +452,7 @@ const MapEditorPage = () => {
               onMapClick={handleMapClick}
               onStopClick={handleStopClick}
               onDeleteEdge={(edge) => void deleteVirtualEdge(edge)}
+              onCreateConnectionEdge={(c) => void createVirtualEdgeFromConnectionLine(c)}
               mapRef={mapRef}
             />
             {stopsError ? (
