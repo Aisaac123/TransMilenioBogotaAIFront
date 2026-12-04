@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MutableRefObject } from 'react';
+import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import 'ol/ol.css';
 import OlMap from 'ol/Map';
 import View from 'ol/View';
@@ -81,6 +81,9 @@ interface MapCanvasProps {
   onDrawRoadPath?: (coords: [number, number][]) => void;
   /** Arrastre de un nodo vial con la herramienta Modify de OL. */
   onRoadNodeMoved?: (node: MapRoadNode, lat: number, lon: number) => void;
+  /** Viewport actual (sw_lat,sw_lon,ne_lat,ne_lon) tras cada moveend —
+   * la página lo usa para pedir la malla vial solo de lo visible. */
+  onViewportChange?: (bbox: string) => void;
   mapRef?: MutableRefObject<EditorMapHandle | null>;
 }
 
@@ -237,23 +240,27 @@ const MapCanvas = ({
   onCreateConnectionEdge,
   onDrawRoadPath,
   onRoadNodeMoved,
+  onViewportChange,
   mapRef,
 }: MapCanvasProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const refs = useRef<CanvasRefs>(createRefs());
+  // Zoom actual para el LOD de la malla vial: a vista de ciudad son
+  // ~90k aristas — solo se dibujan al acercar o en tool "red".
+  const [viewZoom, setViewZoom] = useState(12);
   // Handlers/props siempre frescos para las closures imperativas de OL —
   // se actualiza en efecto (los refs no se escriben durante render).
   const live = useRef({
     onMapClick, onStopClick, onDeleteEdge, onDeleteRoute, onRecomputeRoute,
     onDeleteRoadNode, onDeleteRoadEdge, onCreateConnectionEdge,
-    onDrawRoadPath, onRoadNodeMoved, mapClickEnabled, tool,
+    onDrawRoadPath, onRoadNodeMoved, onViewportChange, mapClickEnabled, tool,
     selectedStopId, connectFirstId, layers,
   });
   useEffect(() => {
     live.current = {
       onMapClick, onStopClick, onDeleteEdge, onDeleteRoute, onRecomputeRoute,
       onDeleteRoadNode, onDeleteRoadEdge, onCreateConnectionEdge,
-      onDrawRoadPath, onRoadNodeMoved, mapClickEnabled, tool,
+      onDrawRoadPath, onRoadNodeMoved, onViewportChange, mapClickEnabled, tool,
       selectedStopId, connectFirstId, layers,
     };
   });
@@ -382,9 +389,23 @@ const MapCanvas = ({
       }
     };
     let streetsTimer: ReturnType<typeof setTimeout> | null = null;
+    const reportViewport = () => {
+      const map = r.map;
+      if (!map || !live.current.onViewportChange) return;
+      const extent = map.getView().calculateExtent(map.getSize());
+      const sw = toLonLat([extent[0], extent[1]]);
+      const ne = toLonLat([extent[2], extent[3]]);
+      live.current.onViewportChange(
+        `${sw[1]},${sw[0]},${ne[1]},${ne[0]}`
+      );
+    };
     const onMoveEnd = () => {
       if (streetsTimer) clearTimeout(streetsTimer);
-      streetsTimer = setTimeout(() => { void loadStreets(); }, 250);
+      streetsTimer = setTimeout(() => {
+        void loadStreets();
+        reportViewport();
+        setViewZoom(r.map?.getView().getZoom() ?? 12);
+      }, 250);
     };
 
     // ── Estilos de capas ──
@@ -710,6 +731,7 @@ const MapCanvas = ({
     map.on('moveend', onMoveEnd);
     map.on('movestart', hidePopup);
     void loadStreets();
+    reportViewport();
 
     if (mapRef) {
       mapRef.current = {
@@ -766,12 +788,18 @@ const MapCanvas = ({
     r.zonesLayer.setVisible(layers.zones);
     r.routesLayer.setVisible(layers.routes);
     r.virtLayer.setVisible(layers.virtualEdges);
-    r.roadEdgeLayer.setVisible(layers.roadMesh);
-    r.roadNodeLayer.setVisible(layers.roadMesh);
+    // LOD de la malla: nodos y aristas solo cerca del suelo o en modo
+    // edición — a zoom ciudad son decenas de miles de features.
+    r.roadEdgeLayer.setVisible(
+      layers.roadMesh && (viewZoom >= 10 || tool === 'road')
+    );
+    r.roadNodeLayer.setVisible(
+      layers.roadMesh && (viewZoom >= 11.5 || tool === 'road')
+    );
     r.streetsLayer.setVisible(layers.streets);
     r.osmLayer?.setVisible(!layers.satellite);
     r.esriLayer?.setVisible(!!layers.satellite);
-  }, [layers]);
+  }, [layers, viewZoom, tool]);
 
   // ── FitBounds al primer load de paradas ───────────────────────────
   useEffect(() => {

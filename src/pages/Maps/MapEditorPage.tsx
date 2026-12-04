@@ -23,6 +23,7 @@ import {
   MapPinned,
   RefreshCw,
   Upload,
+  Waypoints,
 } from 'lucide-react';
 import { apiFetch } from '../../services/api/http';
 import { mapsApi } from '../../services/api/mapsApi';
@@ -50,6 +51,7 @@ import SavedViewsPanel from './editor/SavedViewsPanel';
 import DatasetSettingsPanel from './editor/DatasetSettingsPanel';
 import EditorSidePanel from './editor/EditorSidePanel';
 import LayerToggles, { type LayerVisibility } from './editor/LayerToggles';
+import ConfirmDialog, { type ConfirmDialogState } from './editor/ConfirmDialog';
 import { STATUS_META } from './mapMeta';
 
 const DEFAULT_LAYERS: LayerVisibility = {
@@ -57,7 +59,9 @@ const DEFAULT_LAYERS: LayerVisibility = {
   streets: true,
   satellite: false,
   network: false,
-  connections: true,
+  // Las conexiones parada→nodo son ruido visual (casi rutas) — la tool
+  // "connect" ya muestra el recorrido; la capa queda disponible pero off.
+  connections: false,
   zones: true,
   routes: true,
   virtualEdges: true,
@@ -83,7 +87,10 @@ const MapEditorPage = () => {
   } = useMapLayersData(datasetId ?? null);
   const { edges: networkEdges } = useNetworkEdges();
   const { connections } = useMapConnections(datasetId ?? null);
-  const road = useMapRoadNetwork(datasetId ?? null);
+  // Viewport reportado por el canvas → la malla vial se pide por bbox
+  // (post-import son ~95k aristas; el listado completo es inviable).
+  const [roadBbox, setRoadBbox] = useState<string | null>(null);
+  const road = useMapRoadNetwork(datasetId ?? null, roadBbox);
   const roadNodes = road.nodes;
   const roadEdges = road.edges;
   const refreshRoad = road.refresh;
@@ -98,16 +105,27 @@ const MapEditorPage = () => {
       const prev = jobStatusesRef.current.get(job.id);
       jobStatusesRef.current.set(job.id, job.status);
       if (
-        job.kind === 'recompute' &&
+        (job.kind === 'recompute' || job.kind === 'road_import') &&
         prev &&
         (prev === 'pending' || prev === 'running') &&
         job.status === 'completed'
       ) {
         void refreshLayers();
         void refresh();
+        if (job.kind === 'road_import') void refreshRoad();
+      } else if (
+        job.kind === 'road_import' &&
+        prev &&
+        (prev === 'pending' || prev === 'running') &&
+        job.status === 'failed'
+      ) {
+        notifications.show({
+          color: 'red',
+          message: `La importación de red vial falló: ${job.error ?? 'error desconocido'}`,
+        });
       }
     }
-  }, [jobs, refreshLayers, refresh]);
+  }, [jobs, refreshLayers, refresh, refreshRoad]);
 
   const [selectedStop, setSelectedStop] = useState<MapStopListItem | null>(null);
   const [importOpened, setImportOpened] = useState(false);
@@ -116,7 +134,58 @@ const MapEditorPage = () => {
   const [routeName, setRouteName] = useState('');
   const [routeSaveOpen, setRouteSaveOpen] = useState(false);
   const [savingRoute, setSavingRoute] = useState(false);
+  const [confirmState, setConfirmState] = useState<ConfirmDialogState | null>(null);
+  const [importingRoad, setImportingRoad] = useState(false);
   const mapRef = useRef<EditorMapHandle | null>(null);
+
+  /** Modal de confirmación para borrados — reemplaza window.confirm. */
+  const askConfirm = useCallback((cfg: ConfirmDialogState) => {
+    setConfirmState(cfg);
+  }, []);
+
+  /** Viewport del canvas → bbox redondeado a ~1 km para no refetchear
+   * la malla vial en cada pan mínimo. */
+  const handleViewportChange = useCallback((bbox: string) => {
+    const rounded = bbox
+      .split(',')
+      .map((v) => Number(v).toFixed(2))
+      .join(',');
+    setRoadBbox((prev) => (prev === rounded ? prev : rounded));
+  }, []);
+
+  const roadImportActive = jobs.some(
+    (j) =>
+      j.kind === 'road_import' &&
+      (j.status === 'pending' || j.status === 'running')
+  );
+  const roadStats = (dataset?.stats_json ?? {}) as {
+    road_nodes?: number;
+    road_edges?: number;
+  };
+  const roadCount = (roadStats.road_nodes ?? 0) + (roadStats.road_edges ?? 0);
+
+  /** Encola la carga de la red vial OSM real en la malla editable —
+   * job masivo (~150k filas), por eso va por cola y no síncrono. */
+  const importOsmRoadNetwork = useCallback(async () => {
+    if (!datasetId) return;
+    setImportingRoad(true);
+    try {
+      await mapsApi.importOsmRoadNetwork(datasetId);
+      notifications.show({
+        color: 'blue',
+        message: 'Importación de red vial encolada — ver pestaña Tareas',
+      });
+      void refreshJobs();
+    } catch (err) {
+      notifications.show({
+        color: 'red',
+        message:
+          err instanceof Error ? err.message : 'Error al encolar la importación',
+      });
+    } finally {
+      setImportingRoad(false);
+    }
+  }, [datasetId, refreshJobs]);
 
   const onImported = useCallback(() => {
     void refreshStops();
@@ -165,7 +234,7 @@ const MapEditorPage = () => {
     })();
   };
 
-  const deleteStop = useCallback(async (stop: MapStopListItem) => {
+  const performDeleteStop = useCallback(async (stop: MapStopListItem) => {
     try {
       await mapsApi.deleteStop(stop.id);
       notifications.show({ color: 'green', message: `Parada "${stop.name}" eliminada` });
@@ -180,20 +249,37 @@ const MapEditorPage = () => {
     }
   }, [removeStop, refresh]);
 
-  const deleteVirtualEdge = useCallback(async (edge: MapVirtualEdge) => {
-    if (!window.confirm(`¿Quitar la arista virtual ${edge.stop_key_a} ↔ ${edge.stop_key_b}?`)) return;
-    try {
-      await mapsApi.deleteVirtualEdge(edge.id);
-      notifications.show({ color: 'green', message: 'Arista virtual eliminada' });
-      removeVirtualEdge(edge.id);
-      void refresh();
-    } catch (err) {
-      notifications.show({
-        color: 'red',
-        message: err instanceof Error ? err.message : 'Error al eliminar la arista',
-      });
-    }
-  }, [removeVirtualEdge, refresh]);
+  const deleteStop = useCallback((stop: MapStopListItem) => {
+    askConfirm({
+      title: 'Eliminar parada',
+      message: `Se eliminará "${stop.name}" (${stop.stop_key}) del dataset.`,
+      confirmLabel: 'Eliminar',
+      danger: true,
+      onConfirm: () => void performDeleteStop(stop),
+    });
+  }, [askConfirm, performDeleteStop]);
+
+  const deleteVirtualEdge = useCallback((edge: MapVirtualEdge) => {
+    askConfirm({
+      title: 'Quitar arista virtual',
+      message: `Se quitará la conexión ${edge.stop_key_a} ↔ ${edge.stop_key_b}.`,
+      confirmLabel: 'Quitar',
+      danger: true,
+      onConfirm: () => void (async () => {
+        try {
+          await mapsApi.deleteVirtualEdge(edge.id);
+          notifications.show({ color: 'green', message: 'Arista virtual eliminada' });
+          removeVirtualEdge(edge.id);
+          void refresh();
+        } catch (err) {
+          notifications.show({
+            color: 'red',
+            message: err instanceof Error ? err.message : 'Error al eliminar la arista',
+          });
+        }
+      })(),
+    });
+  }, [askConfirm, removeVirtualEdge, refresh]);
 
   /** Crea arista virtual parada→nodo desde el popup de una conexión:
    * engancha la parada a la malla vial en el grafo exportado al GA. */
@@ -278,37 +364,51 @@ const MapEditorPage = () => {
     }
   }, [datasetId, refreshRoad, refresh]);
 
-  const deleteRoadNode = useCallback(async (node: MapRoadNode) => {
+  const deleteRoadNode = useCallback((node: MapRoadNode) => {
     if (!datasetId) return;
-    if (!window.confirm(`¿Eliminar el nodo vial ${node.node_key} y sus aristas?`)) return;
-    try {
-      await mapsApi.deleteRoadNode(datasetId, node.id);
-      notifications.show({ color: 'green', message: 'Nodo vial eliminado' });
-      void refreshRoad();
-      void refresh();
-    } catch (err) {
-      notifications.show({
-        color: 'red',
-        message: err instanceof Error ? err.message : 'Error al eliminar el nodo',
-      });
-    }
-  }, [datasetId, refreshRoad, refresh]);
+    askConfirm({
+      title: 'Eliminar nodo vial',
+      message: `Se eliminará el nodo ${node.node_key} y todas sus aristas viales.`,
+      confirmLabel: 'Eliminar',
+      danger: true,
+      onConfirm: () => void (async () => {
+        try {
+          await mapsApi.deleteRoadNode(datasetId, node.id);
+          notifications.show({ color: 'green', message: 'Nodo vial eliminado' });
+          void refreshRoad();
+          void refresh();
+        } catch (err) {
+          notifications.show({
+            color: 'red',
+            message: err instanceof Error ? err.message : 'Error al eliminar el nodo',
+          });
+        }
+      })(),
+    });
+  }, [datasetId, askConfirm, refreshRoad, refresh]);
 
-  const deleteRoadEdge = useCallback(async (edge: MapRoadEdge) => {
+  const deleteRoadEdge = useCallback((edge: MapRoadEdge) => {
     if (!datasetId) return;
-    if (!window.confirm(`¿Quitar la arista vial ${edge.a_key} ↔ ${edge.b_key}?`)) return;
-    try {
-      await mapsApi.deleteRoadEdge(datasetId, edge.id);
-      notifications.show({ color: 'green', message: 'Arista vial eliminada' });
-      void refreshRoad();
-      void refresh();
-    } catch (err) {
-      notifications.show({
-        color: 'red',
-        message: err instanceof Error ? err.message : 'Error al eliminar la arista',
-      });
-    }
-  }, [datasetId, refreshRoad, refresh]);
+    askConfirm({
+      title: 'Quitar arista vial',
+      message: `Se quitará la conexión vial ${edge.a_key} ↔ ${edge.b_key}.`,
+      confirmLabel: 'Quitar',
+      danger: true,
+      onConfirm: () => void (async () => {
+        try {
+          await mapsApi.deleteRoadEdge(datasetId, edge.id);
+          notifications.show({ color: 'green', message: 'Arista vial eliminada' });
+          void refreshRoad();
+          void refresh();
+        } catch (err) {
+          notifications.show({
+            color: 'red',
+            message: err instanceof Error ? err.message : 'Error al eliminar la arista',
+          });
+        }
+      })(),
+    });
+  }, [datasetId, askConfirm, refreshRoad, refresh]);
 
   const { tool: activeTool, handleStopClick: editorStopClick, distance: editorDistance, handleMapClick: editorMapClick } = editor;
   const handleStopClick = useCallback((stop: MapStopListItem) => {
@@ -383,20 +483,27 @@ const MapEditorPage = () => {
     }
   };
 
-  const deleteRoute = useCallback(async (route: MapRouteDraft) => {
-    if (!window.confirm(`¿Eliminar la ruta "${route.name}"?`)) return;
-    try {
-      await mapsApi.deleteRoute(route.id);
-      notifications.show({ color: 'green', message: `Ruta "${route.name}" eliminada` });
-      removeRoute(route.id);
-      void refresh();
-    } catch (err) {
-      notifications.show({
-        color: 'red',
-        message: err instanceof Error ? err.message : 'Error al eliminar la ruta',
-      });
-    }
-  }, [removeRoute, refresh]);
+  const deleteRoute = useCallback((route: MapRouteDraft) => {
+    askConfirm({
+      title: 'Eliminar ruta',
+      message: `Se eliminará la ruta "${route.name}".`,
+      confirmLabel: 'Eliminar',
+      danger: true,
+      onConfirm: () => void (async () => {
+        try {
+          await mapsApi.deleteRoute(route.id);
+          notifications.show({ color: 'green', message: `Ruta "${route.name}" eliminada` });
+          removeRoute(route.id);
+          void refresh();
+        } catch (err) {
+          notifications.show({
+            color: 'red',
+            message: err instanceof Error ? err.message : 'Error al eliminar la ruta',
+          });
+        }
+      })(),
+    });
+  }, [askConfirm, removeRoute, refresh]);
 
   const recomputeRoute = useCallback(async (route: MapRouteDraft) => {
     try {
@@ -623,6 +730,7 @@ const MapEditorPage = () => {
               onCreateConnectionEdge={createVirtualEdgeFromConnectionLine}
               onDrawRoadPath={handleDrawRoadPath}
               onRoadNodeMoved={handleRoadNodeMoved}
+              onViewportChange={handleViewportChange}
               mapRef={mapRef}
             />
             {stopsError ? (
@@ -691,6 +799,29 @@ const MapEditorPage = () => {
             <Text size="xs" c="dimmed" style={{ flex: 1, minWidth: 0 }}>
               {toolHint}
             </Text>
+            {editor.tool === 'road' && (
+              <Tooltip
+                label={
+                  roadCount > 0
+                    ? `La malla ya tiene ${roadCount.toLocaleString('es-CO')} elementos — la importación es idempotente`
+                    : 'Vuelca la red vial OSM real (~150 mil elementos) en la malla editable'
+                }
+                position="top"
+                withArrow
+              >
+                <Button
+                  size="compact-xs"
+                  variant="light"
+                  color="green"
+                  leftSection={<Waypoints size={13} />}
+                  loading={importingRoad || roadImportActive}
+                  onClick={() => void importOsmRoadNetwork()}
+                  style={{ flexShrink: 0 }}
+                >
+                  {roadImportActive ? 'Importando…' : 'Cargar red OSM'}
+                </Button>
+              </Tooltip>
+            )}
             {editor.routeDraft && (
               <Group gap={6} wrap="nowrap">
                 <Badge size="sm" variant="light" color="green">
@@ -741,6 +872,11 @@ const MapEditorPage = () => {
           jobs={jobs}
         />
       </div>
+
+      <ConfirmDialog
+        state={confirmState}
+        onClose={() => setConfirmState(null)}
+      />
 
       {datasetId && (
         <MapImportDialog

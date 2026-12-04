@@ -28,6 +28,7 @@ const KIND_LABEL: Record<string, string> = {
   import: 'Importación',
   export: 'Exportación',
   recompute: 'Recálculo',
+  road_import: 'Red vial OSM',
 };
 
 interface EditorSidePanelProps {

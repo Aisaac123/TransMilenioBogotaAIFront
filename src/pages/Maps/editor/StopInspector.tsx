@@ -13,6 +13,7 @@ import { notifications } from '@mantine/notifications';
 import { Plus, Save, Trash2, X } from 'lucide-react';
 import { mapsApi } from '../../../services/api/mapsApi';
 import type { MapStopListItem } from '../../../services/types/maps.types';
+import ConfirmDialog from './ConfirmDialog';
 
 interface StopInspectorProps {
   stop: MapStopListItem | null;
@@ -42,6 +43,7 @@ const StopInspector = ({
       .map(([k, v]) => ({ key: k, value: String(v) })),
   }));
   const [saving, setSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   if (!stop) return null;
 
@@ -216,7 +218,7 @@ const StopInspector = ({
             variant="light"
             color="red"
             leftSection={<Trash2 size={14} />}
-            onClick={remove}
+            onClick={() => setConfirmDelete(true)}
           >
             Eliminar
           </Button>
@@ -230,6 +232,20 @@ const StopInspector = ({
           </Button>
         </Group>
       </Stack>
+      <ConfirmDialog
+        state={
+          confirmDelete
+            ? {
+                title: 'Eliminar parada',
+                message: `Se eliminará "${stop.name}" (${stop.stop_key}) del dataset.`,
+                confirmLabel: 'Eliminar',
+                danger: true,
+                onConfirm: () => void remove(),
+              }
+            : null
+        }
+        onClose={() => setConfirmDelete(false)}
+      />
     </Card>
   );
 };

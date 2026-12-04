@@ -74,25 +74,29 @@ export const useMapConnections = (datasetId: string | null) => {
 };
 
 /** Malla vial propia del dataset: nodos y aristas viales editables.
- * Se refetchea al montar, al cambiar de dataset y con refresh() tras
- * cada mutación (crear/borrar nodo o arista). */
-export const useMapRoadNetwork = (datasetId: string | null) => {
+ * Con ``bbox`` (viewport del mapa) el backend devuelve solo lo visible —
+ * tras ``road_import`` son ~60k nodos / ~95k aristas y el listado
+ * completo es inviable. ``bbox === null`` = aún no hay viewport: no
+ * fetchea; ``undefined`` = compat, listado completo. */
+export const useMapRoadNetwork = (datasetId: string | null, bbox?: string | null) => {
   const [nodes, setNodes] = useState<MapRoadNode[]>([]);
   const [edges, setEdges] = useState<MapRoadEdge[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!datasetId) {
-      setNodes([]);
-      setEdges([]);
+    if (!datasetId || bbox === null) {
+      if (!datasetId) {
+        setNodes([]);
+        setEdges([]);
+      }
       return;
     }
     setIsLoading(true);
     try {
       const [ns, es] = await Promise.all([
-        mapsApi.listRoadNodes(datasetId),
-        mapsApi.listRoadEdges(datasetId),
+        mapsApi.listRoadNodes(datasetId, bbox ?? undefined),
+        mapsApi.listRoadEdges(datasetId, bbox ?? undefined),
       ]);
       setNodes(ns);
       setEdges(es);
@@ -104,7 +108,7 @@ export const useMapRoadNetwork = (datasetId: string | null) => {
     } finally {
       setIsLoading(false);
     }
-  }, [datasetId]);
+  }, [datasetId, bbox]);
 
   useEffect(() => {
     const id = setTimeout(() => { void refresh(); }, 0);

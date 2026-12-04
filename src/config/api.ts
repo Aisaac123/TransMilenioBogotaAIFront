@@ -97,4 +97,6 @@ export const API_ENDPOINTS = {
   MAPS_ROAD_EDGE: (datasetId: string, edgeId: number) =>
     `/maps/datasets/${datasetId}/road-edges/${edgeId}`,
   MAPS_DATASET_ROAD_PATH: (id: string) => `/maps/datasets/${id}/road-path`,
+  MAPS_DATASET_ROAD_IMPORT_OSM: (id: string) =>
+    `/maps/datasets/${id}/road-network/import-osm`,
 } as const;

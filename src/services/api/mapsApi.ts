@@ -620,9 +620,10 @@ export class MapsApi {
   // Malla vial editable del dataset (nodos y aristas viales propias)
   // ------------------------------------------------------------------
 
-  async listRoadNodes(datasetId: string): Promise<MapRoadNode[]> {
+  async listRoadNodes(datasetId: string, bbox?: string): Promise<MapRoadNode[]> {
+    const qs = bbox ? `?bbox=${encodeURIComponent(bbox)}` : '';
     const response = await apiFetch(
-      `${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_ROAD_NODES(datasetId)}`
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_ROAD_NODES(datasetId)}${qs}`
     );
     if (!response.ok) {
       await throwForStatus(response, 'Error al listar los nodos viales');
@@ -655,9 +656,10 @@ export class MapsApi {
     }
   }
 
-  async listRoadEdges(datasetId: string): Promise<MapRoadEdge[]> {
+  async listRoadEdges(datasetId: string, bbox?: string): Promise<MapRoadEdge[]> {
+    const qs = bbox ? `?bbox=${encodeURIComponent(bbox)}` : '';
     const response = await apiFetch(
-      `${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_ROAD_EDGES(datasetId)}`
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_ROAD_EDGES(datasetId)}${qs}`
     );
     if (!response.ok) {
       await throwForStatus(response, 'Error al listar las aristas viales');
@@ -726,6 +728,19 @@ export class MapsApi {
     );
     if (!response.ok) {
       await throwForStatus(response, 'Error al crear la vía');
+    }
+    return response.json();
+  }
+
+  /** Encola el job ``road_import``: vuelca la red vial OSM real en la
+   * malla editable del dataset + conecta paradas al nodo más cercano. */
+  async importOsmRoadNetwork(datasetId: string): Promise<MapJobCreated> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_ROAD_IMPORT_OSM(datasetId)}`,
+      { method: 'POST' }
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al encolar la importación de red vial');
     }
     return response.json();
   }

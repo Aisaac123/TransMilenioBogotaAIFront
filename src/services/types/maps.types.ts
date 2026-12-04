@@ -118,7 +118,7 @@ export type MapExportKind = 'stops' | 'demands' | 'demands_detail';
 // Jobs del pipeline de importación/exportación (Fase 2, §5.3/§6)
 // ---------------------------------------------------------------------------
 
-export type MapJobKind = 'import' | 'export' | 'recompute';
+export type MapJobKind = 'import' | 'export' | 'recompute' | 'road_import';
 export type MapJobStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
 export type MapImportKind =
   | 'stops'
