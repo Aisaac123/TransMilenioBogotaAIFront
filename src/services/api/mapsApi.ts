@@ -683,10 +683,14 @@ export class MapsApi {
   }
 
   /** GeoJSON de las calles reales (malla vial oficial) en el bbox
-   * sw_lat,sw_lon,ne_lat,ne_lon — lo consume la capa StreetsLayer. */
-  async streetsGeoJSON(bbox: string): Promise<GeoJSON.FeatureCollection> {
+   * sw_lat,sw_lon,ne_lat,ne_lon — lo consume la capa StreetsLayer.
+   * ``zoom`` activa LOD en backend: geometría simplificada ~0.75 px y
+   * filtro de vías locales a vista ciudad. */
+  async streetsGeoJSON(bbox: string, zoom?: number): Promise<GeoJSON.FeatureCollection> {
+    const qs = `bbox=${encodeURIComponent(bbox)}` +
+      (zoom != null ? `&zoom=${zoom.toFixed(1)}` : '');
     const response = await apiFetch(
-      `${this.baseUrl}${API_ENDPOINTS.MAPS_STREETS}?bbox=${encodeURIComponent(bbox)}`
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_STREETS}?${qs}`
     );
     if (!response.ok) {
       await throwForStatus(response, 'Error al cargar las calles');

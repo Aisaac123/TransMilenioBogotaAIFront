@@ -18,6 +18,7 @@ import Modify from 'ol/interaction/Modify';
 import Snap from 'ol/interaction/Snap';
 import { fromLonLat, toLonLat } from 'ol/proj';
 import type { FeatureLike } from 'ol/Feature.js';
+import type Layer from 'ol/layer/Layer';
 import type {
   HeatmapConfig,
   MapNetworkEdge,
@@ -171,35 +172,42 @@ interface CanvasRefs {
   fitDone: boolean;
 }
 
+// ``updateWhileInteracting``: los vectores se re-renderizan durante el
+// paneo/zoom en vez de aparecer de golpe al terminar el gesto — la
+// diferencia de fluidez es enorme. Solo en capas moderadas: la malla
+// vial (~11k aristas) y el heatmap quedan con el default (false).
+const interactiveVector = () =>
+  new VectorLayer({ updateWhileInteracting: true });
+
 const createRefs = (): CanvasRefs => ({
   map: null,
   osmLayer: null,
   esriLayer: null,
   streetsSrc: new VectorSource(),
-  streetsLayer: new VectorLayer(),
+  streetsLayer: interactiveVector(),
   zonesSrc: new VectorSource(),
-  zonesLayer: new VectorLayer(),
+  zonesLayer: interactiveVector(),
   heatSrc: new VectorSource(),
   heatLayer: new HeatmapLayer(),
   connSrc: new VectorSource(),
-  connLayer: new VectorLayer(),
+  connLayer: interactiveVector(),
   netSrc: new VectorSource(),
-  netLayer: new VectorLayer(),
+  netLayer: interactiveVector(),
   routesSrc: new VectorSource(),
-  routesLayer: new VectorLayer(),
+  routesLayer: interactiveVector(),
   virtSrc: new VectorSource(),
-  virtLayer: new VectorLayer(),
+  virtLayer: interactiveVector(),
   roadEdgeSrc: new VectorSource(),
   roadEdgeLayer: new VectorLayer(),
   roadNodeSrc: new VectorSource(),
   roadNodeLayer: new VectorLayer(),
   stopsSrc: new VectorSource(),
-  stopsLayer: new VectorLayer(),
+  stopsLayer: interactiveVector(),
   snapSrc: new VectorSource(),
   overlaySrc: new VectorSource(),
-  overlayLayer: new VectorLayer(),
+  overlayLayer: interactiveVector(),
   drawSrc: new VectorSource(),
-  drawLayer: new VectorLayer(),
+  drawLayer: interactiveVector(),
   popupEl: null,
   tooltipEl: null,
   popup: null,
@@ -377,7 +385,10 @@ const MapCanvas = ({
         return;
       }
       try {
-        const gj = await mapsApi.streetsGeoJSON(bbox);
+        const gj = await mapsApi.streetsGeoJSON(
+          bbox,
+          map.getView().getZoom() ?? undefined
+        );
         const feats = geojson.readFeatures(gj);
         if (r.streetsCache.size > 40) {
           r.streetsCache.delete(r.streetsCache.keys().next().value!);
@@ -487,7 +498,7 @@ const MapCanvas = ({
       })
     );
 
-    // ── Hit-test helper ──
+    // ── Hit-test helpers ──
     const hit = (
       layer: VectorLayer,
       pixel: number[],
@@ -504,6 +515,22 @@ const MapCanvas = ({
       );
       return found;
     };
+    // Una sola pasada por todas las capas: antes el click encadenaba
+    // hasta 7 forEachFeatureAtPixel (uno por capa) — en mapa vacío los
+    // 7 fallaban siempre. Ahora se colecciona el primer hit por capa
+    // y se decide por prioridad.
+    const hitAll = (pixel: number[], tolerance = 8) => {
+      const found = new Map<Layer, FeatureLike>();
+      r.map?.forEachFeatureAtPixel(
+        pixel,
+        (f, layer) => {
+          if (!found.has(layer)) found.set(layer, f);
+          return true;
+        },
+        { hitTolerance: tolerance }
+      );
+      return found;
+    };
 
     // ── Click principal ──
     const onSingleClick = (e: {
@@ -513,12 +540,13 @@ const MapCanvas = ({
     }) => {
       if (live.current.tool === 'road') return; // Draw/Modify manejan el modo red
       hidePopup();
-      const stopF = hit(r.stopsLayer, e.pixel, 7);
+      const hits = hitAll(e.pixel);
+      const stopF = hits.get(r.stopsLayer) ?? null;
       if (stopF) {
         live.current.onStopClick(stopF.get('stop') as MapStopListItem);
         return;
       }
-      const nodeF = hit(r.roadNodeLayer, e.pixel, 8);
+      const nodeF = hits.get(r.roadNodeLayer) ?? null;
       if (nodeF) {
         const node = nodeF.get('node') as MapRoadNode;
         showPopup(e.coordinate, (host) => {
@@ -534,7 +562,7 @@ const MapCanvas = ({
         });
         return;
       }
-      const edgeF = hit(r.roadEdgeLayer, e.pixel, 6);
+      const edgeF = hits.get(r.roadEdgeLayer) ?? null;
       if (edgeF) {
         const edge = edgeF.get('edge') as MapRoadEdge;
         showPopup(e.coordinate, (host) => {
@@ -551,7 +579,7 @@ const MapCanvas = ({
         });
         return;
       }
-      const virtF = hit(r.virtLayer, e.pixel, 6);
+      const virtF = hits.get(r.virtLayer) ?? null;
       if (virtF) {
         const edge = virtF.get('edge') as MapVirtualEdge;
         showPopup(e.coordinate, (host) => {
@@ -567,7 +595,7 @@ const MapCanvas = ({
         });
         return;
       }
-      const routeF = hit(r.routesLayer, e.pixel, 6);
+      const routeF = hits.get(r.routesLayer) ?? null;
       if (routeF) {
         const route = routeF.get('route') as MapRouteDraft;
         showPopup(e.coordinate, (host) => {
@@ -591,7 +619,7 @@ const MapCanvas = ({
         });
         return;
       }
-      const connF = hit(r.connLayer, e.pixel, 6);
+      const connF = hits.get(r.connLayer) ?? null;
       if (connF) {
         const conn = connF.get('conn') as MapStopConnection;
         showPopup(e.coordinate, (host) => {
@@ -614,7 +642,16 @@ const MapCanvas = ({
     };
 
     // ── Tooltip de zonas al hover ──
-    const onPointerMove = (e: { pixel: number[]; coordinate: number[] }) => {
+    // pointermove dispara a ~120 Hz; el hit-test de polígonos se hace
+    // máx. una vez por frame (rAF) — misma respuesta visual, una
+    // fracción del costo en CPUs débiles.
+    let pointerPending = false;
+    let pointerEvt: { pixel: number[]; coordinate: number[] } | null = null;
+    const runPointerMove = () => {
+      pointerPending = false;
+      const e = pointerEvt;
+      pointerEvt = null;
+      if (!e) return;
       if (!live.current.layers.zones) {
         tooltipEl.style.display = 'none';
         return;
@@ -635,6 +672,12 @@ const MapCanvas = ({
           : '');
       tooltipEl.style.display = 'block';
       tooltip.setPosition(e.coordinate);
+    };
+    const onPointerMove = (e: { pixel: number[]; coordinate: number[] }) => {
+      pointerEvt = e;
+      if (pointerPending) return;
+      pointerPending = true;
+      requestAnimationFrame(runPointerMove);
     };
 
     // ── Interacciones de la tool "red" ──
@@ -687,10 +730,13 @@ const MapCanvas = ({
     const map = new OlMap({
       target: el,
       layers: [
+        // preload en la capa: tiles vecinos listos → menos huecos
+        // grises al panear.
         (r.osmLayer = new TileLayer({
           source: new XYZ({
             url: OSM_URL, maxZoom: 19, attributions: '© OpenStreetMap',
           }),
+          preload: 2,
         })),
         (r.esriLayer = new TileLayer({
           source: new XYZ({
@@ -699,6 +745,7 @@ const MapCanvas = ({
               'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics',
           }),
           visible: false,
+          preload: 2,
         })),
         r.streetsLayer,
         r.zonesLayer,
