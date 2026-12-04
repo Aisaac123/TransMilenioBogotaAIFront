@@ -495,7 +495,10 @@ const MapEditorPage = () => {
     tool: editor.tool,
   };
 
-  if (isLoading) {
+  // Solo el PRIMER load bloquea: refresh() se llama tras CADA mutación
+  // (crear/borrar parada, ruta, arista…) y si isLoading desmontara el
+  // árbol, el mapa entero se destruía y recreaba — "la recarga completa".
+  if (isLoading && !dataset) {
     return (
       <Center py="xl">
         <Loader />
