@@ -64,8 +64,11 @@ const StopMarker = memo(
 );
 StopMarker.displayName = 'StopMarker';
 
-/** Capa de paradas: color por estado/herramienta, tamaño por demanda (§9.3). */
-const StopsLayer = ({
+/** Capa de paradas: color por estado/herramienta, tamaño por demanda (§9.3).
+ * Memoizada: sin esto, cualquier estado de la página (modal de ruta,
+ * panel, stats) re-renderizaba los ~8k CircleMarker y el mapa
+ * "parpadeaba" como si se recargara. */
+const StopsLayer = memo(({
   stops,
   selectedStopId,
   connectFirstId,
@@ -89,6 +92,7 @@ const StopsLayer = ({
       ))}
     </>
   );
-};
+});
+StopsLayer.displayName = 'StopsLayer';
 
 export default StopsLayer;

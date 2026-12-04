@@ -91,13 +91,18 @@ export const useMapEditor = (datasetId: string | null) => {
   const [connectionPair, setConnectionPair] = useState<ConnectionPair | null>(null);
   const [routeDraft, setRouteDraft] = useState<RouteDraft | null>(null);
   const distance = useMapDistance(datasetId);
+  // compute/clear son useCallback estables — depender del objeto
+  // `distance` (nuevo cada render) haría inestables todos los handlers
+  // y rompería el memo de las capas del mapa.
+  const computeDistance = distance.compute;
+  const clearDistance = distance.clear;
 
   const resetConnection = useCallback(() => {
     setConnectFirst(null);
     setConnection(null);
     setConnectionPair(null);
-    distance.clear();
-  }, [distance]);
+    clearDistance();
+  }, [clearDistance]);
 
   const selectTool = useCallback(
     (next: MapTool) => {
@@ -123,7 +128,7 @@ export const useMapEditor = (datasetId: string | null) => {
           setConnectFirst(null);
           return;
         }
-        const res = await distance.compute(
+        const res = await computeDistance(
           { stop_key: connectFirst.stop_key },
           { stop_key: stop.stop_key }
         );
@@ -174,7 +179,7 @@ export const useMapEditor = (datasetId: string | null) => {
       // pan / add: seleccionar para inspección.
       actions.onSelect(stop);
     },
-    [tool, connectFirst, distance]
+    [tool, connectFirst, computeDistance]
   );
 
   /** Click en el mapa (añadir parada con snap-to-edge). */

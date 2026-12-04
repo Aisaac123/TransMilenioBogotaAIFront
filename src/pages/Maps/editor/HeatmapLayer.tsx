@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo } from 'react';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet.heat';
@@ -26,7 +26,7 @@ interface HeatLayerInstance extends L.Layer {
  * ``leaflet.heat`` de forma imperativa. Cambiar variable/modo NO
  * re-fetchea: solo re-agrega los stops ya en memoria (<300ms, §9.3).
  */
-const HeatmapLayer = ({ stops, config }: HeatmapLayerProps) => {
+const HeatmapLayer = memo(({ stops, config }: HeatmapLayerProps) => {
   const map = useMap();
 
   const points = useMemo(() => {
@@ -78,6 +78,7 @@ const HeatmapLayer = ({ stops, config }: HeatmapLayerProps) => {
   }, [map, points, config.radius, config.blur, config.opacity, config.gradient]);
 
   return null;
-};
+});
+HeatmapLayer.displayName = 'HeatmapLayer';
 
 export default HeatmapLayer;

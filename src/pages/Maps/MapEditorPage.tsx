@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ActionIcon,
@@ -97,6 +97,8 @@ const MapEditorPage = () => {
   const { edges: networkEdges } = useNetworkEdges();
   const { connections } = useMapConnections(datasetId ?? null);
   const road = useMapRoadNetwork(datasetId ?? null);
+  const roadNodes = road.nodes;
+  const roadEdges = road.edges;
   const refreshRoad = road.refresh;
   const [roadPending, setRoadPending] = useState<{
     key: string;
@@ -196,7 +198,7 @@ const MapEditorPage = () => {
     }
   }, [removeStop, refresh]);
 
-  const deleteVirtualEdge = async (edge: MapVirtualEdge) => {
+  const deleteVirtualEdge = useCallback(async (edge: MapVirtualEdge) => {
     if (!window.confirm(`¿Quitar la arista virtual ${edge.stop_key_a} ↔ ${edge.stop_key_b}?`)) return;
     try {
       await mapsApi.deleteVirtualEdge(edge.id);
@@ -209,11 +211,11 @@ const MapEditorPage = () => {
         message: err instanceof Error ? err.message : 'Error al eliminar la arista',
       });
     }
-  };
+  }, [removeVirtualEdge, refresh]);
 
   /** Crea arista virtual parada→nodo desde el popup de una conexión:
    * engancha la parada a la malla vial en el grafo exportado al GA. */
-  const createVirtualEdgeFromConnectionLine = async (c: MapStopConnection) => {
+  const createVirtualEdgeFromConnectionLine = useCallback(async (c: MapStopConnection) => {
     if (!datasetId || c.node_id == null) return;
     try {
       await mapsApi.createVirtualEdge(datasetId, {
@@ -229,10 +231,10 @@ const MapEditorPage = () => {
         message: err instanceof Error ? err.message : 'Error al crear la arista',
       });
     }
-  };
+  }, [datasetId, refreshVirtualEdges, refresh]);
 
   /** Guarda el último par medido como arista virtual stop↔stop. */
-  const createVirtualEdgeFromConnection = async () => {
+  const createVirtualEdgeFromConnection = useCallback(async () => {
     const pair = editor.connectionPair;
     if (!pair || !datasetId) return;
     try {
@@ -251,17 +253,18 @@ const MapEditorPage = () => {
         message: err instanceof Error ? err.message : 'Error al crear la arista',
       });
     }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [datasetId, refreshVirtualEdges, refresh, editor.connectionPair]);
 
   /** Extremo de arista vial en el click: nodo vial cercano → parada
    * cercana → crea un nodo vial nuevo en el punto exacto. */
-  const resolveRoadEndpoint = async (
+  const resolveRoadEndpoint = useCallback(async (
     lat: number,
     lon: number
   ): Promise<{ key: string; lat: number; lon: number } | null> => {
     if (!datasetId) return null;
     let bestNode: { key: string; lat: number; lon: number; d: number } | null = null;
-    for (const n of road.nodes) {
+    for (const n of roadNodes) {
       const d = distMeters(lat, lon, n.lat, n.lon);
       if (d <= ROAD_SNAP_M && (!bestNode || d < bestNode.d)) {
         bestNode = { key: n.node_key, lat: n.lat, lon: n.lon, d };
@@ -282,7 +285,7 @@ const MapEditorPage = () => {
     }
     try {
       const node = await mapsApi.createRoadNode(datasetId, { lat, lon });
-      void road.refresh();
+      void refreshRoad();
       return { key: node.node_key, lat: node.lat, lon: node.lon };
     } catch (err) {
       notifications.show({
@@ -291,11 +294,11 @@ const MapEditorPage = () => {
       });
       return null;
     }
-  };
+  }, [datasetId, roadNodes, stops, refreshRoad]);
 
   /** Tool "red": 1er click fija extremo A (crea nodo si no hay cerca),
    * 2º click crea la arista vial entre ambos. */
-  const handleRoadClick = async (lat: number, lon: number) => {
+  const handleRoadClick = useCallback(async (lat: number, lon: number) => {
     const endpoint = await resolveRoadEndpoint(lat, lon);
     if (!endpoint || !datasetId) return;
     if (!roadPending) {
@@ -317,7 +320,7 @@ const MapEditorPage = () => {
       });
       notifications.show({ color: 'green', message: 'Arista vial creada' });
       setRoadPending(null);
-      void road.refresh();
+      void refreshRoad();
       void refresh();
     } catch (err) {
       notifications.show({
@@ -325,15 +328,15 @@ const MapEditorPage = () => {
         message: err instanceof Error ? err.message : 'Error al crear la arista vial',
       });
     }
-  };
+  }, [resolveRoadEndpoint, datasetId, roadPending, refreshRoad, refresh]);
 
-  const deleteRoadNode = async (node: MapRoadNode) => {
+  const deleteRoadNode = useCallback(async (node: MapRoadNode) => {
     if (!datasetId) return;
     if (!window.confirm(`¿Eliminar el nodo vial ${node.node_key} y sus aristas?`)) return;
     try {
       await mapsApi.deleteRoadNode(datasetId, node.id);
       notifications.show({ color: 'green', message: 'Nodo vial eliminado' });
-      void road.refresh();
+      void refreshRoad();
       void refresh();
     } catch (err) {
       notifications.show({
@@ -341,15 +344,15 @@ const MapEditorPage = () => {
         message: err instanceof Error ? err.message : 'Error al eliminar el nodo',
       });
     }
-  };
+  }, [datasetId, refreshRoad, refresh]);
 
-  const deleteRoadEdge = async (edge: MapRoadEdge) => {
+  const deleteRoadEdge = useCallback(async (edge: MapRoadEdge) => {
     if (!datasetId) return;
     if (!window.confirm(`¿Quitar la arista vial ${edge.a_key} ↔ ${edge.b_key}?`)) return;
     try {
       await mapsApi.deleteRoadEdge(datasetId, edge.id);
       notifications.show({ color: 'green', message: 'Arista vial eliminada' });
-      void road.refresh();
+      void refreshRoad();
       void refresh();
     } catch (err) {
       notifications.show({
@@ -357,9 +360,9 @@ const MapEditorPage = () => {
         message: err instanceof Error ? err.message : 'Error al eliminar la arista',
       });
     }
-  };
+  }, [datasetId, refreshRoad, refresh]);
 
-  const { tool: activeTool, handleStopClick: editorStopClick, distance: editorDistance } = editor;
+  const { tool: activeTool, handleStopClick: editorStopClick, distance: editorDistance, handleMapClick: editorMapClick } = editor;
   const handleStopClick = useCallback((stop: MapStopListItem) => {
     if (activeTool === 'connect' && editorDistance.isLoading) return;
     void editorStopClick(stop, {
@@ -368,13 +371,13 @@ const MapEditorPage = () => {
     });
   }, [activeTool, editorDistance.isLoading, editorStopClick, deleteStop]);
 
-  const handleMapClick = (lat: number, lon: number) => {
+  const handleMapClick = useCallback((lat: number, lon: number) => {
     if (!datasetId) return;
     if (editor.tool === 'road') {
       void handleRoadClick(lat, lon);
       return;
     }
-    void editor.handleMapClick(lat, lon, {
+    void editorMapClick(lat, lon, {
       createStop: (payload) => mapsApi.createStop(datasetId, payload),
       onCreated: (created) => {
         // Mutación local: refetchear las ~8k paradas por cada punto
@@ -387,7 +390,7 @@ const MapEditorPage = () => {
         notifications.show({ color: 'green', message: 'Parada creada — edítala en el panel' });
       },
     });
-  };
+  }, [datasetId, editor.tool, handleRoadClick, editorMapClick, upsertStop, refresh]);
 
   const toolHint = (() => {
     if (editor.tool === 'connect') {
@@ -438,7 +441,7 @@ const MapEditorPage = () => {
     }
   };
 
-  const deleteRoute = async (route: MapRouteDraft) => {
+  const deleteRoute = useCallback(async (route: MapRouteDraft) => {
     if (!window.confirm(`¿Eliminar la ruta "${route.name}"?`)) return;
     try {
       await mapsApi.deleteRoute(route.id);
@@ -451,9 +454,9 @@ const MapEditorPage = () => {
         message: err instanceof Error ? err.message : 'Error al eliminar la ruta',
       });
     }
-  };
+  }, [removeRoute, refresh]);
 
-  const recomputeRoute = async (route: MapRouteDraft) => {
+  const recomputeRoute = useCallback(async (route: MapRouteDraft) => {
     try {
       const updated = await mapsApi.recomputeRoute(route.id);
       upsertRoute(updated);
@@ -465,7 +468,7 @@ const MapEditorPage = () => {
         message: err instanceof Error ? err.message : 'Error al recalcular la ruta',
       });
     }
-  };
+  }, [upsertRoute, refresh]);
 
   /** Restaura capas de la vista (heatmap) — el viewport ya lo hizo el panel. */
   const applyViewLayers = useCallback((view: MapSavedView) => {
@@ -476,6 +479,15 @@ const MapEditorPage = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor.setHeatmap, editor.setHeatmapOn]);
+
+  /** Punto del extremo pendiente cuando aún no existe como nodo —
+   * memoizado: un objeto literal nuevo en cada render rompería el
+   * memo de RoadEditLayer. */
+  const roadPendingPoint = useMemo(() => {
+    if (!roadPending) return null;
+    if (roadNodes.some((n) => n.node_key === roadPending.key)) return null;
+    return { lat: roadPending.lat, lon: roadPending.lon };
+  }, [roadPending, roadNodes]);
 
   /** Estado de capas que se persiste con cada vista guardada. */
   const currentLayers = {
@@ -658,26 +670,22 @@ const MapEditorPage = () => {
               zones={zones}
               routes={routes}
               virtualEdges={virtualEdges}
-              roadNodes={road.nodes}
-              roadEdges={road.edges}
+              roadNodes={roadNodes}
+              roadEdges={roadEdges}
               roadPendingKey={roadPending?.key ?? null}
-              roadPendingPoint={
-                roadPending && !road.nodes.some((n) => n.node_key === roadPending.key)
-                  ? { lat: roadPending.lat, lon: roadPending.lon }
-                  : null
-              }
+              roadPendingPoint={roadPendingPoint}
               networkEdges={networkEdges}
               connections={connections}
               layers={layers}
               mapClickEnabled={editor.tool === 'add' || editor.tool === 'road'}
               onMapClick={handleMapClick}
               onStopClick={handleStopClick}
-              onDeleteEdge={(edge) => void deleteVirtualEdge(edge)}
-              onDeleteRoute={(route) => void deleteRoute(route)}
-              onRecomputeRoute={(route) => void recomputeRoute(route)}
-              onDeleteRoadNode={(node) => void deleteRoadNode(node)}
-              onDeleteRoadEdge={(edge) => void deleteRoadEdge(edge)}
-              onCreateConnectionEdge={(c) => void createVirtualEdgeFromConnectionLine(c)}
+              onDeleteEdge={deleteVirtualEdge}
+              onDeleteRoute={deleteRoute}
+              onRecomputeRoute={recomputeRoute}
+              onDeleteRoadNode={deleteRoadNode}
+              onDeleteRoadEdge={deleteRoadEdge}
+              onCreateConnectionEdge={createVirtualEdgeFromConnectionLine}
               mapRef={mapRef}
             />
             {stopsError ? (

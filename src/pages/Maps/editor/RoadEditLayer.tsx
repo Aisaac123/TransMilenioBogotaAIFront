@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Polyline, Popup, Rectangle, Tooltip } from 'react-leaflet';
 import type { MapRoadEdge, MapRoadNode } from '../../../services/types/maps.types';
 
@@ -15,7 +16,7 @@ interface RoadEditLayerProps {
 /** Malla vial propia del dataset: aristas verdes sólidas + nodos
  * cuadrados. Click en arista/nodo abre popup con opción de borrar —
  * igual que la capa de aristas virtuales pero para la red vial. */
-const RoadEditLayer = ({
+const RoadEditLayer = memo(({
   nodes,
   edges,
   pendingKey,
@@ -162,6 +163,7 @@ const RoadEditLayer = ({
       </Rectangle>
     )}
   </>
-);
+));
+RoadEditLayer.displayName = 'RoadEditLayer';
 
 export default RoadEditLayer;

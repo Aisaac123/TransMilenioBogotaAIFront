@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Polyline, Popup, Tooltip } from 'react-leaflet';
 import type { MapStopConnection } from '../../../services/types/maps.types';
 
@@ -11,7 +12,7 @@ interface ConnectionsLayerProps {
  * Las que están on_network no necesitan línea: la parada ES el nodo.
  * Click en la línea abre popup con la opción de crear la arista virtual
  * parada↔nodo — así se "engancha" la parada a la malla vial. */
-const ConnectionsLayer = ({ connections, onCreateEdge }: ConnectionsLayerProps) => (
+const ConnectionsLayer = memo(({ connections, onCreateEdge }: ConnectionsLayerProps) => (
   <>
     {connections
       .filter((c) => !c.on_network && c.node_lat != null && c.node_lon != null)
@@ -70,6 +71,7 @@ const ConnectionsLayer = ({ connections, onCreateEdge }: ConnectionsLayerProps) 
         </Polyline>
       ))}
   </>
-);
+));
+ConnectionsLayer.displayName = 'ConnectionsLayer';
 
 export default ConnectionsLayer;

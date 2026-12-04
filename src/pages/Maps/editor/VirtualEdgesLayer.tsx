@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Polyline, Popup, Tooltip } from 'react-leaflet';
 import type { MapVirtualEdge } from '../../../services/types/maps.types';
 
@@ -9,7 +10,7 @@ interface VirtualEdgesLayerProps {
 /** Aristas virtuales: línea punteada entre extremos con coords
  * (las que tienen un extremo "EDGE:" o parada inexistente no se dibujan).
  * Click abre popup con la ficha y opción de quitar la arista. */
-const VirtualEdgesLayer = ({ edges, onDelete }: VirtualEdgesLayerProps) => (
+const VirtualEdgesLayer = memo(({ edges, onDelete }: VirtualEdgesLayerProps) => (
   <>
     {edges.map((edge) => {
       if (
@@ -74,6 +75,7 @@ const VirtualEdgesLayer = ({ edges, onDelete }: VirtualEdgesLayerProps) => (
       );
     })}
   </>
-);
+));
+VirtualEdgesLayer.displayName = 'VirtualEdgesLayer';
 
 export default VirtualEdgesLayer;

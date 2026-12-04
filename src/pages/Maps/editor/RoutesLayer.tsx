@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Polyline, Popup, Tooltip } from 'react-leaflet';
 import type { MapRouteDraft, MapStopListItem } from '../../../services/types/maps.types';
 
@@ -26,7 +27,7 @@ const actionButtonStyle: React.CSSProperties = {
 /** Rutas draft: polyline por secuencia de paradas + km si están calculados.
  * Las coords salen del lookup de stops (geom_geojson puede ser null).
  * Click abre popup con ficha y acciones (recalcular / eliminar). */
-const RoutesLayer = ({ routes, stops, onDelete, onRecompute }: RoutesLayerProps) => {
+const RoutesLayer = memo(({ routes, stops, onDelete, onRecompute }: RoutesLayerProps) => {
   const byKey = new Map(stops.map((s) => [s.stop_key, s]));
 
   return (
@@ -91,6 +92,7 @@ const RoutesLayer = ({ routes, stops, onDelete, onRecompute }: RoutesLayerProps)
       })}
     </>
   );
-};
+});
+RoutesLayer.displayName = 'RoutesLayer';
 
 export default RoutesLayer;

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { GeoJSON } from 'react-leaflet';
 import type { ZonesGeoJSON } from '../../../services/types/maps.types';
 
@@ -18,7 +18,7 @@ const colorFor = (stratumMean: number | null): string => {
 };
 
 /** Polígonos UPZ/comuna coloreados por estrato medio (§9.1 ZonesLayer). */
-const ZonesLayer = ({ zones }: ZonesLayerProps) => {
+const ZonesLayer = memo(({ zones }: ZonesLayerProps) => {
   const data = useMemo(() => {
     if (!zones) return null;
     // L.geoJSON acepta el FeatureCollection tal cual.
@@ -57,7 +57,8 @@ const ZonesLayer = ({ zones }: ZonesLayerProps) => {
       }}
     />
   );
-};
+});
+ZonesLayer.displayName = 'ZonesLayer';
 
 export { STRATUM_COLORS };
 export default ZonesLayer;
