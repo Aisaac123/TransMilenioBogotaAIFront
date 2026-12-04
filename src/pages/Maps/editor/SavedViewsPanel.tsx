@@ -12,13 +12,13 @@ import {
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { Bookmark, Star, Trash2 } from 'lucide-react';
-import type L from 'leaflet';
 import { mapsApi } from '../../../services/api/mapsApi';
 import type { MapSavedView } from '../../../services/types/maps.types';
+import type { EditorMapHandle } from './MapCanvas';
 
 interface SavedViewsPanelProps {
   datasetId: string;
-  mapRef: React.MutableRefObject<L.Map | null>;
+  mapRef: React.MutableRefObject<EditorMapHandle | null>;
   layers: Record<string, unknown>;
   onApplied?: (view: MapSavedView) => void;
 }
@@ -51,7 +51,7 @@ const SavedViewsPanel = ({ datasetId, mapRef, layers, onApplied }: SavedViewsPan
     try {
       await mapsApi.createView(datasetId, {
         name: name.trim(),
-        viewport: { center: [center.lat, center.lng], zoom: map.getZoom() },
+        viewport: { center: [center.lat, center.lon], zoom: map.getZoom() },
         layers,
         is_default: isDefault,
       });
@@ -72,7 +72,7 @@ const SavedViewsPanel = ({ datasetId, mapRef, layers, onApplied }: SavedViewsPan
     const map = mapRef.current;
     const vp = view.viewport_json;
     if (map && vp?.center) {
-      map.setView([vp.center[0], vp.center[1]], vp.zoom ?? map.getZoom());
+      map.setView({ lat: vp.center[0], lon: vp.center[1] }, vp.zoom ?? map.getZoom());
     }
     onApplied?.(view);
     notifications.show({ color: 'blue', message: `Vista "${view.name}" aplicada` });

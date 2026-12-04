@@ -3,6 +3,8 @@ import { Layers } from 'lucide-react';
 
 export interface LayerVisibility {
   stops: boolean;
+  streets: boolean;
+  satellite: boolean;
   network: boolean;
   connections: boolean;
   zones: boolean;
@@ -18,7 +20,9 @@ interface LayerTogglesProps {
 
 const ITEMS: { key: keyof LayerVisibility; label: string }[] = [
   { key: 'stops', label: 'Paradas' },
-  { key: 'network', label: 'Red vial' },
+  { key: 'streets', label: 'Calles reales (malla vial Bogotá)' },
+  { key: 'satellite', label: 'Satélite (en vez de calles)' },
+  { key: 'network', label: 'Grafo GA (paradas)' },
   { key: 'connections', label: 'Conexiones a la red' },
   { key: 'zones', label: 'Zonas (estrato)' },
   { key: 'routes', label: 'Rutas' },

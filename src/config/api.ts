@@ -87,6 +87,8 @@ export const API_ENDPOINTS = {
   MAPS_DATASET_VIRTUAL_EDGES: (id: string) => `/maps/datasets/${id}/virtual-edges`,
   MAPS_VIRTUAL_EDGE: (id: number) => `/maps/virtual-edges/${id}`,
   MAPS_NETWORK_EDGES: '/maps/network/edges',
+  MAPS_STREETS: '/maps/streets',
+  MAPS_STREETS_SNAP: '/maps/streets/snap',
   MAPS_DATASET_CONNECTIONS: (id: string) => `/maps/datasets/${id}/connections`,
   MAPS_DATASET_ROAD_NODES: (id: string) => `/maps/datasets/${id}/road-nodes`,
   MAPS_ROAD_NODE: (datasetId: string, nodeId: number) =>
@@ -94,4 +96,5 @@ export const API_ENDPOINTS = {
   MAPS_DATASET_ROAD_EDGES: (id: string) => `/maps/datasets/${id}/road-edges`,
   MAPS_ROAD_EDGE: (datasetId: string, edgeId: number) =>
     `/maps/datasets/${datasetId}/road-edges/${edgeId}`,
+  MAPS_DATASET_ROAD_PATH: (id: string) => `/maps/datasets/${id}/road-path`,
 } as const;

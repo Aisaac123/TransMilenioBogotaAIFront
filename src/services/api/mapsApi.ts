@@ -18,6 +18,8 @@ import type {
   MapRoadEdgeCreate,
   MapRoadNode,
   MapRoadNodeCreate,
+  MapRoadPathResult,
+  MapStreetSnap,
   MapRouteDraft,
   MapSavedView,
   MapSnapResult,
@@ -674,6 +676,75 @@ export class MapsApi {
     );
     if (!response.ok) {
       await throwForStatus(response, 'Error al crear la arista vial');
+    }
+    return response.json();
+  }
+
+  /** GeoJSON de las calles reales (malla vial oficial) en el bbox
+   * sw_lat,sw_lon,ne_lat,ne_lon — lo consume la capa StreetsLayer. */
+  async streetsGeoJSON(bbox: string): Promise<GeoJSON.FeatureCollection> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_STREETS}?bbox=${encodeURIComponent(bbox)}`
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al cargar las calles');
+    }
+    return response.json();
+  }
+
+  /** Proyecta un punto sobre la calle real más cercana (snap de
+   * paradas a la geometría visible, no al grafo de paradas). */
+  async snapToStreet(lat: number, lon: number, maxM = 120): Promise<MapStreetSnap> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_STREETS_SNAP}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lat, lon, max_m: maxM }),
+      }
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Sin calle cercana');
+    }
+    return response.json();
+  }
+
+  /** Crea una vía completa desde un trazo dibujado: el backend
+   * remuestrea, resuelve extremos y encadena nodos+aristas. */
+  async createRoadPath(
+    datasetId: string,
+    coords: [number, number][],
+    spacingM = 45
+  ): Promise<MapRoadPathResult> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_DATASET_ROAD_PATH(datasetId)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ coords, spacing_m: spacingM }),
+      }
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al crear la vía');
+    }
+    return response.json();
+  }
+
+  async updateRoadNode(
+    datasetId: string,
+    nodeId: number,
+    patch: { lat?: number; lon?: number; name?: string }
+  ): Promise<MapRoadNode> {
+    const response = await apiFetch(
+      `${this.baseUrl}${API_ENDPOINTS.MAPS_ROAD_NODE(datasetId, nodeId)}`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      }
+    );
+    if (!response.ok) {
+      await throwForStatus(response, 'Error al mover el nodo vial');
     }
     return response.json();
   }

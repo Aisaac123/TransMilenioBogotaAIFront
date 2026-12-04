@@ -192,17 +192,17 @@ export const useMapEditor = (datasetId: string | null) => {
       let finalLat = lat;
       let finalLon = lon;
       try {
-        const snapped = await mapsApi.snapToEdge(datasetId, lat, lon);
-        // Snap solo si el punto está razonablemente cerca de la red:
-        // snap_to_edge siempre devuelve la arista más cercana aunque
-        // esté a kilómetros — sin este umbral la malla vial "limita"
-        // dónde se pueden crear paradas.
-        if (snapped.snapped && snapped.dist_to_edge_m <= 200) {
+        // Snap a la GEOMETRÍA REAL de la calle (malla vial servida por
+        // viewport) — no al grafo GTFS de paradas, cuyas "aristas" son
+        // rectas invisibles que descuadraban el punto.
+        const snapped = await mapsApi.snapToStreet(lat, lon, 150);
+        if (snapped.dist_m <= 150) {
           finalLat = snapped.lat;
           finalLon = snapped.lon;
         }
       } catch {
-        // Snap es best-effort: si el grafo no responde se crea con coords crudas.
+        // Snap es best-effort: si no hay calle cerca (404) o el
+        // servicio no responde, se crea con las coords del click.
       }
       try {
         const created = (await actions.createStop({

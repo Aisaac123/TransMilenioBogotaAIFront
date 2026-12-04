@@ -114,7 +114,7 @@ export const aggregateGrid = (
   return out;
 };
 
-/** Gradientes predefinidos para ``leaflet.heat`` (§9.3). */
+/** Gradientes predefinidos para la Heatmap layer de OpenLayers (§9.3). */
 export const HEAT_GRADIENTS: Record<HeatGradient, Record<number, string>> = {
   viridis: { 0.0: '#440154', 0.25: '#3b528b', 0.5: '#21918c', 0.75: '#5ec962', 1.0: '#fde725' },
   inferno: { 0.0: '#000004', 0.25: '#781c6d', 0.5: '#ed6925', 0.75: '#fbb61a', 1.0: '#fcffa4' },

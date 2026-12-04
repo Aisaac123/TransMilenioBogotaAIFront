@@ -381,3 +381,20 @@ export interface MapRoadEdgeCreate {
   weight_km?: number;
   name?: string;
 }
+
+/** Resultado del snap a la geometría real de la calle (malla vial). */
+export interface MapStreetSnap {
+  lat: number;
+  lon: number;
+  dist_m: number;
+  name: string | null;
+  kind: string | null;
+}
+
+/** Resultado de POST /road-path: vía dibujada → cadena nodos+aristas. */
+export interface MapRoadPathResult {
+  points: number;
+  nodes_created: number;
+  edges_created: number;
+  node_keys: string[];
+}

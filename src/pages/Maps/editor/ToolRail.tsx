@@ -6,7 +6,6 @@ import {
   Route,
   Spline,
   Trash2,
-  Waypoints,
 } from 'lucide-react';
 import type { MapTool } from '../../../hooks/useMapEditor';
 
@@ -17,12 +16,13 @@ interface ToolRailProps {
   onToggleHeatmap: () => void;
 }
 
+// La tool "route" (borrador manual de rutas) está oculta: las rutas
+// finales las genera el GA — el draft manual confundía.
 const TOOLS: { value: MapTool; label: string; icon: React.ReactNode }[] = [
   { value: 'pan', label: 'Seleccionar / inspeccionar', icon: <MousePointer2 size={17} /> },
   { value: 'add', label: 'Añadir parada (click en el mapa)', icon: <MapPinPlus size={17} /> },
   { value: 'connect', label: 'Conectar paradas y medir distancia', icon: <Route size={17} /> },
-  { value: 'route', label: 'Dibujar ruta por paradas', icon: <Waypoints size={17} /> },
-  { value: 'road', label: 'Editar malla vial: click crea nodo, 2º click une con arista', icon: <Spline size={17} /> },
+  { value: 'road', label: 'Editar malla vial: traza una vía, arrastra nodos', icon: <Spline size={17} /> },
   { value: 'delete', label: 'Eliminar parada', icon: <Trash2 size={17} /> },
 ];
 
