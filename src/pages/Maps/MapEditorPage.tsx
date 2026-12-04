@@ -65,7 +65,9 @@ const DEFAULT_LAYERS: LayerVisibility = {
   zones: true,
   routes: true,
   virtualEdges: true,
-  roadMesh: true,
+  // La malla vial pesa (~95k aristas tras importar OSM): apagada por
+  // defecto — se enciende desde Capas o al usar la tool de red.
+  roadMesh: false,
 };
 
 /** Editor Leaflet del dataset: workspace GIS a pantalla completa (§9). */
@@ -85,17 +87,23 @@ const MapEditorPage = () => {
     removeRoute,
     removeVirtualEdge,
   } = useMapLayersData(datasetId ?? null);
-  const { edges: networkEdges } = useNetworkEdges();
-  const { connections } = useMapConnections(datasetId ?? null);
+  const editor = useMapEditor(datasetId ?? null);
+  const [layers, setLayers] = useState<LayerVisibility>(DEFAULT_LAYERS);
+  const { edges: networkEdges } = useNetworkEdges(layers.network);
+  const { connections } = useMapConnections(datasetId ?? null, layers.connections);
   // Viewport reportado por el canvas → la malla vial se pide por bbox
   // (post-import son ~95k aristas; el listado completo es inviable).
   const [roadBbox, setRoadBbox] = useState<string | null>(null);
-  const road = useMapRoadNetwork(datasetId ?? null, roadBbox);
+  // Solo se descarga la malla si la capa está visible o se está editando
+  // — con la capa apagada (default) el payload se ahorra completo.
+  const road = useMapRoadNetwork(
+    datasetId ?? null,
+    roadBbox,
+    layers.roadMesh || editor.tool === 'road'
+  );
   const roadNodes = road.nodes;
   const roadEdges = road.edges;
   const refreshRoad = road.refresh;
-  const editor = useMapEditor(datasetId ?? null);
-  const [layers, setLayers] = useState<LayerVisibility>(DEFAULT_LAYERS);
 
   // Cuando un job de recálculo termina, las distancias de las rutas
   // draft cambiaron en BD — refrescar solo esa capa.

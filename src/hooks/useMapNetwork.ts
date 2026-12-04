@@ -9,13 +9,19 @@ import type {
 } from '../services/types/maps.types';
 
 /** Aristas de la red vial del grafo GA — global, una sola vez por sesión
- * (el grafo es el mismo para todos los datasets). */
-export const useNetworkEdges = () => {
+ * (el grafo es el mismo para todos los datasets). ``enabled=false`` no
+ * descarga nada: la capa está apagada y el payload (~13k aristas) se
+ * ahorra completo. */
+export const useNetworkEdges = (enabled = true) => {
   const [edges, setEdges] = useState<MapNetworkEdge[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
+    if (!enabled) {
+      setEdges([]);
+      return;
+    }
     setIsLoading(true);
     try {
       setEdges(await mapsApi.networkEdges());
@@ -29,7 +35,7 @@ export const useNetworkEdges = () => {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
     const id = setTimeout(() => { void refresh(); }, 0);
@@ -39,16 +45,15 @@ export const useNetworkEdges = () => {
   return { edges, isLoading, error, refresh };
 };
 
-/** Conexión parada→nodo de red por dataset. Se refetchea solo al montar
- * o con refresh() explícito — crear/borrar aristas virtuales NO la
- * invalida (las conexiones son parada↔grafo, no virtual↔virtual). */
-export const useMapConnections = (datasetId: string | null) => {
+/** Conexión parada→nodo de red por dataset. ``enabled=false`` (capa
+ * apagada) no descarga las ~8k líneas — se piden solo al mostrarla. */
+export const useMapConnections = (datasetId: string | null, enabled = true) => {
   const [connections, setConnections] = useState<MapStopConnection[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!datasetId) {
+    if (!datasetId || !enabled) {
       setConnections([]);
       return;
     }
@@ -63,7 +68,7 @@ export const useMapConnections = (datasetId: string | null) => {
     } finally {
       setIsLoading(false);
     }
-  }, [datasetId]);
+  }, [datasetId, enabled]);
 
   useEffect(() => {
     const id = setTimeout(() => { void refresh(); }, 0);
@@ -78,15 +83,19 @@ export const useMapConnections = (datasetId: string | null) => {
  * tras ``road_import`` son ~60k nodos / ~95k aristas y el listado
  * completo es inviable. ``bbox === null`` = aún no hay viewport: no
  * fetchea; ``undefined`` = compat, listado completo. */
-export const useMapRoadNetwork = (datasetId: string | null, bbox?: string | null) => {
+export const useMapRoadNetwork = (
+  datasetId: string | null,
+  bbox?: string | null,
+  enabled = true
+) => {
   const [nodes, setNodes] = useState<MapRoadNode[]>([]);
   const [edges, setEdges] = useState<MapRoadEdge[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!datasetId || bbox === null) {
-      if (!datasetId) {
+    if (!datasetId || bbox === null || !enabled) {
+      if (!datasetId || !enabled) {
         setNodes([]);
         setEdges([]);
       }
@@ -108,7 +117,7 @@ export const useMapRoadNetwork = (datasetId: string | null, bbox?: string | null
     } finally {
       setIsLoading(false);
     }
-  }, [datasetId, bbox]);
+  }, [datasetId, bbox, enabled]);
 
   useEffect(() => {
     const id = setTimeout(() => { void refresh(); }, 0);

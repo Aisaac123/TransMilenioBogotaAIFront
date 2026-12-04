@@ -357,6 +357,10 @@ const MapCanvas = ({
     const loadStreets = async () => {
       const map = r.map;
       if (!map) return;
+      if (!live.current.layers.streets) {
+        r.streetsSrc.clear();
+        return;
+      }
       if ((map.getView().getZoom() ?? 0) < 9) {
         r.streetsSrc.clear();
         return;
@@ -799,6 +803,9 @@ const MapCanvas = ({
     r.streetsLayer.setVisible(layers.streets);
     r.osmLayer?.setVisible(!layers.satellite);
     r.esriLayer?.setVisible(!!layers.satellite);
+    // Si se enciende "Calles reales" sin mover el mapa, disparar la
+    // carga del viewport actual (moveend ya la hace al panear).
+    if (layers.streets && r.map) r.map.dispatchEvent('moveend');
   }, [layers, viewZoom, tool]);
 
   // ── FitBounds al primer load de paradas ───────────────────────────
