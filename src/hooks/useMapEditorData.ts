@@ -33,6 +33,17 @@ export const useMapJobs = (datasetId: string | null) => {
     return () => clearTimeout(id);
   }, [refresh]);
 
+  // Polling suave mientras haya jobs activos: el panel de tareas y los
+  // refrescos post-job (recompute) dependen de ver el estado terminal.
+  const hasActiveJob = jobs.some(
+    (j) => j.status === 'pending' || j.status === 'running'
+  );
+  useEffect(() => {
+    if (!hasActiveJob) return;
+    const id = setInterval(() => { void refresh(); }, 4000);
+    return () => clearInterval(id);
+  }, [hasActiveJob, refresh]);
+
   return { jobs, isLoading, refresh };
 };
 
@@ -93,34 +104,91 @@ export const useMapStops = (datasetId: string | null) => {
 };
 
 /** Capas auxiliares del editor (Fase 3): zonas GeoJSON, rutas draft y
- * aristas virtuales. Fetch único al montar/cambiar dataset — son datos
- * pequeños comparados con las paradas. */
+ * aristas virtuales. Cada entidad tiene su propio refresh — un cambio
+ * puntual (guardar ruta, quitar arista) NO debe refetchear el GeoJSON
+ * de zonas, que es lo que hacía "parpadear" el mapa entero. */
 export const useMapLayersData = (datasetId: string | null) => {
   const [zones, setZones] = useState<ZonesGeoJSON | null>(null);
   const [routes, setRoutes] = useState<MapRouteDraft[]>([]);
   const [virtualEdges, setVirtualEdges] = useState<MapVirtualEdge[]>([]);
 
-  const refresh = useCallback(async () => {
+  const refreshZones = useCallback(async () => {
     if (!datasetId) {
       setZones(null);
+      return;
+    }
+    try {
+      setZones(await mapsApi.zonesGeoJSON(datasetId));
+    } catch {
+      setZones(null);
+    }
+  }, [datasetId]);
+
+  const refreshRoutes = useCallback(async () => {
+    if (!datasetId) {
       setRoutes([]);
+      return;
+    }
+    try {
+      setRoutes(await mapsApi.listRoutes(datasetId));
+    } catch {
+      setRoutes([]);
+    }
+  }, [datasetId]);
+
+  const refreshVirtualEdges = useCallback(async () => {
+    if (!datasetId) {
       setVirtualEdges([]);
       return;
     }
-    const [z, r, ve] = await Promise.allSettled([
-      mapsApi.zonesGeoJSON(datasetId),
-      mapsApi.listRoutes(datasetId),
-      mapsApi.listVirtualEdges(datasetId),
-    ]);
-    setZones(z.status === 'fulfilled' ? z.value : null);
-    setRoutes(r.status === 'fulfilled' ? r.value : []);
-    setVirtualEdges(ve.status === 'fulfilled' ? ve.value : []);
+    try {
+      setVirtualEdges(await mapsApi.listVirtualEdges(datasetId));
+    } catch {
+      setVirtualEdges([]);
+    }
   }, [datasetId]);
 
-  useEffect(() => {
-    const id = setTimeout(() => { void refresh(); }, 0);
-    return () => clearTimeout(id);
-  }, [refresh]);
+  /** Refresh completo — solo para imports/jobs donde cambian varias
+   * entidades a la vez. Las mutaciones puntuales usan upsert/remove. */
+  const refreshLayers = useCallback(() => {
+    void refreshZones();
+    void refreshRoutes();
+    void refreshVirtualEdges();
+  }, [refreshZones, refreshRoutes, refreshVirtualEdges]);
 
-  return { zones, routes, virtualEdges, refreshLayers: refresh };
+  const upsertRoute = useCallback((route: MapRouteDraft) => {
+    setRoutes((prev) => {
+      const idx = prev.findIndex((r) => r.id === route.id);
+      if (idx === -1) return [...prev, route];
+      const next = [...prev];
+      next[idx] = route;
+      return next;
+    });
+  }, []);
+
+  const removeRoute = useCallback((routeId: number) => {
+    setRoutes((prev) => prev.filter((r) => r.id !== routeId));
+  }, []);
+
+  const removeVirtualEdge = useCallback((edgeId: number) => {
+    setVirtualEdges((prev) => prev.filter((e) => e.id !== edgeId));
+  }, []);
+
+  useEffect(() => {
+    const id = setTimeout(refreshLayers, 0);
+    return () => clearTimeout(id);
+  }, [refreshLayers]);
+
+  return {
+    zones,
+    routes,
+    virtualEdges,
+    refreshLayers,
+    refreshZones,
+    refreshRoutes,
+    refreshVirtualEdges,
+    upsertRoute,
+    removeRoute,
+    removeVirtualEdge,
+  };
 };

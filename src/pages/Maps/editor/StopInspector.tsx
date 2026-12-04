@@ -17,7 +17,7 @@ import type { MapStopListItem } from '../../../services/types/maps.types';
 interface StopInspectorProps {
   stop: MapStopListItem | null;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (updated: MapStopListItem) => void;
   onDeleted: () => void;
 }
 
@@ -57,7 +57,7 @@ const StopInspector = ({
   const save = async () => {
     setSaving(true);
     try {
-      await mapsApi.patchStop(stop.id, {
+      const updated = (await mapsApi.patchStop(stop.id, {
         name: form.name,
         lat: form.lat,
         lon: form.lon,
@@ -66,9 +66,9 @@ const StopInspector = ({
         zone_id: form.zone_id || undefined,
         is_active: form.is_active,
         attrs: attrsPayload,
-      });
+      }));
       notifications.show({ color: 'green', message: 'Parada actualizada' });
-      onSaved();
+      onSaved(updated);
     } catch (err) {
       notifications.show({
         color: 'red',

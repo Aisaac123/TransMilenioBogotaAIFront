@@ -56,6 +56,8 @@ interface MapCanvasProps {
   onMapClick: (lat: number, lon: number) => void;
   onStopClick: (stop: MapStopListItem) => void;
   onDeleteEdge?: (edge: MapVirtualEdge) => void;
+  onDeleteRoute?: (route: MapRouteDraft) => void;
+  onRecomputeRoute?: (route: MapRouteDraft) => void;
   onDeleteRoadNode?: (node: MapRoadNode) => void;
   onDeleteRoadEdge?: (edge: MapRoadEdge) => void;
   onCreateConnectionEdge?: (connection: MapStopConnection) => void;
@@ -168,6 +170,8 @@ const MapCanvas = ({
   onMapClick,
   onStopClick,
   onDeleteEdge,
+  onDeleteRoute,
+  onRecomputeRoute,
   onDeleteRoadNode,
   onDeleteRoadEdge,
   onCreateConnectionEdge,
@@ -205,7 +209,14 @@ const MapCanvas = ({
       {layers.connections && <ConnectionsLayer connections={connections} onCreateEdge={onCreateConnectionEdge} />}
       {heatmapConfig && <HeatmapLayer stops={stops} config={heatmapConfig} />}
       {layers.zones && <ZonesLayer zones={zones} />}
-      {layers.routes && <RoutesLayer routes={routes} stops={stops} />}
+      {layers.routes && (
+        <RoutesLayer
+          routes={routes}
+          stops={stops}
+          onDelete={onDeleteRoute}
+          onRecompute={onRecomputeRoute}
+        />
+      )}
       {layers.virtualEdges && <VirtualEdgesLayer edges={virtualEdges} onDelete={onDeleteEdge} />}
       {layers.roadMesh && (
         <RoadEditLayer

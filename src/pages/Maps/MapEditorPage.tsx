@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ActionIcon,
@@ -35,6 +35,7 @@ import type {
   HeatmapConfig,
   MapRoadEdge,
   MapRoadNode,
+  MapRouteDraft,
   MapSavedView,
   MapStopConnection,
   MapStopListItem,
@@ -83,10 +84,20 @@ const MapEditorPage = () => {
   const { dataset, isLoading, error, refresh } = useMapDataset(datasetId ?? null);
   const { stops, isLoading: stopsLoading, error: stopsError, refresh: refreshStops, upsertStop, removeStop } = useMapStops(datasetId ?? null);
   const { jobs, refresh: refreshJobs } = useMapJobs(datasetId ?? null);
-  const { zones, routes, virtualEdges, refreshLayers } = useMapLayersData(datasetId ?? null);
+  const {
+    zones,
+    routes,
+    virtualEdges,
+    refreshLayers,
+    refreshVirtualEdges,
+    upsertRoute,
+    removeRoute,
+    removeVirtualEdge,
+  } = useMapLayersData(datasetId ?? null);
   const { edges: networkEdges } = useNetworkEdges();
   const { connections } = useMapConnections(datasetId ?? null);
   const road = useMapRoadNetwork(datasetId ?? null);
+  const refreshRoad = road.refresh;
   const [roadPending, setRoadPending] = useState<{
     key: string;
     lat: number;
@@ -94,6 +105,25 @@ const MapEditorPage = () => {
   } | null>(null);
   const editor = useMapEditor(datasetId ?? null);
   const [layers, setLayers] = useState<LayerVisibility>(DEFAULT_LAYERS);
+
+  // Cuando un job de recálculo termina, las distancias de las rutas
+  // draft cambiaron en BD — refrescar solo esa capa.
+  const jobStatusesRef = useRef<Map<string, string>>(new Map());
+  useEffect(() => {
+    for (const job of jobs) {
+      const prev = jobStatusesRef.current.get(job.id);
+      jobStatusesRef.current.set(job.id, job.status);
+      if (
+        job.kind === 'recompute' &&
+        prev &&
+        (prev === 'pending' || prev === 'running') &&
+        job.status === 'completed'
+      ) {
+        void refreshLayers();
+        void refresh();
+      }
+    }
+  }, [jobs, refreshLayers, refresh]);
 
   const [selectedStop, setSelectedStop] = useState<MapStopListItem | null>(null);
   const [importOpened, setImportOpened] = useState(false);
@@ -108,7 +138,11 @@ const MapEditorPage = () => {
     void refreshStops();
     void refresh();
     void refreshJobs();
-  }, [refreshStops, refresh, refreshJobs]);
+    // El import puede tocar zonas/rutas/aristas/malla — refresh completo
+    // de capas es legítimo aquí (cambio masivo, no puntual).
+    refreshLayers();
+    void refreshRoad();
+  }, [refreshStops, refresh, refreshJobs, refreshLayers, refreshRoad]);
 
   const recompute = async () => {
     if (!datasetId) return;
@@ -167,7 +201,7 @@ const MapEditorPage = () => {
     try {
       await mapsApi.deleteVirtualEdge(edge.id);
       notifications.show({ color: 'green', message: 'Arista virtual eliminada' });
-      void refreshLayers();
+      removeVirtualEdge(edge.id);
       void refresh();
     } catch (err) {
       notifications.show({
@@ -187,7 +221,7 @@ const MapEditorPage = () => {
         stop_key_b: c.node_id,
       });
       notifications.show({ color: 'green', message: `Parada ${c.stop_key} conectada al nodo ${c.node_id}` });
-      void refreshLayers();
+      void refreshVirtualEdges();
       void refresh();
     } catch (err) {
       notifications.show({
@@ -208,7 +242,7 @@ const MapEditorPage = () => {
         weight_km: pair.networkKm ?? undefined,
       });
       notifications.show({ color: 'green', message: 'Arista virtual creada' });
-      void refreshLayers();
+      void refreshVirtualEdges();
       void refresh();
       editor.resetConnection();
     } catch (err) {
@@ -389,7 +423,10 @@ const MapEditorPage = () => {
         notifications.show({ color: 'green', message: `Ruta "${route.name}" guardada` });
         setRouteSaveOpen(false);
         setRouteName('');
-        void refreshLayers();
+        // La ruta creada ya viene en la respuesta: upsert local, sin
+        // refetchear zonas/rutas/aristas (eso recargaba el mapa entero).
+        upsertRoute(route);
+        void refresh();
       }
     } catch (err) {
       notifications.show({
@@ -398,6 +435,35 @@ const MapEditorPage = () => {
       });
     } finally {
       setSavingRoute(false);
+    }
+  };
+
+  const deleteRoute = async (route: MapRouteDraft) => {
+    if (!window.confirm(`¿Eliminar la ruta "${route.name}"?`)) return;
+    try {
+      await mapsApi.deleteRoute(route.id);
+      notifications.show({ color: 'green', message: `Ruta "${route.name}" eliminada` });
+      removeRoute(route.id);
+      void refresh();
+    } catch (err) {
+      notifications.show({
+        color: 'red',
+        message: err instanceof Error ? err.message : 'Error al eliminar la ruta',
+      });
+    }
+  };
+
+  const recomputeRoute = async (route: MapRouteDraft) => {
+    try {
+      const updated = await mapsApi.recomputeRoute(route.id);
+      upsertRoute(updated);
+      notifications.show({ color: 'green', message: `Ruta "${route.name}" recalculada` });
+      void refresh();
+    } catch (err) {
+      notifications.show({
+        color: 'red',
+        message: err instanceof Error ? err.message : 'Error al recalcular la ruta',
+      });
     }
   };
 
@@ -607,6 +673,8 @@ const MapEditorPage = () => {
               onMapClick={handleMapClick}
               onStopClick={handleStopClick}
               onDeleteEdge={(edge) => void deleteVirtualEdge(edge)}
+              onDeleteRoute={(route) => void deleteRoute(route)}
+              onRecomputeRoute={(route) => void recomputeRoute(route)}
               onDeleteRoadNode={(node) => void deleteRoadNode(node)}
               onDeleteRoadEdge={(edge) => void deleteRoadEdge(edge)}
               onCreateConnectionEdge={(c) => void createVirtualEdgeFromConnectionLine(c)}
@@ -710,13 +778,15 @@ const MapEditorPage = () => {
         <EditorSidePanel
           selectedStop={selectedStop}
           onCloseInspector={() => setSelectedStop(null)}
-          onInspectorSaved={() => {
-            void refreshStops();
+          onInspectorSaved={(updated) => {
+            // Mutación local: refetchear las ~8k paradas por cada
+            // guardado del inspector recargaba el mapa completo.
+            upsertStop(updated);
+            setSelectedStop(updated);
             void refresh();
-            setSelectedStop(null);
           }}
           onInspectorDeleted={() => {
-            void refreshStops();
+            if (selectedStop) removeStop(selectedStop.id);
             void refresh();
             setSelectedStop(null);
           }}

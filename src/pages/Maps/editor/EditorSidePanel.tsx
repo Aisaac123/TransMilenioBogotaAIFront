@@ -33,7 +33,7 @@ const KIND_LABEL: Record<string, string> = {
 interface EditorSidePanelProps {
   selectedStop: MapStopListItem | null;
   onCloseInspector: () => void;
-  onInspectorSaved: () => void;
+  onInspectorSaved: (updated: MapStopListItem) => void;
   onInspectorDeleted: () => void;
   connectFirst: MapStopListItem | null;
   connectionPair: ConnectionPair | null;
